@@ -5,62 +5,67 @@ Project goal
 ------------
 Build a native Android video player for local files, direct online media, and live streams from multiple supported websites. Playback is the core product. Downloading is optional and will live in a separate module so it cannot destabilize normal playback.
 
-Current phase: FOUNDATION / PLANNING
-Status: WIP
-Rule: Do not start Android app implementation until UI, engine, workflow, architecture, and QA plans are reviewed. Directory and release-tooling files in this phase are scaffolding only.
+Current phase: G1 — ANDROID PROJECT FOUNDATION
+Status: [WIP]
+Implementation rule: Complete each phase gate and record test evidence before advancing. Do not pull later-phase player engines, source extractors, or download workers into the foundation.
 
-[WIP] 0. FOUNDATION & PROJECT RULES
+[DONE] 0. FOUNDATION & PROJECT RULES
 - Define UI architecture, playback architecture, supported source strategy, optional download architecture, permissions, privacy, release process, and test gates.
 - Keep clear boundaries between UI, player core, source adapters, playback backends, local data, and download services.
 - Use official APIs, documented embeds, direct media URLs, and permitted extraction integrations where feasible.
 - Never promise universal site support. Compatibility depends on provider behavior, DRM, authentication, region, formats, and upstream extractor support.
 - Never bypass DRM, paywalls, access controls, site terms, copyright, or user permissions.
 - Record implementation decisions, exact versions, binary provenance, and upstream licenses in docs/ENGINE_DECISIONS.md and docs/THIRD_PARTY_NOTICES.md.
-- [DONE] Define the planned root folders and module ownership in docs/ROOT_STRUCTURE.md; add README-only placeholders in the root tree. No application source code or dependencies are introduced.
+- Define the planned root folders and module ownership in docs/ROOT_STRUCTURE.md.
 
-[WIP] 1. REPOSITORY, VERSIONING & RELEASE TOOLING
+[DONE] 1. REPOSITORY, VERSIONING & RELEASE TOOLING
 - Prepare buildSrc/build.gradle.kts and buildSrc/src/main/kotlin/Version.kt as the only source for versionName and versionCode.
 - Prepare Ruby through .ruby-version and pin Fastlane in Gemfile.
-- Keep Fastfile / Ruby helpers focused on deterministic metadata validation; publishing lanes are deferred until the Android app and package ID exist.
+- Keep Fastfile / Ruby helpers focused on deterministic metadata validation; APK publishing remains deferred until signing and release configuration are ready.
 - Create release-notes/_TEMPLATE.md using the KirinDL release-note structure.
 - Require future APK workflow to resolve release-notes/v<version>.md from Version.kt and stop if the file is missing, empty, or has the wrong KVideo version heading.
 - Add Ruby syntax checks and unit tests for version parsing and release-note validation.
-- Create one APK release workflow only after Android Gradle tasks and signing configuration are established; never create workflows per version.
+- Keep one APK release workflow only; do not create workflows per version.
 
-[TODO] 2. ANDROID PROJECT FOUNDATION
-- Create the Android project skeleton, Gradle wrapper, package/application ID, signing configuration, and build variants.
-- Define Kotlin/Compose architecture, dependency injection boundaries, and module dependency rules.
-- Add static checks, instrumentation tests, dependency/license checks, and CI.
-- Keep engine binaries and site data out of source control unless their distribution and licensing are approved.
+[WIP] 2. ANDROID PROJECT FOUNDATION (G1)
+- Create and validate the Gradle project, wrapper and Android application module.
+- Use Gradle 9.6.1, Android Gradle Plugin 9.4.1, Kotlin 2.5.0 and JDK 17 as the initial pinned toolchain.
+- Configure compileSdk 37, targetSdk 36 and minSdk 23; review target SDK before public release.
+- Wire app versionName and versionCode directly to buildSrc/src/main/kotlin/Version.kt; do not add a second version source.
+- Establish the provisional application ID com.lanzkila.kvideo. Confirm it before the first public release because applicationId is part of app identity.
+- Create the minimal Jetpack Compose + Material 3 launcher shell; defer final navigation and player screens to G2.
+- Extend CI to run the existing Python/Ruby checks plus Android assembleDebug, unit tests and lint.
+- Verify debug APK package/version metadata and install/smoke-test on an Android device before marking G1 complete.
+- Keep engine binaries, extractors and site data out of source control unless their distribution and licensing are approved.
 
-[TODO] 3. UI / UX
+[TODO] 3. UI / UX (G2)
 - Implement the approved screens and player interaction model from docs/UI_DESIGN.md.
 - Support phones first and adaptive tablet layouts; desktop is outside the initial Android scope.
 - Add accessibility, keyboard/media-key support, touch targets, orientation handling, and system-bar behavior.
 - Add UI tests for navigation, playback states, queue, downloads, dialogs, and settings.
 
-[TODO] 4. PLAYBACK CORE
+[TODO] 4. PLAYBACK CORE (G3)
 - Use AndroidX Media3 / ExoPlayer as the primary playback backend candidate.
 - Support local files, direct progressive URLs, supported HLS, and supported DASH.
 - Provide a common backend contract so an optional LibVLC backend can be evaluated without coupling it to UI or source extraction.
 - Implement playback session state, audio focus, MediaSession, notification controls, PiP, and lifecycle recovery.
 - Validate seeking, buffering, track selection, speed, aspect ratio, rotation, subtitles, and error reporting.
 
-[TODO] 5. SOURCE & EXTRACTION
+[TODO] 5. SOURCE & EXTRACTION (G4)
 - Build a source registry with capability declarations and isolated adapters.
 - Use yt-dlp as a resolver for supported public sources, not as a decoder or playback engine.
 - Include yt-dlp-ejs and a supported JavaScript runtime in the YouTube extraction feasibility plan; select Android runtime packaging only after a working prototype.
 - Evaluate the yt-dlp Python/runtime bridge, update strategy, integrity checks, and rollback path.
 - Add sources only after legal/technical feasibility review and reproducible test fixtures.
 
-[TODO] 6. MEDIA TOOLCHAIN
+[TODO] 6. MEDIA TOOLCHAIN (G5)
 - Include FFmpeg and FFprobe as planned engine components.
 - Use FFmpeg for supported stream merge, remux, and post-processing tasks, especially when downloads produce separate audio/video tracks.
 - Use FFprobe for container, codec, duration, stream and subtitle metadata inspection.
 - Review Android ABI coverage, binary provenance, build flags, LGPL/GPL obligations, APK size, and security before packaging.
 - Do not use FFmpeg as the default playback backend.
 
-[TODO] 7. OPTIONAL DOWNLOAD MODULE
+[TODO] 7. OPTIONAL DOWNLOAD MODULE (G6)
 - Add a separate Download Manager module; downloading must remain optional and must not be required for playback.
 - Support direct media downloads and supported yt-dlp jobs only where saving is permitted.
 - Plan queue, progress, pause/resume where supported, cancel, retry, destination selection, storage-space checks, and history.
@@ -77,28 +82,29 @@ Rule: Do not start Android app implementation until UI, engine, workflow, archit
 - Reconnect/error recovery with bounded exponential backoff and cancellation.
 - MediaSession and Android media controls for notification, headset, and Bluetooth behavior.
 
-[TODO] 9. QUALITY, SECURITY & PERFORMANCE
+[TODO] 9. QUALITY, SECURITY & PERFORMANCE (G7)
 - Test low-memory devices, Android API boundaries, codecs, slow/unstable networks, and long-running streams.
 - Check memory, battery, thermal behavior, decoder release, download cleanup, and network cancellation.
 - Run regression tests after every playback, source, engine, download, or lifecycle change.
 - CI must be green before merge; release workflow must independently rebuild and verify release outputs.
 - Verify third-party binaries, checksums, licenses, signatures, runtime permissions, and update rollback behavior.
 
-[TODO] 10. RELEASE
+[TODO] 10. RELEASE (G8)
 - Follow KirinDL release patterns: explicit manual release trigger, ABI selection where applicable, signed APK, SHA-256, GitHub Release prerelease first, manual promotion to stable after user testing.
 - Keep Version.kt and release notes synchronized.
 - No APK release while required checks are red, unexpectedly skipped, or unverified.
 
 Phase gates
 -----------
-G0 Planning: UI, engine, root layout, download plan, workflow, architecture, version metadata and release-note template are documented.
-G1 Foundation: Android project builds; lint/static checks and foundation tests pass.
-G2 Local player: local playback and library acceptance suite passes.
-G3 Online player: direct URL playback and adapter contract tests pass.
-G4 Live player: HLS/DASH/reconnect/lifecycle suite passes.
-G5 Download candidate: direct and yt-dlp job tests, cancellation/recovery, FFmpeg merge, FFprobe verification, storage safety, and license checks pass.
-G6 Release candidate: cleanup, dependency/license audit, signing verification, APK install/smoke test, and full CI pass.
-G7 Stable: user-tested prerelease manually promoted; changelog and release notes complete.
+G0 Planning & release metadata: [DONE] UI, engine, root layout, download plan, workflow rules, architecture, Version.kt, Fastlane validator and release-note template are documented and tested.
+G1 Android foundation: [WIP] Android project, reproducible wrapper, version wiring, debug build, unit tests, lint, package metadata and device smoke test must pass.
+G2 UI foundation: [TODO] approved navigation, adaptive layout, theme and UI regression tests pass.
+G3 Local player: [TODO] local playback and library acceptance suite passes.
+G4 Online & live player: [TODO] direct URL, supported HLS/DASH, source resolution, reconnect and lifecycle suites pass.
+G5 Media toolchain: [TODO] FFmpeg/FFprobe compatibility, ABI, output integrity and license checks pass.
+G6 Optional download: [TODO] direct and supported yt-dlp job tests, cancellation/recovery, merge, output verification and storage safety pass.
+G7 Quality & performance: [TODO] device matrix, regression, memory/battery/thermal and dependency/security audit pass.
+G8 Release candidate/stable: [TODO] clean build, install/smoke test, signing and checksum verification pass; publish prerelease first, then user manually promotes to stable.
 
 Status vocabulary
 -----------------
