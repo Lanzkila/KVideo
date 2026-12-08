@@ -50,6 +50,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.ui.theme.KVideoTheme
 
+@UnstableApi
 class MainActivity : ComponentActivity() {
     private var activePlayer: ExoPlayer? = null
 
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@UnstableApi
 @Composable
 private fun KVideoScreen(player: ExoPlayer) {
     val context = LocalContext.current
