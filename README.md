@@ -19,6 +19,8 @@ KVideo is a native Android video player project for local files, direct online m
 
 See [Android Foundation](docs/ANDROID_FOUNDATION.md) for the current toolchain and build steps.
 
+- [Latest Testing APK](https://github.com/Lanzkila/KVideo/releases/tag/testing) — automatically replaced after each successful testing build; not a stable release.
+
 ## Planning documents
 
 - [Master Roadmap](docs/ROADMAP.txt)
