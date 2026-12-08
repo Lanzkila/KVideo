@@ -30,6 +30,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- start G1 Android project foundation ([9e4a785](https://github.com/Lanzkila/KVideo/commit/9e4a785))
 - record G1 foundation toolchain and setup ([7cbbfa2](https://github.com/Lanzkila/KVideo/commit/7cbbfa2))
 - expand KVideo engine, download and root plans ([66c2279](https://github.com/Lanzkila/KVideo/commit/66c2279))
 - update KVideo README on main ([d5eb0ce](https://github.com/Lanzkila/KVideo/commit/d5eb0ce))
