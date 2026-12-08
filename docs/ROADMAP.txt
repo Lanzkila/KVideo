@@ -1,0 +1,74 @@
+KVIDEO — MASTER ROADMAP
+=======================
+
+Project goal
+------------
+Build a native Android video player for local files, direct online media, and live streams from multiple supported websites. KVideo is a player first: downloading is optional and must never be required for playback.
+
+Current phase: FOUNDATION / PLANNING
+Status: WIP
+Rule: Do not start app implementation until UI, engine, workflow, and test plans are reviewed and accepted. Do not mark any phase DONE while its acceptance checks are failing.
+
+[WIP] 0. FOUNDATION & PROJECT RULES
+- Define UI architecture, playback architecture, supported source strategy, permissions, privacy, release process, and test gates.
+- Keep a clear boundary between player core, source adapters, playback backends, local media, and UI.
+- Prefer official APIs, documented embeds, direct media URLs, and permitted extraction integrations.
+- Never promise universal site support. Site compatibility depends on source behavior, DRM, authentication, region, and upstream extractor support.
+- Respect DRM, paywalls, access controls, site terms, copyright, and user permissions. No bypassing protected streams.
+- Record every implementation decision and upstream license in docs/ENGINE_DECISIONS.md and docs/THIRD_PARTY_NOTICES.md.
+
+[TODO] 1. REPOSITORY FOUNDATION
+- Android project skeleton, Gradle wrapper, version source, package/application ID, signing configuration, and build variants.
+- Define Kotlin/Compose architecture and dependency injection boundaries.
+- Add static checks, unit tests, instrumentation tests, dependency/license checks, and CI.
+- Keep roadmap.txt updated on every phase transition.
+
+[TODO] 2. UI / UX
+- Implement the approved screens and player interaction model from docs/UI_DESIGN.md.
+- Support phone first, tablet adaptive layouts; desktop is out of initial scope.
+- Add accessibility, keyboard/media-key support, touch targets, orientation handling, and system bars behavior.
+- Add UI tests for navigation, playback states, dialogs, queues, and settings.
+
+[TODO] 3. PLAYBACK CORE
+- Local playback: file picker, MediaStore library, folders, subtitles, audio tracks, playback resume, playlists.
+- Online playback: direct media URLs and supported site adapters.
+- Live playback: HLS, DASH, and supported direct live streams; reconnect and network recovery.
+- Playback session state machine, audio focus, background playback policy, notifications, PiP, and lifecycle recovery.
+- Validate seeking, buffering, track selection, speed, aspect ratio, rotation, and error reporting.
+
+[TODO] 4. SOURCE / SITE INTEGRATION
+- Source registry with capability declarations and adapter isolation.
+- Add site support only after legal/technical feasibility review and reproducible test fixtures.
+- Engine updates must be versioned, integrity-checked, and rollback-safe.
+- Authentication/cookies remain user-controlled and encrypted at rest where persistence is necessary.
+- A failed or unsupported source must fail gracefully without crashing the player.
+
+[TODO] 5. QUALITY & PERFORMANCE
+- Test on low-memory devices, Android API boundaries, different codecs, slow/unstable networks, and long-running streams.
+- Check memory, battery, thermal behavior, decoder resource release, and network cancellation.
+- Run regression tests after every playback, engine, or lifecycle change.
+- CI must be green before merge; release workflow must independently rebuild and verify release outputs.
+
+[TODO] 6. RELEASE
+- Follow KirinDL release workflow patterns: explicit manual release trigger, ABI selection where applicable, signed APK, SHA-256, GitHub Release prerelease first, manual promotion to stable after user testing.
+- Keep version source and release notes synchronized.
+- No APK release while required checks are red, skipped unexpectedly, or unverified.
+
+Phase gates
+-----------
+G0 Planning: UI, engine, workflow, architecture, and QA documents exist and are reviewed.
+G1 Foundation: project builds, lint/static checks pass, tests pass, no playback features claimed.
+G2 Local player: local playback and library acceptance suite passes.
+G3 Online player: direct URL playback and adapter contract tests pass.
+G4 Live player: HLS/DASH/reconnect/lifecycle test suite passes.
+G5 Release candidate: cleanup, dependency/license audit, signing verification, APK install/smoke test, and full CI pass.
+G6 Stable: user-tested prerelease manually promoted; changelog and release notes complete.
+
+Status vocabulary
+-----------------
+[TODO] Not started
+[WIP] Actively being implemented or tested
+[DONE] Acceptance criteria passed and evidence recorded
+[BLOCKED] External dependency, upstream limitation, or unresolved failure
+
+Never set [DONE] based only on code being written.
