@@ -7,6 +7,19 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-08
 
 **Build**
+- ignore local Android and Gradle build outputs ([4452522](https://github.com/Lanzkila/KVideo/commit/4452522))
+- add no-action-bar application theme ([27bf7c0](https://github.com/Lanzkila/KVideo/commit/27bf7c0))
+- add base app string resources ([f6f097c](https://github.com/Lanzkila/KVideo/commit/f6f097c))
+- add minimal launcher manifest ([2f2e351](https://github.com/Lanzkila/KVideo/commit/2f2e351))
+- create Compose application module ([1bb813b](https://github.com/Lanzkila/KVideo/commit/1bb813b))
+- centralize Android and Compose dependency versions ([4943f75](https://github.com/Lanzkila/KVideo/commit/4943f75))
+- add shared Gradle and Android properties ([97fadc8](https://github.com/Lanzkila/KVideo/commit/97fadc8))
+- configure pinned Android and Compose plugins ([9faba0f](https://github.com/Lanzkila/KVideo/commit/9faba0f))
+- add Gradle project settings and repositories ([2531114](https://github.com/Lanzkila/KVideo/commit/2531114))
+- add checksum-verified Windows wrapper launcher ([31bba6a](https://github.com/Lanzkila/KVideo/commit/31bba6a))
+- add checksum-verified Unix wrapper launcher ([2b445ae](https://github.com/Lanzkila/KVideo/commit/2b445ae))
+- pin Gradle 9.6.1 wrapper ([75dda2c](https://github.com/Lanzkila/KVideo/commit/75dda2c))
+- add verified Gradle wrapper bootstrap ([9557e7b](https://github.com/Lanzkila/KVideo/commit/9557e7b))
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
@@ -15,6 +28,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- record G1 foundation toolchain and setup ([7cbbfa2](https://github.com/Lanzkila/KVideo/commit/7cbbfa2))
 - expand KVideo engine, download and root plans ([66c2279](https://github.com/Lanzkila/KVideo/commit/66c2279))
 - update KVideo README on main ([d5eb0ce](https://github.com/Lanzkila/KVideo/commit/d5eb0ce))
 - add KVideo foundation-ci.yml to main ([c5114ee](https://github.com/Lanzkila/KVideo/commit/c5114ee))
@@ -29,8 +43,15 @@ This file is generated from Git history. Release notes remain manually curated u
 - add KVideo UI_DESIGN.md to main ([f7cad3b](https://github.com/Lanzkila/KVideo/commit/f7cad3b))
 - add KVideo ROADMAP.txt to main ([bc3439c](https://github.com/Lanzkila/KVideo/commit/bc3439c))
 
+**Features**
+- add system-aware Material 3 theme ([9277573](https://github.com/Lanzkila/KVideo/commit/9277573))
+- add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
+
 **Fixes**
 - parse Kotlin trailing commas in release version ([ac91552](https://github.com/Lanzkila/KVideo/commit/ac91552))
+
+**Tests**
+- verify app version comes from Version.kt ([11d0e25](https://github.com/Lanzkila/KVideo/commit/11d0e25))
 
 **Other**
 - Initial commit ([e55e8b0](https://github.com/Lanzkila/KVideo/commit/e55e8b0))
