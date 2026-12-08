@@ -40,7 +40,7 @@ concurrency:
 jobs:
   foundation:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,9 +56,11 @@ jobs:
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Set up Ruby
+      - name: Set up Ruby and install pinned Fastlane
         uses: ruby/setup-ruby@v1
-        # ruby/setup-ruby automatically reads the root .ruby-version file.
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
 
       - name: Check Ruby syntax
         run: |
@@ -66,5 +68,16 @@ jobs:
           ruby -c fastlane/Fastfile
           ruby -c fastlane/lib/release_metadata.rb
 
+      - name: Load Fastlane configuration
+        run: bundle exec fastlane lanes
+
       - name: Run Ruby release metadata tests
         run: ruby tests/ruby/test_release_metadata.rb
+
+      - name: Verify current Version.kt is readable
+        run: |
+          ruby -r ./fastlane/lib/release_metadata -e '
+            data = KVideoReleaseMetadata.parse_version_file("buildSrc/src/main/kotlin/Version.kt")
+            abort "Unexpected KVideo version metadata" unless data[:version] == "0.1.0-alpha.1" && data[:version_code] == 1000110
+            puts "Validated #{data[:version]} (#{data[:version_code]})"
+          '
