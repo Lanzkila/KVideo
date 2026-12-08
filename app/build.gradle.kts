@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "com.lanzkila.kvideo"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = currentVersion.code
         versionName = currentVersion.name
