@@ -1,32 +1,63 @@
 # KVideo GitHub Workflow and Quality Gates
 
+## Release metadata contract
+
+The future APK release workflow must use exactly two project-maintained release inputs:
+
+1. Version source: buildSrc/src/main/kotlin/Version.kt
+2. Release notes: release-notes/v<version-from-Version.kt>.md
+
+Rules:
+- Version.kt is the sole source of truth for both versionName and versionCode.
+- The workflow must parse the currentVersion declaration and derive the release tag, APK version name, and version code from that one object.
+- Do not independently increment a version in YAML, Python, Ruby, Gradle properties, or workflow inputs.
+- Resolve the matching release-note file from the parsed version. Never use _TEMPLATE.md as release content.
+- Stop before build/sign/publish if the matching release note is missing, empty, invalid UTF-8, or has a first H1 heading other than # KVideo v<version>.
+- Fastlane lane android validate_release_metadata performs the same preflight validation. The APK workflow must call this lane before Gradle build.
+- Keep manually written release notes authoritative; automated CHANGELOG.md does not replace them.
+
+Current metadata scaffolding:
+- Ruby version: .ruby-version
+- Ruby dependencies: Gemfile (Fastlane pinned)
+- Fastlane lane: fastlane android validate_release_metadata
+- Release notes structure: release-notes/_TEMPLATE.md
+- Ruby unit tests: tests/ruby/test_release_metadata.rb
+
+The project currently has no Android app module or Gradle wrapper, so an APK publishing workflow must not be enabled yet. Add the single release workflow only after the Android foundation exists and local Gradle build/test tasks are known.
+
 ## Release workflow reference
+
 Follow the KirinDL Android release shape, adapted to a video player:
+- One maintained APK release workflow, not one workflow per version.
 - Manual workflow dispatch with explicit release intent and build variant/ABI selection where relevant.
-- Validate version source and matching release notes before building.
-- Build APK variants, run unit tests, lint, static analysis, dependency/license checks, and instrumentation/smoke checks.
+- Read version metadata and validate matching release notes before preparing signing or building.
+- Set up Java/Android SDK, Python if required by extractor tests, and Ruby from .ruby-version; install Ruby dependencies through Bundler.
+- Run Fastlane metadata preflight, then compile/test/lint/static analysis/dependency/license checks and instrumentation/smoke checks.
 - Sign only after all validation gates pass.
 - Verify APK signature, package ID, version metadata, ABI contents, and SHA-256.
 - Publish GitHub Release as a **prerelease** first. User manually promotes it to stable only after installing and testing.
-- Never create duplicate workflows for each version. One maintained release workflow owns APK publishing.
+- Never create duplicate workflows for each version.
 - Keep secrets minimal; signing inputs must be documented and never printed to logs.
 
 ## Continuous integration
+
 Run on pull requests and pushes to development branches:
 1. Checkout full enough history for changelog/version calculations.
-2. Validate Gradle wrapper and toolchain.
-3. Compile debug variants.
+2. Validate Gradle wrapper and toolchain once the Android project exists.
+3. Compile debug variants once a Gradle app exists.
 4. Run Kotlin formatting/lint and Android lint.
 5. Run unit tests.
 6. Run architecture/dependency boundary checks.
 7. Run dependency vulnerability and license report.
-8. Run native binary provenance, ABI, checksum and license checks for FFmpeg/FFprobe/LibVLC/runtime assets when introduced.
-9. Run targeted instrumentation tests when runner/device support is available.
-10. Upload test reports on failure; do not publish APK from CI-only workflows.
+8. Run Ruby syntax checks and release-metadata unit tests.
+9. Run native binary provenance, ABI, checksum and license checks for FFmpeg/FFprobe/LibVLC/runtime assets when introduced.
+10. Run targeted instrumentation tests when runner/device support is available.
+11. Upload test reports on failure; do not publish APK from CI-only workflows.
 
 A failed required job blocks merge and release. No silent continue-on-error for required checks.
 
 ## Auto changelog (ADL4D2-style tracking)
+
 Create a single workflow that updates:
 - CHANGELOG.md: commit history grouped by date and category, with links to commits.
 - README.md dashboard: current version, CI status, latest release, recent project updates, engine versions, and changelog link.
@@ -44,13 +75,23 @@ Implementation rules:
 - The changelog must not claim that a feature is released if it is only present on a development branch.
 
 ## Versioning and release notes
-- Keep a single source of truth in buildSrc version metadata (final path chosen during project setup).
-- Use semantic versioning: MAJOR.MINOR.PATCH; prerelease suffix for development candidates.
-- Release notes live under release-notes/vX.Y.Z.md.
-- Validate that version metadata, tag, package version, and release-note filename agree.
-- Changelog generation does not replace human-written release notes.
+
+- Use semantic version names: MAJOR.MINOR.PATCH, with alpha, beta, and rc suffixes for development candidates.
+- Version.kt calculates a numeric Android versionCode from its version components and channel.
+- Release notes are stored under release-notes/vX.Y.Z.md or the matching prerelease version name.
+- Validate that Version.kt, release tag, APK metadata, and release-note filename/heading agree.
+- Keep release notes human-written and reviewable. No release note may claim an unbuilt or unreleased feature.
+
+## Fastlane / Ruby policy
+
+- Pin the Ruby runtime using .ruby-version and Fastlane using Gemfile.
+- Keep Ruby helpers under fastlane/lib and Fastfile lanes small and deterministic.
+- Metadata validation must be usable both locally and from GitHub Actions.
+- Do not store signing keys, Play credentials, service-account JSON, or tokens in the repository.
+- Add publishing/upload lanes only after package identity, signing, store access and release permissions are approved.
 
 ## Testing policy: test before marking complete
+
 - Write tests alongside each logic change, not after the whole feature.
 - For bug fixes, add a regression test reproducing the original failure.
 - Run the narrow test first, then the full relevant suite.
@@ -61,10 +102,11 @@ Implementation rules:
 - Report exact commands, results, and known limitations. Never claim 100% verified if a platform/device test was not run.
 
 ## Pre-release cleanup checklist
+
 - Remove dead code, unused imports/dependencies, temporary files, debug logs, and unreferenced assets.
 - Check permissions, exported components, network security config, manifest declarations, min/target SDK, dependency versions and native ABI coverage.
 - Check GitHub Actions permissions, concurrency, secret exposure, artifact retention, and release permissions.
-- Audit FFmpeg/FFprobe/LibVLC/yt-dlp/EJS/runtime provenance, license notices and update integrity.
+- Audit FFmpeg/FFprobe/LibVLC/yt-dlp/EJS/runtime/Fastlane provenance, license notices and update integrity.
 - Build clean from a fresh checkout.
 - Install APK and smoke-test local, online, and live playback paths supported by that release.
 - Verify signature and checksum.

@@ -7,7 +7,7 @@ Build a native Android video player for local files, direct online media, and li
 
 Current phase: FOUNDATION / PLANNING
 Status: WIP
-Rule: Do not start Android app implementation until UI, engine, workflow, architecture, and QA plans are reviewed. The folder structure currently being added is documentation-only scaffolding, not an Android implementation.
+Rule: Do not start Android app implementation until UI, engine, workflow, architecture, and QA plans are reviewed. Directory and release-tooling files in this phase are scaffolding only.
 
 [WIP] 0. FOUNDATION & PROJECT RULES
 - Define UI architecture, playback architecture, supported source strategy, optional download architecture, permissions, privacy, release process, and test gates.
@@ -18,41 +18,49 @@ Rule: Do not start Android app implementation until UI, engine, workflow, archit
 - Record implementation decisions, exact versions, binary provenance, and upstream licenses in docs/ENGINE_DECISIONS.md and docs/THIRD_PARTY_NOTICES.md.
 - [DONE] Define the planned root folders and module ownership in docs/ROOT_STRUCTURE.md; add README-only placeholders in the root tree. No application source code or dependencies are introduced.
 
-[TODO] 1. REPOSITORY & ANDROID FOUNDATION
-- Create the Android project skeleton, Gradle wrapper, version source, package/application ID, signing configuration, and build variants.
+[WIP] 1. REPOSITORY, VERSIONING & RELEASE TOOLING
+- Prepare buildSrc/build.gradle.kts and buildSrc/src/main/kotlin/Version.kt as the only source for versionName and versionCode.
+- Prepare Ruby through .ruby-version and pin Fastlane in Gemfile.
+- Keep Fastfile / Ruby helpers focused on deterministic metadata validation; publishing lanes are deferred until the Android app and package ID exist.
+- Create release-notes/_TEMPLATE.md using the KirinDL release-note structure.
+- Require future APK workflow to resolve release-notes/v<version>.md from Version.kt and stop if the file is missing, empty, or has the wrong KVideo version heading.
+- Add Ruby syntax checks and unit tests for version parsing and release-note validation.
+- Create one APK release workflow only after Android Gradle tasks and signing configuration are established; never create workflows per version.
+
+[TODO] 2. ANDROID PROJECT FOUNDATION
+- Create the Android project skeleton, Gradle wrapper, package/application ID, signing configuration, and build variants.
 - Define Kotlin/Compose architecture, dependency injection boundaries, and module dependency rules.
-- Add static checks, unit tests, instrumentation tests, dependency/license checks, and CI.
-- Keep roadmap.txt updated on every phase transition.
+- Add static checks, instrumentation tests, dependency/license checks, and CI.
 - Keep engine binaries and site data out of source control unless their distribution and licensing are approved.
 
-[TODO] 2. UI / UX
+[TODO] 3. UI / UX
 - Implement the approved screens and player interaction model from docs/UI_DESIGN.md.
 - Support phones first and adaptive tablet layouts; desktop is outside the initial Android scope.
 - Add accessibility, keyboard/media-key support, touch targets, orientation handling, and system-bar behavior.
 - Add UI tests for navigation, playback states, queue, downloads, dialogs, and settings.
 
-[TODO] 3. PLAYBACK CORE
+[TODO] 4. PLAYBACK CORE
 - Use AndroidX Media3 / ExoPlayer as the primary playback backend candidate.
 - Support local files, direct progressive URLs, supported HLS, and supported DASH.
 - Provide a common backend contract so an optional LibVLC backend can be evaluated without coupling it to UI or source extraction.
 - Implement playback session state, audio focus, MediaSession, notification controls, PiP, and lifecycle recovery.
 - Validate seeking, buffering, track selection, speed, aspect ratio, rotation, subtitles, and error reporting.
 
-[TODO] 4. SOURCE & EXTRACTION
+[TODO] 5. SOURCE & EXTRACTION
 - Build a source registry with capability declarations and isolated adapters.
 - Use yt-dlp as a resolver for supported public sources, not as a decoder or playback engine.
 - Include yt-dlp-ejs and a supported JavaScript runtime in the YouTube extraction feasibility plan; select Android runtime packaging only after a working prototype.
 - Evaluate the yt-dlp Python/runtime bridge, update strategy, integrity checks, and rollback path.
 - Add sources only after legal/technical feasibility review and reproducible test fixtures.
 
-[TODO] 5. MEDIA TOOLCHAIN
+[TODO] 6. MEDIA TOOLCHAIN
 - Include FFmpeg and FFprobe as planned engine components.
 - Use FFmpeg for supported stream merge, remux, and post-processing tasks, especially when downloads produce separate audio/video tracks.
 - Use FFprobe for container, codec, duration, stream and subtitle metadata inspection.
 - Review Android ABI coverage, binary provenance, build flags, LGPL/GPL obligations, APK size, and security before packaging.
 - Do not use FFmpeg as the default playback backend.
 
-[TODO] 6. OPTIONAL DOWNLOAD MODULE
+[TODO] 7. OPTIONAL DOWNLOAD MODULE
 - Add a separate Download Manager module; downloading must remain optional and must not be required for playback.
 - Support direct media downloads and supported yt-dlp jobs only where saving is permitted.
 - Plan queue, progress, pause/resume where supported, cancel, retry, destination selection, storage-space checks, and history.
@@ -61,7 +69,7 @@ Rule: Do not start Android app implementation until UI, engine, workflow, archit
 - Do not add aria2 unless later measurements show a concrete need.
 - Test interruption, process death, low storage, network changes, duplicate jobs, partial files, and cleanup.
 
-[TODO] 7. SUPPORT SERVICES
+[TODO] 8. SUPPORT SERVICES
 - OkHttp-based network layer with bounded timeouts, cancellation, and redirect policy.
 - User-controlled cookie/session vault with encrypted persistence when needed; never log credentials or signed URLs.
 - Subtitle manager for embedded and external SRT, ASS/SSA, and WebVTT; include track selection, discovery, download where permitted, and delay controls.
@@ -69,21 +77,21 @@ Rule: Do not start Android app implementation until UI, engine, workflow, archit
 - Reconnect/error recovery with bounded exponential backoff and cancellation.
 - MediaSession and Android media controls for notification, headset, and Bluetooth behavior.
 
-[TODO] 8. QUALITY, SECURITY & PERFORMANCE
+[TODO] 9. QUALITY, SECURITY & PERFORMANCE
 - Test low-memory devices, Android API boundaries, codecs, slow/unstable networks, and long-running streams.
 - Check memory, battery, thermal behavior, decoder release, download cleanup, and network cancellation.
 - Run regression tests after every playback, source, engine, download, or lifecycle change.
 - CI must be green before merge; release workflow must independently rebuild and verify release outputs.
 - Verify third-party binaries, checksums, licenses, signatures, runtime permissions, and update rollback behavior.
 
-[TODO] 9. RELEASE
+[TODO] 10. RELEASE
 - Follow KirinDL release patterns: explicit manual release trigger, ABI selection where applicable, signed APK, SHA-256, GitHub Release prerelease first, manual promotion to stable after user testing.
-- Keep version source and release notes synchronized.
+- Keep Version.kt and release notes synchronized.
 - No APK release while required checks are red, unexpectedly skipped, or unverified.
 
 Phase gates
 -----------
-G0 Planning: UI, engine, root layout, download plan, workflow, architecture, and QA documents exist and are reviewed.
+G0 Planning: UI, engine, root layout, download plan, workflow, architecture, version metadata and release-note template are documented.
 G1 Foundation: Android project builds; lint/static checks and foundation tests pass.
 G2 Local player: local playback and library acceptance suite passes.
 G3 Online player: direct URL playback and adapter contract tests pass.

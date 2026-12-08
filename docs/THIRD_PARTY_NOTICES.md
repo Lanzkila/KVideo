@@ -1,6 +1,6 @@
 # Third-party Components and License Review
 
-KVideo is currently in the planning/foundation phase. No third-party runtime dependency or native binary has been adopted or bundled.
+KVideo is currently in the planning/foundation phase. No playback engine or native media binary has been adopted or bundled. Release-tooling dependencies are pinned separately from app runtime dependencies.
 
 ## Planned candidates
 
@@ -14,6 +14,8 @@ KVideo is currently in the planning/foundation phase. No third-party runtime dep
 | FFmpeg / FFprobe | Merge, remux, metadata inspection | Exact build configuration matters; LGPL/GPL obligations must be reviewed |
 | OkHttp | HTTP networking | Review exact version and transitive dependencies |
 | AndroidX MediaSession / Room / DataStore | Platform playback and data services | Review exact modules and versions at implementation |
+| Ruby | Release automation runtime | Version pinned by .ruby-version; not shipped inside the Android app |
+| Fastlane 2.242.0 | Release metadata validation and future automation | Pinned in Gemfile; review Fastlane license and transitive Ruby gems |
 
 ## Required record for each adopted component
 

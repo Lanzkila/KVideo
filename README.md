@@ -6,7 +6,7 @@ KVideo is planned as a native Android video player for local files, direct onlin
 
 > **Project status: Planning / Foundation**
 >
-> This repository currently contains roadmaps, architecture decisions, and directory placeholders. Android app implementation, dependency integration, engine binaries, and APK builds have **not** started. See [Master Roadmap](docs/ROADMAP.txt).
+> This repository currently contains roadmaps, architecture decisions, release metadata scaffolding, and directory placeholders. Android app implementation, engine integration, and APK builds have **not** started. See [Master Roadmap](docs/ROADMAP.txt).
 
 ## Planning documents
 
@@ -16,6 +16,7 @@ KVideo is planned as a native Android video player for local files, direct onlin
 - [Engine Decision Log](docs/ENGINE_DECISIONS.md)
 - [Root Directory Blueprint](docs/ROOT_STRUCTURE.md)
 - [Third-party License Review](docs/THIRD_PARTY_NOTICES.md)
+- [Release Notes Template](release-notes/_TEMPLATE.md)
 
 ## Product scope
 
@@ -44,17 +45,24 @@ Site compatibility depends on provider behavior, supported formats, authenticati
 
 The optional Download Manager will be isolated from the playback core. It will handle permitted direct downloads and supported yt-dlp jobs, with progress, pause/resume where supported, cancellation, destination management, and FFmpeg post-processing where required.
 
-No engine dependency, native binary, extractor runtime, or site adapter is bundled yet. Versions, ABI packaging, runtime distribution, and exact integration methods must pass prototype, security, size, performance, and license reviews first.
+## Release metadata
+
+- buildSrc/src/main/kotlin/Version.kt is the single version source for version name and version code.
+- release-notes/v<version>.md is the matching human-written release note required by the future APK release workflow.
+- release-notes/_TEMPLATE.md provides the release-note structure.
+- Ruby and Fastlane are prepared under Gemfile, .ruby-version, and fastlane/; the current Fastlane lane validates metadata only.
+
+The future APK workflow must read the version from Version.kt, require the matching release-note file, and stop before building or publishing when metadata is missing or inconsistent. No APK release workflow is enabled yet because the Android Gradle app has not been created.
 
 ## Root directory
 
-The top-level folders are being prepared as documented placeholders. See [Root Directory Blueprint](docs/ROOT_STRUCTURE.md). No application source implementation is included at this stage.
+The top-level folders are documented placeholders. See [Root Directory Blueprint](docs/ROOT_STRUCTURE.md). No application source implementation or native engine binary is included at this stage.
 
 ## Build and release policy
 
 The Android release pipeline will follow the KirinDL workflow pattern: validated version and release notes, CI gates, signed multi-ABI APK builds where applicable, signature/checksum verification, and GitHub prerelease publication first. Stable promotion remains a manual step after user testing.
 
-A separate ADL4D2-style automation will maintain the repository changelog/dashboard from Git history. Details and acceptance gates are documented in [Workflow and QA](docs/WORKFLOW_AND_QA.md).
+A separate ADL4D2-style automation will maintain the repository changelog from Git history. Details and acceptance gates are documented in [Workflow and QA](docs/WORKFLOW_AND_QA.md).
 
 ## Quality rule
 

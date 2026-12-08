@@ -1,0 +1,21 @@
+require_relative "lib/release_metadata"
+
+default_platform(:android)
+
+platform :android do
+  desc "Validate Version.kt and its matching release-notes file"
+  lane :validate_release_metadata do
+    repository_root = File.expand_path("..", __dir__)
+
+    begin
+      metadata = KVideoReleaseMetadata.validate!(root: repository_root)
+    rescue KVideoReleaseMetadata::MetadataError => error
+      UI.user_error!(error.message)
+    end
+
+    UI.success("Release metadata is valid.")
+    UI.message("Version: #{metadata.fetch(:version)}")
+    UI.message("Version code: #{metadata.fetch(:version_code)}")
+    UI.message("Release notes: #{metadata.fetch(:release_notes_path)}")
+  end
+end
