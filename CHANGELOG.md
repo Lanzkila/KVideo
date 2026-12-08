@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
+- install Android 37.1 minor SDK platform ([54a5b5a](https://github.com/Lanzkila/KVideo/commit/54a5b5a))
 - use Android 37.0 SDK package identifier ([0499373](https://github.com/Lanzkila/KVideo/commit/0499373))
 - install preview SDK 37 from canary channel ([d7d259b](https://github.com/Lanzkila/KVideo/commit/d7d259b))
 - update Android SDK setup action ([6277c6b](https://github.com/Lanzkila/KVideo/commit/6277c6b))
@@ -33,6 +34,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- record Android 37.1 compile target ([92fa872](https://github.com/Lanzkila/KVideo/commit/92fa872))
 - record Android foundation toolchain review ([bb91032](https://github.com/Lanzkila/KVideo/commit/bb91032))
 - document Android foundation build gates ([03de241](https://github.com/Lanzkila/KVideo/commit/03de241))
 - sync repository blueprint with Android scaffold ([1092b3d](https://github.com/Lanzkila/KVideo/commit/1092b3d))
@@ -59,6 +61,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- compile against Android 37.1 minor API ([149d9a6](https://github.com/Lanzkila/KVideo/commit/149d9a6))
 - verify wrapper jar checksum on every launch ([52e0f95](https://github.com/Lanzkila/KVideo/commit/52e0f95))
 - parse Kotlin trailing commas in release version ([ac91552](https://github.com/Lanzkila/KVideo/commit/ac91552))
 
