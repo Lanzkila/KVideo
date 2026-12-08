@@ -1,8 +1,8 @@
 # Third-party Components and License Review
 
-KVideo currently has a minimal Android foundation build. No playback engine, extractor runtime or native media binary has been adopted or bundled. The Android build toolchain is pinned, while runtime media dependencies remain deferred to their roadmap phases.
+KVideo currently has an early local video playback prototype. AndroidX Media3 ExoPlayer and its standard UI are the first adopted runtime media dependencies. No extractor runtime or native media binary has been bundled.
 
-## Pinned foundation toolchain
+## Pinned foundation and playback dependencies
 
 | Component | Pinned version / role | Review notes |
 |---|---|---|
@@ -13,6 +13,7 @@ KVideo currently has a minimal Android foundation build. No playback engine, ext
 | Android SDK Platform / Build Tools | API 37.1 / Build Tools 37.0.0; CI compile toolchain | Build-time only. Review Google SDK license acceptance and package provenance in CI. |
 | JDK | Temurin 17; CI runtime | Build-time only. Confirm distribution/license and runner provenance; do not package the JDK with the app. |
 | AndroidX Activity Compose | 1.13.0; Compose Activity integration | Review AndroidX license and transitive dependencies in the resolved dependency report. |
+| AndroidX Media3 ExoPlayer / UI | 1.11.1; local playback engine and PlayerView controls | AndroidX library. Review the exact resolved artifacts and transitive dependency notices before release; pinned as a stable release, not the 1.12.0 release candidate. |
 | JUnit / AndroidX Test / Espresso | Pinned test dependencies; build/test only | Not shipped in the release APK; review resolved test dependency licenses. |
 | Ruby | Version pinned by .ruby-version; release tooling runtime | Not shipped inside the Android app. |
 | Fastlane | 2.242.0; metadata validation and future automation | Pinned in Gemfile; review Fastlane license and transitive Ruby gems. |
@@ -28,7 +29,7 @@ KVideo currently has a minimal Android foundation build. No playback engine, ext
 | JavaScript runtime | EJS execution | Select only after Android ABI, sandbox, packaging and update review |
 | FFmpeg / FFprobe | Merge, remux, metadata inspection | Exact build configuration matters; LGPL/GPL obligations must be reviewed |
 | OkHttp | HTTP networking | Review exact version and transitive dependencies |
-| AndroidX MediaSession / Room / DataStore | Platform playback and data services | Review exact modules and versions at implementation |
+| AndroidX MediaSession / Room / DataStore | Planned platform playback and data services | Review exact modules and versions when adopted |
 
 ## Required record for each adopted component
 
