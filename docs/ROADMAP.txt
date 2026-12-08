@@ -5,9 +5,9 @@ Project goal
 ------------
 Build a native Android video player for local files, direct online media, and live streams from multiple supported websites. Playback is the core product. Downloading is optional and will live in a separate module so it cannot destabilize normal playback.
 
-Current phase: G2/G3 — LOCAL PLAYER PROTOTYPE
+Current phase: G2 — NAVIGATION AND LIBRARY FOUNDATION
 Status: [WIP]
-Implementation rule: Build a real, device-testable local playback path before online source extraction or optional downloading. Keep each phase gate evidence-based; do not mark a phase complete from a successful compilation alone.
+Implementation rule: Keep the tested local playback path stable while building the approved Library, Online, Queue and More navigation. Advance only when each phase's CI and device acceptance evidence is recorded.
 
 [DONE] 0. FOUNDATION & PROJECT RULES
 - Define UI architecture, playback architecture, supported source strategy, optional download architecture, permissions, privacy, release process, and test gates.
@@ -27,25 +27,27 @@ Implementation rule: Build a real, device-testable local playback path before on
 - Add Ruby syntax checks and unit tests for version parsing and release-note validation.
 - Keep one APK release workflow only; do not create workflows per version.
 
-[WIP] 2. ANDROID PROJECT FOUNDATION (G1)
+[DONE] 2. ANDROID PROJECT FOUNDATION (G1)
 - Create and validate the Gradle project, wrapper and Android application module.
-- Use Gradle 9.6.1, Android Gradle Plugin 9.4.1, Kotlin 2.5.0 and JDK 17 as the initial pinned toolchain.
+- Pin Gradle 9.6.1, Android Gradle Plugin 9.4.1, Kotlin 2.5.0 and JDK 17.
 - Configure compileSdk API 37 minor level 1, targetSdk 36 and minSdk 24; review target SDK before public release.
-- Use minSdk 24 (Android 7.0) because the pinned Material 3 ripple artifact requires API 24; do not override the dependency manifest requirement.
-- Wire app versionName and versionCode directly to buildSrc/src/main/kotlin/Version.kt; do not add a second version source.
-- Establish the provisional application ID com.lanzkila.kvideo. Confirm it before the first public release because applicationId is part of app identity.
-- Create the minimal Jetpack Compose + Material 3 launcher shell; defer final navigation and player screens to G2.
-- Extend CI to run the existing Python/Ruby checks plus Android assembleDebug, unit tests and lint.
-- Verify debug APK package/version metadata and install/smoke-test on an Android device before marking G1 complete.
-- Keep engine binaries, extractors and site data out of source control unless their distribution and licensing are approved.
+- Keep minSdk 24 (Android 7.0) because the pinned Material 3 ripple artifact requires API 24.
+- Wire app versionName and versionCode directly to buildSrc/src/main/kotlin/Version.kt.
+- Establish provisional application ID com.lanzkila.kvideo; confirm identity before first public release.
+- Add Jetpack Compose + Material 3 app entry point and stable Gradle wrapper bootstrap with checksum validation.
+- Foundation Checks run #45 passed Python/Ruby/Version.kt checks, Android debug build, unit tests and lint.
+- Testing APK run #11 passed build, test, lint and APK metadata validation.
+- User device smoke test on 2026-12-08: clean installation succeeded and a local offline video played successfully.
+- Keep engine binaries, extractors and site data out of source control unless distribution and licensing are approved.
 
 [WIP] 3. UI / UX (G2)
-- Replace the empty foundation screen with a mobile-first local-player surface.
-- Provide a visible empty state, Android system video picker, selected-file title, player surface, standard controls, error state, replace-video and close-video actions.
-- Keep the UI focused on playback; implement the full Library, Online, Queue and More navigation according to docs/UI_DESIGN.md in subsequent G2 work.
-- Support phones first and adaptive tablet layouts; desktop is outside the initial Android scope.
-- Add accessibility, keyboard/media-key support, touch targets, orientation handling, and system-bar behavior.
-- Add UI tests for picker flow, empty/player/error states, and navigation as the screens arrive.
+- Keep the tested local-player surface available inside the Library destination.
+- Implement the approved four-destination navigation: Library, Online, Queue and More.
+- Make local media selection, library listing, item playback and queue actions functional before decorating the screens.
+- Add responsive navigation for compact phones and expanded tablets.
+- Add search, sort/filter, grid/list, recent and continue-watching states only when their backing data is real.
+- Add accessibility labels, minimum 48dp touch targets, back navigation and orientation-aware player layout.
+- Add Compose UI tests for destination switching, empty/content/error states and queue interactions.
 
 [WIP] 4. PLAYBACK CORE (G3)
 - Pin AndroidX Media3 1.11.1 stable as the primary local playback engine and Media3 UI PlayerView for the initial controller surface.
@@ -103,9 +105,9 @@ Implementation rule: Build a real, device-testable local playback path before on
 Phase gates
 -----------
 G0 Planning & release metadata: [DONE] UI, engine, root layout, download plan, workflow rules, architecture, Version.kt, Fastlane validator and release-note template are documented and tested.
-G1 Android foundation: [WIP] Android project, reproducible wrapper, version wiring, debug build, unit tests, lint, package metadata and device smoke test must pass.
-G2 UI foundation: [WIP] local-player surface and picker exist; approved navigation, adaptive layout, theme and UI regression tests still need implementation and acceptance.
-G3 Local player: [WIP] Media3 local playback prototype is implemented; build, codec, audio/video, file-switching and device lifecycle acceptance still need to pass.
+G1 Android foundation: [DONE] reproducible wrapper, version wiring, debug build, unit tests, lint, APK package metadata and user device installation/local-playback smoke test passed (CI #45 and testing APK run #11).
+G2 UI foundation: [WIP] local-player surface and picker exist; four-destination navigation, responsive layout and UI regression tests are next.
+G3 Local player: [WIP] Media3 local playback prototype is installed and a user-confirmed offline local video played on device; codec coverage, seek/audio checks, file switching and lifecycle acceptance remain.
 G4 Online & live player: [TODO] direct URL, supported HLS/DASH, source resolution, reconnect and lifecycle suites pass.
 G5 Media toolchain: [TODO] FFmpeg/FFprobe compatibility, ABI, output integrity and license checks pass.
 G6 Optional download: [TODO] direct and supported yt-dlp job tests, cancellation/recovery, merge, output verification and storage safety pass.
