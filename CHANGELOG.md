@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-08
 
 **Documentation**
+- expand KVideo engine, download and root plans ([66c2279](https://github.com/Lanzkila/KVideo/commit/66c2279))
 - update KVideo README on main ([d5eb0ce](https://github.com/Lanzkila/KVideo/commit/d5eb0ce))
 - add KVideo foundation-ci.yml to main ([c5114ee](https://github.com/Lanzkila/KVideo/commit/c5114ee))
 - add KVideo auto-changelog.yml to main ([6122c65](https://github.com/Lanzkila/KVideo/commit/6122c65))
