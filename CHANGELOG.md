@@ -29,6 +29,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - add KVideo UI_DESIGN.md to main ([f7cad3b](https://github.com/Lanzkila/KVideo/commit/f7cad3b))
 - add KVideo ROADMAP.txt to main ([bc3439c](https://github.com/Lanzkila/KVideo/commit/bc3439c))
 
+**Fixes**
+- parse Kotlin trailing commas in release version ([ac91552](https://github.com/Lanzkila/KVideo/commit/ac91552))
+
 **Other**
 - Initial commit ([e55e8b0](https://github.com/Lanzkila/KVideo/commit/e55e8b0))
 
