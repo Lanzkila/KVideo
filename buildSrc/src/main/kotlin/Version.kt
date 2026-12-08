@@ -1,3 +1,5 @@
+package kvideo.build
+
 /**
  * Single source of truth for the Android app version.
  *
