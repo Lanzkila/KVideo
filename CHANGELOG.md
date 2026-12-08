@@ -7,6 +7,8 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-08
 
 **Build**
+- wire Media3 player dependencies ([5b70eb4](https://github.com/Lanzkila/KVideo/commit/5b70eb4))
+- pin stable Media3 playback dependencies ([bc0dba2](https://github.com/Lanzkila/KVideo/commit/bc0dba2))
 - expose Version.kt to Gradle scripts ([7a598e7](https://github.com/Lanzkila/KVideo/commit/7a598e7))
 - ignore local Android and Gradle build outputs ([4452522](https://github.com/Lanzkila/KVideo/commit/4452522))
 - add no-action-bar application theme ([27bf7c0](https://github.com/Lanzkila/KVideo/commit/27bf7c0))
@@ -63,6 +65,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add KVideo ROADMAP.txt to main ([bc3439c](https://github.com/Lanzkila/KVideo/commit/bc3439c))
 
 **Features**
+- add local video picker and Media3 playback ([bdd0a24](https://github.com/Lanzkila/KVideo/commit/bdd0a24))
 - add system-aware Material 3 theme ([9277573](https://github.com/Lanzkila/KVideo/commit/9277573))
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
