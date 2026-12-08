@@ -81,6 +81,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- import Material 3 navigation bar item ([486c924](https://github.com/Lanzkila/KVideo/commit/486c924))
 - scope adaptive navigation items correctly ([a0621c3](https://github.com/Lanzkila/KVideo/commit/a0621c3))
 - scope Media3 UI unstable API usage ([030b056](https://github.com/Lanzkila/KVideo/commit/030b056))
 - apply Media3 unstable API annotation directly ([79947b7](https://github.com/Lanzkila/KVideo/commit/79947b7))
