@@ -6,6 +6,9 @@ This file is generated from Git history. Release notes remain manually curated u
 
 ### 2026-12-08
 
+**Build**
+- prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
+
 **Documentation**
 - expand KVideo engine, download and root plans ([66c2279](https://github.com/Lanzkila/KVideo/commit/66c2279))
 - update KVideo README on main ([d5eb0ce](https://github.com/Lanzkila/KVideo/commit/d5eb0ce))
