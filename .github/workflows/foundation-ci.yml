@@ -58,8 +58,7 @@ jobs:
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: .ruby-version
+        # ruby/setup-ruby automatically reads the root .ruby-version file.
 
       - name: Check Ruby syntax
         run: |
