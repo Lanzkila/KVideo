@@ -25,6 +25,10 @@ The app now has a usable local-playback test path:
 - Media3 dependencies are pinned together through the version catalog.
 - The system document picker provides access to user-selected video files without broad storage permissions.
 
+## Device smoke test
+
+On 2026-12-08, the user confirmed the testing APK installed cleanly and played a local offline video. This validates the basic local playback path on that device only; it does not establish compatibility with every codec or Android device.
+
 ## Validation
 
 Run the following Gradle tasks:
