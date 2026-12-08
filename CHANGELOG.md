@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
+- add Android build, unit test and lint gates ([ccef152](https://github.com/Lanzkila/KVideo/commit/ccef152))
 - validate pinned Fastlane and current version metadata ([d8b6302](https://github.com/Lanzkila/KVideo/commit/d8b6302))
 - use project Ruby configuration in foundation checks ([fe112ba](https://github.com/Lanzkila/KVideo/commit/fe112ba))
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
