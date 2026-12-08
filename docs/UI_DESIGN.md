@@ -1,14 +1,14 @@
 # KVideo UI / UX Roadmap
 
 ## Product direction
-A focused, modern video player. The player surface is the primary experience; library, online sources, queue, and settings support playback rather than competing with it. Design for Android phones first and tablets through adaptive layouts.
+A focused, modern video player. The player surface is the primary experience; library, online sources, queue, optional downloads and settings support playback rather than competing with it. Design for Android phones first and tablets through adaptive layouts.
 
 ## Navigation model
 Bottom navigation:
 1. **Library** — local videos, folders, recent, continue watching.
 2. **Online** — open a URL, browse configured sources, recent online sessions.
 3. **Queue** — current playlist, next items, saved playback queue.
-4. **More** — history, downloads (optional feature), settings, about.
+4. **More** — history, optional downloads, settings, about.
 
 The navigation bar may hide while immersive playback is active and return predictably on exit. Do not hide controls during ordinary browsing.
 
@@ -38,18 +38,26 @@ The navigation bar may hide while immersive playback is active and return predic
 - Long-press speed boost only if stable and clearly indicated.
 - Lock controls, screen rotation, fit/fill/crop, subtitle delay, audio delay, and decoder selection only when supported by backend.
 - Buffering, reconnecting, unsupported codec, expired URL, and network error states must be visually distinct.
-- Avoid overlapping Android system gestures and edge-to-edge controls.
 
 ### Queue / History
 - Queue supports reorder, remove, clear, repeat, shuffle, and play-next.
 - History supports resume, remove one, clear all, and privacy/incognito behavior.
 - Resume position is stored locally and reset when playback completes or user clears history.
 
+### Downloads (optional module)
+- Dedicated download list with queued, resolving, downloading, processing, completed, paused, canceled and failed states.
+- Show source/title, progress, size when known, destination, and clear error details.
+- Job detail actions: pause/resume when supported, cancel, retry, open completed file, and remove record.
+- Queue/concurrency controls and download destination settings.
+- Distinguish a media file that is ready to play from a download that has passed final validation.
+- Downloads must remain optional; disabling/removing the module must not affect local or online playback.
+
 ### Settings
 - Playback: default speed, seek interval, orientation, aspect ratio, auto-play next, resume behavior.
 - Decoder: automatic default; expose advanced choices only if validated.
-- Subtitles: language preference, size, style, delay.
-- Network: buffering policy, user-agent only where legitimate, data saver.
+- Subtitles: language preference, size, style, encoding and delay.
+- Network: buffering policy, data saver, and legitimate request-header policy.
+- Downloads: enable/disable optional module, concurrent jobs, destination and storage handling.
 - Appearance: theme, dynamic color, thumbnail density, player control timeout.
 - Privacy: clear history, cookie/session management, diagnostics opt-in.
 - About: app version, engine versions, licenses, changelog, diagnostics export.
@@ -65,7 +73,7 @@ The navigation bar may hide while immersive playback is active and return predic
 ## Accessibility and device behavior
 - TalkBack labels for every control; meaningful focus order.
 - Minimum touch target 48dp.
-- Keyboard, headset, Bluetooth, and media-session controls.
+- Keyboard, headset, Bluetooth, and MediaSession controls.
 - Handle cutouts, landscape, foldables/tablets, multi-window, PiP, and external displays.
 - Restore player state after process recreation without retaining Activity or View references.
 
@@ -73,5 +81,5 @@ The navigation bar may hide while immersive playback is active and return predic
 - Every screen has loading, empty, error, and content states where applicable.
 - Back navigation returns to the prior logical screen and preserves playback when intended.
 - No control is decorative/inert; all visible actions work.
-- UI tests cover navigation, player controls, orientation changes, accessibility labels, and permission denial.
+- UI tests cover navigation, player controls, orientation changes, accessibility labels, permission denial, and download job states.
 - Player controls remain usable on small screens and with system gesture navigation.

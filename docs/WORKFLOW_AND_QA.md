@@ -1,7 +1,7 @@
 # KVideo GitHub Workflow and Quality Gates
 
 ## Release workflow reference
-Follow the proven KirinDL Android release shape, adapted to a video player:
+Follow the KirinDL Android release shape, adapted to a video player:
 - Manual workflow dispatch with explicit release intent and build variant/ABI selection where relevant.
 - Validate version source and matching release notes before building.
 - Build APK variants, run unit tests, lint, static analysis, dependency/license checks, and instrumentation/smoke checks.
@@ -20,8 +20,9 @@ Run on pull requests and pushes to development branches:
 5. Run unit tests.
 6. Run architecture/dependency boundary checks.
 7. Run dependency vulnerability and license report.
-8. Run targeted instrumentation tests when runner/device support is available.
-9. Upload test reports on failure; do not publish APK from CI-only workflows.
+8. Run native binary provenance, ABI, checksum and license checks for FFmpeg/FFprobe/LibVLC/runtime assets when introduced.
+9. Run targeted instrumentation tests when runner/device support is available.
+10. Upload test reports on failure; do not publish APK from CI-only workflows.
 
 A failed required job blocks merge and release. No silent continue-on-error for required checks.
 
@@ -54,16 +55,17 @@ Implementation rules:
 - For bug fixes, add a regression test reproducing the original failure.
 - Run the narrow test first, then the full relevant suite.
 - Re-run CI after any fix; a green run from before the last commit is not evidence.
-- Keep a test matrix for local playback, direct URLs, supported sites, HLS, DASH, background playback, audio focus, PiP, subtitles, and lifecycle.
+- Keep a test matrix for local playback, direct URLs, supported sites, HLS, DASH, background playback, audio focus, PiP, subtitles, download queue, FFmpeg merge, FFprobe validation, cancellation and lifecycle.
 - Keep fixtures deterministic; do not rely on live third-party websites for every CI run.
 - Live external-site smoke checks are supplemental and must not make core CI flaky.
 - Report exact commands, results, and known limitations. Never claim 100% verified if a platform/device test was not run.
 
 ## Pre-release cleanup checklist
 - Remove dead code, unused imports/dependencies, temporary files, debug logs, and unreferenced assets.
-- Check permissions, exported components, network security config, manifest declarations, min/target SDK, and dependency versions.
+- Check permissions, exported components, network security config, manifest declarations, min/target SDK, dependency versions and native ABI coverage.
 - Check GitHub Actions permissions, concurrency, secret exposure, artifact retention, and release permissions.
+- Audit FFmpeg/FFprobe/LibVLC/yt-dlp/EJS/runtime provenance, license notices and update integrity.
 - Build clean from a fresh checkout.
 - Install APK and smoke-test local, online, and live playback paths supported by that release.
 - Verify signature and checksum.
-- Confirm no failing, skipped unexpectedly, or stale required workflow checks.
+- Confirm no failing, unexpectedly skipped, or stale required workflow checks.
