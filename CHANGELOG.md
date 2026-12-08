@@ -39,6 +39,10 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- record successful phone playback smoke test ([572a62e](https://github.com/Lanzkila/KVideo/commit/572a62e))
+- capture successful local playback device smoke test ([78e1151](https://github.com/Lanzkila/KVideo/commit/78e1151))
+- record Android foundation acceptance ([22f8ce7](https://github.com/Lanzkila/KVideo/commit/22f8ce7))
+- record G1 device acceptance and advance G2 ([7750331](https://github.com/Lanzkila/KVideo/commit/7750331))
 - add Media3 prototype dependency notice ([f16a1cc](https://github.com/Lanzkila/KVideo/commit/f16a1cc))
 - record Media3 local playback implementation ([06af1a1](https://github.com/Lanzkila/KVideo/commit/06af1a1))
 - move roadmap into local player prototype ([cdfc83e](https://github.com/Lanzkila/KVideo/commit/cdfc83e))
@@ -71,11 +75,13 @@ This file is generated from Git history. Release notes remain manually curated u
 - add KVideo ROADMAP.txt to main ([bc3439c](https://github.com/Lanzkila/KVideo/commit/bc3439c))
 
 **Features**
+- add library online queue and more navigation ([65903bd](https://github.com/Lanzkila/KVideo/commit/65903bd))
 - add local video picker and Media3 playback ([bdd0a24](https://github.com/Lanzkila/KVideo/commit/bdd0a24))
 - add system-aware Material 3 theme ([9277573](https://github.com/Lanzkila/KVideo/commit/9277573))
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- scope adaptive navigation items correctly ([a0621c3](https://github.com/Lanzkila/KVideo/commit/a0621c3))
 - scope Media3 UI unstable API usage ([030b056](https://github.com/Lanzkila/KVideo/commit/030b056))
 - apply Media3 unstable API annotation directly ([79947b7](https://github.com/Lanzkila/KVideo/commit/79947b7))
 - configure headset routing on Media3 builder ([45bc900](https://github.com/Lanzkila/KVideo/commit/45bc900))
