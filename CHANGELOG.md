@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-08
 
 **Build**
+- expose Version.kt to Gradle scripts ([7a598e7](https://github.com/Lanzkila/KVideo/commit/7a598e7))
 - ignore local Android and Gradle build outputs ([4452522](https://github.com/Lanzkila/KVideo/commit/4452522))
 - add no-action-bar application theme ([27bf7c0](https://github.com/Lanzkila/KVideo/commit/27bf7c0))
 - add base app string resources ([f6f097c](https://github.com/Lanzkila/KVideo/commit/f6f097c))
