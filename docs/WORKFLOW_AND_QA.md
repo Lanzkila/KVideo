@@ -1,5 +1,19 @@
 # KVideo GitHub Workflow and Quality Gates
 
+## Testing APK overwrite lane
+
+The separate `.github/workflows/testing-apk.yml` workflow is for repeated development/device testing. It does not replace, modify, or share a tag with the future stable APK release pipeline.
+
+- Runs on relevant pushes to `main` and can also be started manually.
+- Builds the debug APK, runs JVM unit tests and Android lint, then verifies the package ID and version against `Version.kt`.
+- Publishes one GitHub prerelease using the fixed tag `testing`.
+- Every successful build replaces only the `testing` prerelease and its assets: `KVideo-testing.apk`, SHA-256 file, and build metadata.
+- The old testing release is preserved whenever build, tests, lint, or APK validation fails because replacement happens only after all gates pass.
+- The debug APK is an unsigned development build, not a stable/public release.
+- The workflow uses a serialized concurrency group so two runs cannot replace the testing release simultaneously.
+
+Stable publication remains a separate release process. Do not reuse the `testing` tag for stable releases, and do not move stable tags or modify stable release assets from this workflow.
+
 ## Current Android foundation CI
 
 The Android Gradle application module now exists. The single KVideo Foundation Checks workflow runs the Python and Ruby tooling checks, validates the active Version.kt, then uses JDK 17 and Android SDK 37 to run:
