@@ -32,6 +32,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- record Android foundation toolchain review ([bb91032](https://github.com/Lanzkila/KVideo/commit/bb91032))
 - document Android foundation build gates ([03de241](https://github.com/Lanzkila/KVideo/commit/03de241))
 - sync repository blueprint with Android scaffold ([1092b3d](https://github.com/Lanzkila/KVideo/commit/1092b3d))
 - document Android application module ownership ([2dc9b4e](https://github.com/Lanzkila/KVideo/commit/2dc9b4e))
