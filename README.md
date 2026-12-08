@@ -2,18 +2,31 @@
 
 **Android video player · Local media · Online video · Live streams · Optional downloads**
 
-KVideo is planned as a native Android video player for local files, direct online media, and supported live streams from multiple websites. Playback remains the core product. Downloading is an optional, separately isolated feature and is never required for playback.
+KVideo is a native Android video player project for local files, direct online media, and supported live streams from multiple websites. Playback remains the core product. Downloading is an optional, separately isolated feature and is never required for playback.
 
-> **Project status: Planning / Foundation**
+> **Project status: G1 — Android Project Foundation (WIP)**
 >
-> This repository currently contains roadmaps, architecture decisions, release metadata scaffolding, and directory placeholders. Android app implementation, engine integration, and APK builds have **not** started. See [Master Roadmap](docs/ROADMAP.txt).
+> The Android Gradle project, version wiring and minimal Jetpack Compose launcher shell are now in place. The app is not a usable video player yet: playback engines, source integrations, library navigation and download features remain later roadmap phases. See [Master Roadmap](docs/ROADMAP.txt).
+
+## Project status
+
+- [x] Planning, architecture decisions and root structure
+- [x] Version.kt, Fastlane metadata validation and release-note template
+- [x] Android Gradle project and wrapper bootstrap
+- [x] Initial Compose + Material 3 application shell
+- [ ] G1: clean debug build, unit tests, lint and device smoke test
+- [ ] G2+: full UI, player, online/live sources and optional downloads
+
+See [Android Foundation](docs/ANDROID_FOUNDATION.md) for the current toolchain and build steps.
 
 ## Planning documents
 
+- [Master Roadmap](docs/ROADMAP.txt)
 - [UI / UX Design Roadmap](docs/UI_DESIGN.md)
 - [Playback Engine Roadmap](docs/ENGINE_ROADMAP.md)
 - [Workflow, Release and QA Plan](docs/WORKFLOW_AND_QA.md)
 - [Engine Decision Log](docs/ENGINE_DECISIONS.md)
+- [Android Foundation](docs/ANDROID_FOUNDATION.md)
 - [Root Directory Blueprint](docs/ROOT_STRUCTURE.md)
 - [Third-party License Review](docs/THIRD_PARTY_NOTICES.md)
 - [Release Notes Template](release-notes/_TEMPLATE.md)
@@ -29,7 +42,7 @@ KVideo is planned as a native Android video player for local files, direct onlin
 
 Site compatibility depends on provider behavior, supported formats, authentication, region, DRM, and upstream extractor health. KVideo will not bypass DRM, paywalls, access controls, or provider restrictions. Only play or save media that the user is authorized to access.
 
-## Proposed technology direction
+## Planned technology direction
 
 | Area | Planned role |
 |---|---|
@@ -52,17 +65,13 @@ The optional Download Manager will be isolated from the playback core. It will h
 - release-notes/_TEMPLATE.md provides the release-note structure.
 - Ruby and Fastlane are prepared under Gemfile, .ruby-version, and fastlane/; the current Fastlane lane validates metadata only.
 
-The future APK workflow must read the version from Version.kt, require the matching release-note file, and stop before building or publishing when metadata is missing or inconsistent. No APK release workflow is enabled yet because the Android Gradle app has not been created.
-
-## Root directory
-
-The top-level folders are documented placeholders. See [Root Directory Blueprint](docs/ROOT_STRUCTURE.md). No application source implementation or native engine binary is included at this stage.
+The future APK workflow must read the version from Version.kt, require the matching release-note file, and stop before building or publishing when metadata is missing or inconsistent. APK publishing remains disabled until signing, release permissions and the release validation path are complete.
 
 ## Build and release policy
 
-The Android release pipeline will follow the KirinDL workflow pattern: validated version and release notes, CI gates, signed multi-ABI APK builds where applicable, signature/checksum verification, and GitHub prerelease publication first. Stable promotion remains a manual step after user testing.
+The Android release pipeline will follow the KirinDL workflow pattern: validated version and release notes, CI gates, signed multi-ABI APK builds where applicable, signature/checksum verification, and GitHub Release prerelease publication first. Stable promotion remains a manual step after user testing.
 
-A separate ADL4D2-style automation will maintain the repository changelog from Git history. Details and acceptance gates are documented in [Workflow and QA](docs/WORKFLOW_AND_QA.md).
+A separate ADL4D2-style automation maintains the repository changelog from Git history. Details and acceptance gates are documented in [Workflow and QA](docs/WORKFLOW_AND_QA.md).
 
 ## Quality rule
 
