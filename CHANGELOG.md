@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
+- install preview SDK 37 from canary channel ([d7d259b](https://github.com/Lanzkila/KVideo/commit/d7d259b))
 - update Android SDK setup action ([6277c6b](https://github.com/Lanzkila/KVideo/commit/6277c6b))
 - add Android build, unit test and lint gates ([ccef152](https://github.com/Lanzkila/KVideo/commit/ccef152))
 - validate pinned Fastlane and current version metadata ([d8b6302](https://github.com/Lanzkila/KVideo/commit/d8b6302))
