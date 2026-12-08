@@ -1,13 +1,21 @@
 # KVideo Root Directory Blueprint
 
-This is the planned repository layout. Existing engine/source/data directories contain README-only placeholders. Release tooling directories now contain the version source, Ruby/Fastlane metadata validation, and a release-note template; they do not implement the Android player or APK publisher.
+This blueprint reflects the current repository. The Android app and Gradle build scaffold are now real files; engine/source/data directories remain staged placeholders until their roadmap phases begin. Release tooling contains version metadata, Ruby/Fastlane validation and a release-note template, but no APK publisher.
 
-## Planned layout
+## Current layout
 
 - app/
+  - build.gradle.kts
+  - src/main/
+  - src/test/
 - buildSrc/
   - build.gradle.kts
   - src/main/kotlin/Version.kt
+- gradle/
+  - libs.versions.toml
+  - wrapper/
+    - gradle-wrapper.properties
+    - gradle-wrapper.jar.base64
 - core/
   - player/
   - resolver/
@@ -47,11 +55,17 @@ This is the planned repository layout. Existing engine/source/data directories c
   - _TEMPLATE.md
 - Gemfile
 - .ruby-version
+- settings.gradle.kts
+- build.gradle.kts
+- gradle.properties
+- gradlew
+- gradlew.bat
 
 ## Ownership boundaries
 
-- app/: Android screens, navigation, user interaction, permission prompts and lifecycle coordination.
+- app/: Android application entry point, screens, navigation, user interaction, permission prompts and lifecycle coordination.
 - buildSrc/: shared build logic and the sole Version.kt definition used by app builds.
+- gradle/: version catalog and pinned Gradle wrapper configuration; generated wrapper JAR is decoded and SHA-256 verified by the launcher.
 - core/player/: player controller/session API; must not know about website-specific extractors.
 - core/resolver/: resolver orchestration and typed source outcomes.
 - core/network/: shared HTTP policies, timeouts, cancellation, redirect and TLS behavior.
@@ -64,17 +78,16 @@ This is the planned repository layout. Existing engine/source/data directories c
 - engine/ffmpeg/ and engine/ffprobe/: processing and media inspection tools.
 - source/: direct URL and isolated provider adapters; source resolution remains separate from decoding.
 - data/: local library, history, encrypted session storage, subtitles, cache and optional download records/files.
-- fastlane/: Ruby automation and metadata validation; release/publishing lanes are deferred until the Android build exists.
+- fastlane/: Ruby automation and metadata validation; release/publishing lanes are deferred until signing and release setup exist.
 - docs/: roadmap, architecture, QA, decisions and license records.
 - scripts/: repository automation and maintenance scripts.
 - tests/: deterministic unit, integration and regression suites, including Ruby tooling tests.
 - release-notes/: manually curated release notes aligned with Version.kt.
-- Gemfile and .ruby-version: pinned Fastlane dependency and selected Ruby toolchain.
 
-## Rules before implementation
+## Implementation rules
 
-1. Do not add Kotlin app sources, native binaries, extractor runtimes or generated APKs as part of this planning scaffold.
-2. Add implementation dependencies in stages, only after the corresponding design and feasibility gate is reviewed.
+1. Implement one roadmap phase at a time; keep each module limited to its documented responsibility.
+2. Add implementation dependencies only when their corresponding phase begins and feasibility has been reviewed.
 3. Keep download services optional and isolate them from player lifecycle/resource ownership.
 4. Record exact third-party versions, ABIs, checksums, licenses and update/rollback strategy before bundling.
-5. Keep this blueprint synchronized with actual module boundaries once Android project setup begins.
+5. Keep this blueprint synchronized with actual module boundaries as modules are added.
