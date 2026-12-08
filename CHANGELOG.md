@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-08
 
 **Build**
+- group local playback dependencies ([033a08b](https://github.com/Lanzkila/KVideo/commit/033a08b))
 - wire Media3 player dependencies ([5b70eb4](https://github.com/Lanzkila/KVideo/commit/5b70eb4))
 - pin stable Media3 playback dependencies ([bc0dba2](https://github.com/Lanzkila/KVideo/commit/bc0dba2))
 - expose Version.kt to Gradle scripts ([7a598e7](https://github.com/Lanzkila/KVideo/commit/7a598e7))
@@ -26,6 +27,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
+- label phone testing APK runs ([ad0bb6b](https://github.com/Lanzkila/KVideo/commit/ad0bb6b))
 - add separate overwrite testing APK workflow ([6e0fff9](https://github.com/Lanzkila/KVideo/commit/6e0fff9))
 - install Android 37.1 minor SDK platform ([54a5b5a](https://github.com/Lanzkila/KVideo/commit/54a5b5a))
 - use Android 37.0 SDK package identifier ([0499373](https://github.com/Lanzkila/KVideo/commit/0499373))
@@ -37,6 +39,10 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- add Media3 prototype dependency notice ([f16a1cc](https://github.com/Lanzkila/KVideo/commit/f16a1cc))
+- record Media3 local playback implementation ([06af1a1](https://github.com/Lanzkila/KVideo/commit/06af1a1))
+- move roadmap into local player prototype ([cdfc83e](https://github.com/Lanzkila/KVideo/commit/cdfc83e))
+- describe playable local video prototype ([d5fd8e4](https://github.com/Lanzkila/KVideo/commit/d5fd8e4))
 - link latest overwrite testing APK ([74fe022](https://github.com/Lanzkila/KVideo/commit/74fe022))
 - document isolated overwrite testing APK lane ([a804f30](https://github.com/Lanzkila/KVideo/commit/a804f30))
 - document Material 3 minimum Android API ([df7984a](https://github.com/Lanzkila/KVideo/commit/df7984a))
@@ -70,6 +76,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- configure headset routing on Media3 builder ([45bc900](https://github.com/Lanzkila/KVideo/commit/45bc900))
+- pause audio when headset is disconnected ([49ae059](https://github.com/Lanzkila/KVideo/commit/49ae059))
 - align minimum SDK with Material 3 ([5cc2981](https://github.com/Lanzkila/KVideo/commit/5cc2981))
 - compile against Android 37.1 minor API ([149d9a6](https://github.com/Lanzkila/KVideo/commit/149d9a6))
 - verify wrapper jar checksum on every launch ([52e0f95](https://github.com/Lanzkila/KVideo/commit/52e0f95))
