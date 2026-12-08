@@ -76,6 +76,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- scope Media3 UI unstable API usage ([030b056](https://github.com/Lanzkila/KVideo/commit/030b056))
 - apply Media3 unstable API annotation directly ([79947b7](https://github.com/Lanzkila/KVideo/commit/79947b7))
 - configure headset routing on Media3 builder ([45bc900](https://github.com/Lanzkila/KVideo/commit/45bc900))
 - pause audio when headset is disconnected ([49ae059](https://github.com/Lanzkila/KVideo/commit/49ae059))
