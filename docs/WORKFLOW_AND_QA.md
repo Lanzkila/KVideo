@@ -1,5 +1,15 @@
 # KVideo GitHub Workflow and Quality Gates
 
+## Current Android foundation CI
+
+The Android Gradle application module now exists. The single KVideo Foundation Checks workflow runs the Python and Ruby tooling checks, validates the active Version.kt, then uses JDK 17 and Android SDK 37 to run:
+
+- ./gradlew --no-daemon --stacktrace :app:assembleDebug
+- ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+- ./gradlew --no-daemon --stacktrace :app:lintDebug
+
+The workflow is required evidence for G1, but it does not replace an install/smoke test on a physical Android device. The wrapper launcher decodes the checked-in base64 bootstrap JAR, verifies its SHA-256, then starts the pinned Gradle distribution. On Linux/macOS, the checkout runner sets the executable bit before invoking it.
+
 ## Release metadata contract
 
 The future APK release workflow must use exactly two project-maintained release inputs:
@@ -23,7 +33,7 @@ Current metadata scaffolding:
 - Release notes structure: release-notes/_TEMPLATE.md
 - Ruby unit tests: tests/ruby/test_release_metadata.rb
 
-The project currently has no Android app module or Gradle wrapper, so an APK publishing workflow must not be enabled yet. Add the single release workflow only after the Android foundation exists and local Gradle build/test tasks are known.
+APK release publishing remains disabled: signing configuration, release permissions and the final signed-output verification path have not yet been implemented. Add exactly one APK release workflow once those requirements are ready; do not create one workflow per version.
 
 ## Release workflow reference
 
@@ -43,12 +53,12 @@ Follow the KirinDL Android release shape, adapted to a video player:
 
 Run on pull requests and pushes to development branches:
 1. Checkout full enough history for changelog/version calculations.
-2. Validate Gradle wrapper and toolchain once the Android project exists.
-3. Compile debug variants once a Gradle app exists.
-4. Run Kotlin formatting/lint and Android lint.
-5. Run unit tests.
-6. Run architecture/dependency boundary checks.
-7. Run dependency vulnerability and license report.
+2. Validate the Gradle wrapper and pinned toolchain.
+3. Compile the Android debug variant.
+4. Run Kotlin formatting/static checks and Android lint.
+5. Run JVM unit tests.
+6. Run architecture/dependency boundary checks as the modules arrive.
+7. Run dependency vulnerability and license report as dependencies and native assets arrive.
 8. Run Ruby syntax checks and release-metadata unit tests.
 9. Run native binary provenance, ABI, checksum and license checks for FFmpeg/FFprobe/LibVLC/runtime assets when introduced.
 10. Run targeted instrumentation tests when runner/device support is available.
