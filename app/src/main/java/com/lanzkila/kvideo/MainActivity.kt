@@ -280,7 +280,7 @@ private fun KVideoScreen(player: ExoPlayer) {
     }
 }
 
-@OptIn(UnstableApi::class)
+@UnstableApi
 @Composable
 private fun VideoPlayerSurface(
     player: ExoPlayer,
