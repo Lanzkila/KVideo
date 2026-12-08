@@ -60,6 +60,13 @@ gradlew.bat --version
 
 The foundation CI runs the same tasks, in addition to the existing Python and Ruby release-metadata checks.
 
+## G1 acceptance evidence
+
+- GitHub Actions Foundation Checks run #45 completed successfully, including Python/Ruby tooling, Gradle wrapper, Android debug assembly, unit tests and lint.
+- Dedicated testing APK run #11 completed successfully and verified package ID and version metadata.
+- User device smoke test on 2026-12-08: APK installed cleanly and played a local offline video.
+- G1 is accepted. UI navigation and additional local-player coverage continue under G2/G3 in `docs/ROADMAP.txt`.
+
 ## Phase boundary
 
 Do not add Media3, LibVLC, yt-dlp, JavaScript runtimes, FFmpeg, FFprobe, network permissions, download workers, or source adapters as part of G1. Introduce and validate each at its owning phase. The application starts with a minimal Compose shell so the Android module can be built and tested without prematurely implementing G2 UI.
