@@ -1,0 +1,180 @@
+name: KVideo Testing APK (Overwrite Latest)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "buildSrc/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/testing-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A single fixed testing release is replaced after a complete successful build.
+# Never cancel a run while it is replacing the release.
+concurrency:
+  group: kvideo-testing-apk
+  cancel-in-progress: false
+
+jobs:
+  build-testing-apk:
+    name: Build and publish latest testing APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android 17 SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --channel=3 --install "platforms;android-37.1" "build-tools;37.0.0"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+
+      - name: Read version from Version.kt
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -I fastlane/lib -r release_metadata -e '
+            data = KVideoReleaseMetadata.parse_version_file("buildSrc/src/main/kotlin/Version.kt")
+            File.open(ENV.fetch("GITHUB_OUTPUT"), "a") do |output|
+              output.puts "name=#{data.fetch(:version)}"
+              output.puts "code=#{data.fetch(:version_code)}"
+            end
+          '
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test and lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace \
+            :app:assembleDebug \
+            :app:testDebugUnitTest \
+            :app:lintDebug
+
+      - name: Verify APK package and version
+        id: apk
+        shell: bash
+        env:
+          EXPECTED_VERSION: ${{ steps.version.outputs.name }}
+          EXPECTED_VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
+
+          test -s "$APK_PATH"
+          test -x "$AAPT"
+
+          BADGING="$("$AAPT" dump badging "$APK_PATH")"
+          grep -F "name='com.lanzkila.kvideo'" <<< "$BADGING"
+          grep -F "versionCode='$EXPECTED_VERSION_CODE'" <<< "$BADGING"
+          grep -F "versionName='$EXPECTED_VERSION'" <<< "$BADGING"
+
+          ASSET_DIR="$RUNNER_TEMP/kvideo-testing"
+          mkdir -p "$ASSET_DIR"
+          cp "$APK_PATH" "$ASSET_DIR/KVideo-testing.apk"
+
+          (
+            cd "$ASSET_DIR"
+            sha256sum KVideo-testing.apk > KVideo-testing.apk.sha256
+          )
+
+          {
+            echo "version=$EXPECTED_VERSION"
+            echo "version_code=$EXPECTED_VERSION_CODE"
+            echo "commit=$GITHUB_SHA"
+            echo "branch=$GITHUB_REF_NAME"
+            echo "workflow_run=$GITHUB_RUN_ID"
+            echo "run_number=$GITHUB_RUN_NUMBER"
+            echo "built_at_utc=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          } > "$ASSET_DIR/KVideo-testing-build.txt"
+
+          {
+            echo "asset_dir=$ASSET_DIR"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Replace the fixed testing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_TAG: testing
+          ASSET_DIR: ${{ steps.apk.outputs.asset_dir }}
+          APP_VERSION: ${{ steps.version.outputs.name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Delete only the dedicated testing release and its tag.
+          # The stable release workflow and stable tags are not touched.
+          if gh release view "$TEST_TAG" >/dev/null 2>&1; then
+            gh release delete "$TEST_TAG" --yes --cleanup-tag
+          fi
+
+          # Clean up an orphan testing tag left by an interrupted earlier run.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TEST_TAG" >/dev/null 2>&1; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TEST_TAG"
+          fi
+
+          # Wait until GitHub has removed the old tag before recreating it.
+          for attempt in {1..10}; do
+            if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TEST_TAG" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TEST_TAG" >/dev/null 2>&1; then
+            echo "The previous testing tag could not be removed safely." >&2
+            exit 1
+          fi
+
+          cat > "$RUNNER_TEMP/testing-release-notes.md" <<NOTES
+          Automated KVideo testing build.
+
+          - Version: $APP_VERSION
+          - Version code: $APP_VERSION_CODE
+          - Commit: $GITHUB_SHA
+          - Branch: $GITHUB_REF_NAME
+          - Workflow run: $GITHUB_RUN_ID
+
+          This single prerelease is overwritten by the next successful testing build.
+          It is not a stable release.
+          NOTES
+
+          gh release create "$TEST_TAG" \
+            "$ASSET_DIR/KVideo-testing.apk" \
+            "$ASSET_DIR/KVideo-testing.apk.sha256" \
+            "$ASSET_DIR/KVideo-testing-build.txt" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "KVideo Testing APK" \
+            --notes-file "$RUNNER_TEMP/testing-release-notes.md"
