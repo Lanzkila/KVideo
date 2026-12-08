@@ -34,6 +34,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- document Material 3 minimum Android API ([df7984a](https://github.com/Lanzkila/KVideo/commit/df7984a))
+- align Android foundation SDK requirements ([29c5674](https://github.com/Lanzkila/KVideo/commit/29c5674))
+- record Android API 24 baseline ([e4bd96d](https://github.com/Lanzkila/KVideo/commit/e4bd96d))
 - record Android 37.1 compile target ([92fa872](https://github.com/Lanzkila/KVideo/commit/92fa872))
 - record Android foundation toolchain review ([bb91032](https://github.com/Lanzkila/KVideo/commit/bb91032))
 - document Android foundation build gates ([03de241](https://github.com/Lanzkila/KVideo/commit/03de241))
@@ -61,6 +64,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- align minimum SDK with Material 3 ([5cc2981](https://github.com/Lanzkila/KVideo/commit/5cc2981))
 - compile against Android 37.1 minor API ([149d9a6](https://github.com/Lanzkila/KVideo/commit/149d9a6))
 - verify wrapper jar checksum on every launch ([52e0f95](https://github.com/Lanzkila/KVideo/commit/52e0f95))
 - parse Kotlin trailing commas in release version ([ac91552](https://github.com/Lanzkila/KVideo/commit/ac91552))
