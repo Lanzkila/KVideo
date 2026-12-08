@@ -58,6 +58,8 @@ dependencies {
     androidTestImplementation(composeBom)
 
     implementation(libs.activity.compose)
+
+    // Local playback engine and its standard Android controller surface.
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.compose.material3)
