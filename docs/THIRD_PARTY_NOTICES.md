@@ -9,8 +9,8 @@ KVideo currently has a minimal Android foundation build. No playback engine, ext
 | Gradle Wrapper | 9.6.1; Gradle build tool | Apache License 2.0. Wrapper JAR is sourced from the official Gradle tag and SHA-256 verified on every launcher run. |
 | Android Gradle Plugin | 9.4.1; Android build integration | Review Android Gradle Plugin license and Google's SDK component terms in the build environment. Not shipped in the app. |
 | Kotlin | 2.5.0; Kotlin and Compose compiler plugin | Review Kotlin compiler/plugin license and the version-matched Compose compiler plugin. Not shipped as an app runtime. |
-| Jetpack Compose BOM / Material 3 | 2026.12.00; UI dependency alignment and initial Material 3 shell | Review the exact resolved AndroidX artifacts and transitive dependency notices before release. |
-| Android SDK Platform / Build Tools | API 37 / Build Tools 37.0.0; CI compile toolchain | Build-time only. Review Google SDK license acceptance and package provenance in CI. |
+| Jetpack Compose BOM / Material 3 | 2026.12.00; UI dependency alignment and initial Material 3 shell | Review the exact resolved AndroidX artifacts and transitive dependency notices before release. The pinned Material 3 ripple artifact requires Android API 24. |
+| Android SDK Platform / Build Tools | API 37.1 / Build Tools 37.0.0; CI compile toolchain | Build-time only. Review Google SDK license acceptance and package provenance in CI. |
 | JDK | Temurin 17; CI runtime | Build-time only. Confirm distribution/license and runner provenance; do not package the JDK with the app. |
 | AndroidX Activity Compose | 1.13.0; Compose Activity integration | Review AndroidX license and transitive dependencies in the resolved dependency report. |
 | JUnit / AndroidX Test / Espresso | Pinned test dependencies; build/test only | Not shipped in the release APK; review resolved test dependency licenses. |
