@@ -12,7 +12,7 @@ module KVideoReleaseMetadata
     \s*versionMinor\s*=\s*(\d+)\s*,
     \s*versionPatch\s*=\s*(\d+)
     (?:\s*,\s*versionBuild\s*=\s*(\d+))?
-    \s*\)
+    \s*,?\s*\)
   /x
 
   VARIANT_CODES = {

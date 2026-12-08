@@ -21,11 +21,19 @@ class ReleaseMetadataTest < Minitest::Test
     File.write(File.join(version_dir, "Version.kt"), declaration, encoding: "UTF-8")
   end
 
-  def test_parses_alpha_version_and_version_code
+  def test_parses_multiline_alpha_version_with_kotlin_trailing_comma
     with_repository do |_root, version_dir, _notes_dir|
       write_version(
         version_dir,
-        "val currentVersion: Version = Version.Alpha(versionMajor = 0, versionMinor = 1, versionPatch = 0, versionBuild = 1)"
+        <<~KOTLIN
+          val currentVersion: Version =
+              Version.Alpha(
+                  versionMajor = 0,
+                  versionMinor = 1,
+                  versionPatch = 0,
+                  versionBuild = 1,
+              )
+        KOTLIN
       )
 
       metadata = KVideoReleaseMetadata.parse_version_file(
@@ -52,6 +60,14 @@ class ReleaseMetadataTest < Minitest::Test
       assert_equal "1.2.3", metadata.fetch(:version)
       assert_equal 102_030_400, metadata.fetch(:version_code)
     end
+  end
+
+  def test_parses_the_actual_repository_version_file
+    version_file = File.expand_path("../../buildSrc/src/main/kotlin/Version.kt", __dir__)
+    metadata = KVideoReleaseMetadata.parse_version_file(version_file)
+
+    assert_equal "0.1.0-alpha.1", metadata.fetch(:version)
+    assert_equal 1_000_110, metadata.fetch(:version_code)
   end
 
   def test_rejects_out_of_range_version_components

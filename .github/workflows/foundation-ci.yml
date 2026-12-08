@@ -76,7 +76,7 @@ jobs:
 
       - name: Verify current Version.kt is readable
         run: |
-          ruby -r ./fastlane/lib/release_metadata -e '
+          ruby -I fastlane/lib -r release_metadata -e '
             data = KVideoReleaseMetadata.parse_version_file("buildSrc/src/main/kotlin/Version.kt")
             abort "Unexpected KVideo version metadata" unless data[:version] == "0.1.0-alpha.1" && data[:version_code] == 1000110
             puts "Validated #{data[:version]} (#{data[:version_code]})"
