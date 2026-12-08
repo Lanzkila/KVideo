@@ -55,6 +55,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add minimal Compose launcher activity ([4de14e5](https://github.com/Lanzkila/KVideo/commit/4de14e5))
 
 **Fixes**
+- verify wrapper jar checksum on every launch ([52e0f95](https://github.com/Lanzkila/KVideo/commit/52e0f95))
 - parse Kotlin trailing commas in release version ([ac91552](https://github.com/Lanzkila/KVideo/commit/ac91552))
 
 **Tests**
