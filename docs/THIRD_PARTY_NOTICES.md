@@ -1,21 +1,34 @@
 # Third-party Components and License Review
 
-KVideo is currently in the planning/foundation phase. No playback engine or native media binary has been adopted or bundled. Release-tooling dependencies are pinned separately from app runtime dependencies.
+KVideo currently has a minimal Android foundation build. No playback engine, extractor runtime or native media binary has been adopted or bundled. The Android build toolchain is pinned, while runtime media dependencies remain deferred to their roadmap phases.
+
+## Pinned foundation toolchain
+
+| Component | Pinned version / role | Review notes |
+|---|---|---|
+| Gradle Wrapper | 9.6.1; Gradle build tool | Apache License 2.0. Wrapper JAR is sourced from the official Gradle tag and SHA-256 verified on every launcher run. |
+| Android Gradle Plugin | 9.4.1; Android build integration | Review Android Gradle Plugin license and Google's SDK component terms in the build environment. Not shipped in the app. |
+| Kotlin | 2.5.0; Kotlin and Compose compiler plugin | Review Kotlin compiler/plugin license and the version-matched Compose compiler plugin. Not shipped as an app runtime. |
+| Jetpack Compose BOM / Material 3 | 2026.12.00; UI dependency alignment and initial Material 3 shell | Review the exact resolved AndroidX artifacts and transitive dependency notices before release. |
+| Android SDK Platform / Build Tools | API 37 / Build Tools 37.0.0; CI compile toolchain | Build-time only. Review Google SDK license acceptance and package provenance in CI. |
+| JDK | Temurin 17; CI runtime | Build-time only. Confirm distribution/license and runner provenance; do not package the JDK with the app. |
+| AndroidX Activity Compose | 1.13.0; Compose Activity integration | Review AndroidX license and transitive dependencies in the resolved dependency report. |
+| JUnit / AndroidX Test / Espresso | Pinned test dependencies; build/test only | Not shipped in the release APK; review resolved test dependency licenses. |
+| Ruby | Version pinned by .ruby-version; release tooling runtime | Not shipped inside the Android app. |
+| Fastlane | 2.242.0; metadata validation and future automation | Pinned in Gemfile; review Fastlane license and transitive Ruby gems. |
 
 ## Planned candidates
 
 | Component | Planned role | Review notes |
 |---|---|---|
 | AndroidX Media3 / ExoPlayer | Primary playback | Pin version at implementation; review AndroidX notices and module selection |
-| LibVLC | Optional compatibility backend | LGPL obligations for LibVLC Android; do not confuse with the full VLC app's GPL licensing |
+| LibVLC | Optional compatibility backend | Review exact Android library artifacts and LGPL obligations; do not confuse LibVLC with the complete VLC app's licensing |
 | yt-dlp | Source resolver and optional download worker | Review Python runtime integration, upstream license, dependencies and redistribution |
 | yt-dlp-ejs | JavaScript challenge solver for supported extraction | Review Unlicense and bundled third-party MIT/ISC notices |
 | JavaScript runtime | EJS execution | Select only after Android ABI, sandbox, packaging and update review |
 | FFmpeg / FFprobe | Merge, remux, metadata inspection | Exact build configuration matters; LGPL/GPL obligations must be reviewed |
 | OkHttp | HTTP networking | Review exact version and transitive dependencies |
 | AndroidX MediaSession / Room / DataStore | Platform playback and data services | Review exact modules and versions at implementation |
-| Ruby | Release automation runtime | Version pinned by .ruby-version; not shipped inside the Android app |
-| Fastlane 2.242.0 | Release metadata validation and future automation | Pinned in Gemfile; review Fastlane license and transitive Ruby gems |
 
 ## Required record for each adopted component
 
@@ -34,7 +47,7 @@ FFmpeg's default codebase is primarily LGPL, but enabling optional GPL component
 
 ## Mandatory LibVLC review
 
-The LibVLC Android engine has its own LGPL licensing context; the complete VLC for Android application is not the same licensing unit. Review the exact artifact and its notices rather than copying the VLC application's license statement onto the library.
+The LibVLC Android engine has its own licensing context; the complete VLC for Android application is not the same licensing unit. Review the exact artifact and its notices rather than copying the VLC application's license statement onto the library.
 
 ## No-bundle rule
 
