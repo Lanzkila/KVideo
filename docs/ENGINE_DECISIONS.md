@@ -1,5 +1,15 @@
 # KVideo Engine Decision Log
 
+## 2026-12-08 — Media3 selected for local playback prototype
+Status: Implemented in the Android app as an initial prototype; device acceptance is still pending.
+
+- Pin AndroidX Media3 1.11.1, the latest stable release selected from the official AndroidX release notes on 2026-12-08. Media3 1.12.0-rc01 is not used because it is a release candidate.
+- Use `media3-exoplayer` for playback and `media3-ui` for the initial PlayerView controller surface.
+- Local files are opened with Android's system document picker. KVideo does not request broad media/storage access for this flow.
+- A selected content URI is granted persistable read access when the provider supports it.
+- Validate device codec/container coverage before adding LibVLC or native decoder extensions.
+
+
 ## 2026-12-08 — Planning direction approved for roadmap
 Status: Accepted as the architecture plan only. Not an implementation or dependency lock.
 
