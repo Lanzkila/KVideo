@@ -1,24 +1,31 @@
 # KVideo Android Application
 
-**Status:** G1 foundation implementation / WIP.
+**Status:** G2 UI / G3 local playback prototype / WIP.
 
-This is the real Android application module. It currently contains the launcher Activity, minimal Jetpack Compose + Material 3 theme, manifest resources and a unit test proving the generated BuildConfig version is sourced from Version.kt.
-
-## Responsibilities
-
-- Android app entry point, application identity and platform configuration.
-- Compose screens, navigation, user interactions and permission flows.
-- Lifecycle integration and coordination with dedicated core modules as they are introduced.
-- App-level tests and Android-specific configuration.
+The app now has a usable local-playback test path:
+- Select a video using Android's system document picker.
+- Play, pause, seek and use the standard Media3 controller.
+- Replace or close the selected video.
+- Preserve the selected document URI across normal Activity recreation when the provider grants persistable access.
+- Pause playback when the Activity leaves the foreground and release the player when the screen is disposed.
 
 ## Current boundaries
 
-- Playback engines and playback-session logic belong in the future player/core modules.
+- This is an early local-player prototype, not the finished KVideo interface or full media library.
+- Playback compatibility depends on the device decoder and media container/codec.
+- Online URLs, website extraction, HLS/DASH network playback, queue/history, downloads, subtitles and MediaSession notifications are not implemented in this prototype.
 - Website extraction and source adapters do not belong in Activity or UI code.
 - Optional download orchestration must remain separate from normal playback.
 - Do not add engine binaries, cookies, source credentials or signing keys to this module.
 
-## G1 validation
+## Android playback stack
+
+- AndroidX Media3 ExoPlayer is the primary local playback engine.
+- AndroidX Media3 UI PlayerView provides the standard playback controls.
+- Media3 dependencies are pinned together through the version catalog.
+- The system document picker provides access to user-selected video files without broad storage permissions.
+
+## Validation
 
 Run the following Gradle tasks:
 
@@ -26,4 +33,4 @@ Run the following Gradle tasks:
 - ./gradlew :app:testDebugUnitTest
 - ./gradlew :app:lintDebug
 
-The current screen is only a foundation placeholder, not the finished player interface. Navigation, library screens and player surfaces are implemented in G2 and later phases.
+The dedicated testing APK workflow publishes only after these tasks and APK package/version validation pass. A physical-device test is still required for codec compatibility, audio/video output and lifecycle behavior.
