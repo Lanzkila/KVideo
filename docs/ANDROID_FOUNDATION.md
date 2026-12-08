@@ -13,10 +13,12 @@ G1 creates a reproducible Android project and build pipeline only. It does not i
 | Kotlin | 2.5.0 | Kotlin and Compose compiler plugin |
 | JDK | 17 | CI and Gradle runtime baseline |
 | Compose BOM | 2026.12.00 | Aligned Compose libraries |
-| Android compile SDK | 37 | Access Android 17 compile APIs |
+| Android compile SDK | 37.1 (API 37 minor level 1) | Access Android 17 compile APIs |
 | Android target SDK | 36 | Keep Android 17 behavior opt-in while it is preview |
-| Android minimum SDK | 23 | Android 6.0 and newer |
+| Android minimum SDK | 24 | Android 7.0 and newer; required by the pinned Material 3 ripple dependency |
 | Application ID | com.lanzkila.kvideo | Initial package identity |
+
+The minimum SDK is intentionally aligned to the resolved androidx.compose.material3:material3-ripple-android:1.5.0 manifest requirement. Do not use tools:overrideLibrary to force installation on older Android versions, because that can convert a build-time compatibility error into a runtime failure.
 
 The selected AGP/Kotlin pair is within the published Kotlin Gradle Plugin compatibility range. AGP 9 uses built-in Kotlin support, so the legacy `org.jetbrains.kotlin.android` plugin is intentionally not applied. The Compose compiler plugin remains explicitly pinned to the Kotlin release.
 
