@@ -1,4 +1,5 @@
 name: KVideo Testing APK (Overwrite Latest)
+run-name: Phone test APK · ${{ github.ref_name }} · run ${{ github.run_number }}
 
 on:
   push:
