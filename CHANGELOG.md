@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - prepare Version.kt and Fastlane release metadata ([d320ef0](https://github.com/Lanzkila/KVideo/commit/d320ef0))
 
 **CI**
+- add separate overwrite testing APK workflow ([6e0fff9](https://github.com/Lanzkila/KVideo/commit/6e0fff9))
 - install Android 37.1 minor SDK platform ([54a5b5a](https://github.com/Lanzkila/KVideo/commit/54a5b5a))
 - use Android 37.0 SDK package identifier ([0499373](https://github.com/Lanzkila/KVideo/commit/0499373))
 - install preview SDK 37 from canary channel ([d7d259b](https://github.com/Lanzkila/KVideo/commit/d7d259b))
@@ -34,6 +35,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - use supported Ruby 3.3 patch line ([9060938](https://github.com/Lanzkila/KVideo/commit/9060938))
 
 **Documentation**
+- link latest overwrite testing APK ([74fe022](https://github.com/Lanzkila/KVideo/commit/74fe022))
+- document isolated overwrite testing APK lane ([a804f30](https://github.com/Lanzkila/KVideo/commit/a804f30))
 - document Material 3 minimum Android API ([df7984a](https://github.com/Lanzkila/KVideo/commit/df7984a))
 - align Android foundation SDK requirements ([29c5674](https://github.com/Lanzkila/KVideo/commit/29c5674))
 - record Android API 24 baseline ([e4bd96d](https://github.com/Lanzkila/KVideo/commit/e4bd96d))
