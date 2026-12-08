@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Gradle 9.6.1 wrapper launcher. The verified wrapper JAR is decoded on first use.
+# Gradle 9.6.1 wrapper launcher with a checksum-verified bootstrap JAR.
 set -eu
 
 APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
@@ -14,7 +14,7 @@ if [ ! -f "$WRAPPER_JAR" ]; then
         exit 1
     fi
 
-    TEMP_JAR="$WRAPPER_JAR.tmp"
+    TEMP_JAR="$WRAPPER_JAR.tmp.$$"
     rm -f "$TEMP_JAR"
 
     if base64 --decode "$WRAPPER_BASE64" > "$TEMP_JAR" 2>/dev/null; then
@@ -27,23 +27,22 @@ if [ ! -f "$WRAPPER_JAR" ]; then
         exit 1
     fi
 
-    if command -v sha256sum >/dev/null 2>&1; then
-        ACTUAL_SHA256=$(sha256sum "$TEMP_JAR" | awk '{print $1}')
-    elif command -v shasum >/dev/null 2>&1; then
-        ACTUAL_SHA256=$(shasum -a 256 "$TEMP_JAR" | awk '{print $1}')
-    else
-        rm -f "$TEMP_JAR"
-        echo "A SHA-256 utility (sha256sum or shasum) is required to verify Gradle Wrapper." >&2
-        exit 1
-    fi
-
-    if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
-        rm -f "$TEMP_JAR"
-        echo "Gradle wrapper JAR checksum mismatch." >&2
-        exit 1
-    fi
-
     mv "$TEMP_JAR" "$WRAPPER_JAR"
+fi
+
+if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL_SHA256=$(sha256sum "$WRAPPER_JAR" | awk '{print $1}')
+elif command -v shasum >/dev/null 2>&1; then
+    ACTUAL_SHA256=$(shasum -a 256 "$WRAPPER_JAR" | awk '{print $1}')
+else
+    echo "A SHA-256 utility (sha256sum or shasum) is required to verify Gradle Wrapper." >&2
+    exit 1
+fi
+
+if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+    rm -f "$WRAPPER_JAR"
+    echo "Gradle wrapper JAR checksum mismatch; the cached JAR was removed." >&2
+    exit 1
 fi
 
 if [ -n "${JAVA_HOME:-}" ]; then
