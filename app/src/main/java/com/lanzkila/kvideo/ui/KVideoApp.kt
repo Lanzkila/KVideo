@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
@@ -102,7 +100,7 @@ fun KVideoApp(player: ExoPlayer) {
         mutableStateOf<String?>(null)
     }
 
-    val destination = AppDestination.values().firstOrNull {
+    val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
     } ?: AppDestination.LIBRARY
 
@@ -192,11 +190,20 @@ fun KVideoApp(player: ExoPlayer) {
                 NavigationRail(
                     containerColor = MaterialTheme.colorScheme.surface,
                 ) {
-                    NavigationItems(
-                        destination = destination,
-                        onSelect = { destinationName = it.name },
-                        rail = true,
-                    )
+                    AppDestination.entries.forEach { item ->
+                        NavigationRailItem(
+                            selected = destination == item,
+                            onClick = { destinationName = item.name },
+                            icon = {
+                                Text(
+                                    item.symbol,
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                            },
+                            label = { Text(item.label) },
+                            alwaysShowLabel = true,
+                        )
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -225,11 +232,20 @@ fun KVideoApp(player: ExoPlayer) {
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        NavigationItems(
-                            destination = destination,
-                            onSelect = { destinationName = it.name },
-                            rail = false,
-                        )
+                        AppDestination.entries.forEach { item ->
+                            NavigationBarItem(
+                                selected = destination == item,
+                                onClick = { destinationName = item.name },
+                                icon = {
+                                    Text(
+                                        item.symbol,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                },
+                                label = { Text(item.label) },
+                                alwaysShowLabel = true,
+                            )
+                        }
                     }
                 },
             ) { contentPadding ->
@@ -256,33 +272,6 @@ fun KVideoApp(player: ExoPlayer) {
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun NavigationItems(
-    destination: AppDestination,
-    onSelect: (AppDestination) -> Unit,
-    rail: Boolean,
-) {
-    AppDestination.values().forEach { item ->
-        if (rail) {
-            NavigationRailItem(
-                selected = destination == item,
-                onClick = { onSelect(item) },
-                icon = { Text(item.symbol, style = MaterialTheme.typography.titleLarge) },
-                label = { Text(item.label) },
-                alwaysShowLabel = true,
-            )
-        } else {
-            NavigationBarItem(
-                selected = destination == item,
-                onClick = { onSelect(item) },
-                icon = { Text(item.symbol, style = MaterialTheme.typography.titleMedium) },
-                label = { Text(item.label) },
-                alwaysShowLabel = true,
-            )
         }
     }
 }
@@ -343,9 +332,7 @@ private fun LibraryScreen(
     onRemoveFromLibrary: (LocalVideo) -> Unit,
     player: ExoPlayer,
 ) {
-    val filteredVideos = remember(library, searchQuery) {
-        filterLocalVideos(library, searchQuery)
-    }
+    val filteredVideos = filterLocalVideos(library, searchQuery)
 
     Column(
         modifier = Modifier
