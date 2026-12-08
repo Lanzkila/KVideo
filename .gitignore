@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+**/build/
+gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material (never commit private keys)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+
+# Local environment
+.DS_Store
+Thumbs.db
