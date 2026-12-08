@@ -61,7 +61,7 @@ def render(entries: dict[str, dict[str, list[tuple[str, str]]]]) -> str:
             sections.append(f"\n**{category}**")
             for sha, summary in categories[category]:
                 safe = summary.replace("\r", " ").replace("\n", " ").replace("[", "\\[").replace("]", "\\]")
-                sections.append(f"- {safe} ([{sha}](../../commit/{sha}))")
+                sections.append(f"- {safe} ([{sha}](https://github.com/Lanzkila/KVideo/commit/{sha}))")
         sections.append("")
     return "\n".join(sections).strip()
 
