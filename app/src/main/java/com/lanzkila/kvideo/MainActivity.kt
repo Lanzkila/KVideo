@@ -60,10 +60,8 @@ class MainActivity : ComponentActivity() {
             val player = remember {
                 ExoPlayer.Builder(applicationContext)
                     .setAudioAttributes(AudioAttributes.DEFAULT, true)
+                    .setHandleAudioBecomingNoisy(true)
                     .build()
-                    .apply {
-                        setHandleAudioBecomingNoisy(true)
-                    }
             }
 
             DisposableEffect(player) {
