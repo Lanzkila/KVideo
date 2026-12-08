@@ -24,6 +24,13 @@ The Android Gradle application module now exists. The single KVideo Foundation C
 
 The workflow is required evidence for G1, but it does not replace an install/smoke test on a physical Android device. The wrapper launcher decodes the checked-in base64 bootstrap JAR, verifies its SHA-256, then starts the pinned Gradle distribution. On Linux/macOS, the checkout runner sets the executable bit before invoking it.
 
+## Recorded device smoke test — 2026-12-08
+
+- Testing APK workflow run #11: build, unit tests, lint, APK package/version verification and fixed `testing` prerelease replacement all passed.
+- User confirmed the APK installed cleanly on their Android phone.
+- User confirmed a locally stored offline video played successfully.
+- Evidence is limited to installation and basic local offline playback. Codec matrix, seeking accuracy, repeated file switching, background/foreground recovery, headset behavior and other device variants remain unverified.
+
 ## Release metadata contract
 
 The future APK release workflow must use exactly two project-maintained release inputs:
