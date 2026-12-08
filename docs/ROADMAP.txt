@@ -5,9 +5,9 @@ Project goal
 ------------
 Build a native Android video player for local files, direct online media, and live streams from multiple supported websites. Playback is the core product. Downloading is optional and will live in a separate module so it cannot destabilize normal playback.
 
-Current phase: G1 — ANDROID PROJECT FOUNDATION
+Current phase: G2/G3 — LOCAL PLAYER PROTOTYPE
 Status: [WIP]
-Implementation rule: Complete each phase gate and record test evidence before advancing. Do not pull later-phase player engines, source extractors, or download workers into the foundation.
+Implementation rule: Build a real, device-testable local playback path before online source extraction or optional downloading. Keep each phase gate evidence-based; do not mark a phase complete from a successful compilation alone.
 
 [DONE] 0. FOUNDATION & PROJECT RULES
 - Define UI architecture, playback architecture, supported source strategy, optional download architecture, permissions, privacy, release process, and test gates.
@@ -39,18 +39,23 @@ Implementation rule: Complete each phase gate and record test evidence before ad
 - Verify debug APK package/version metadata and install/smoke-test on an Android device before marking G1 complete.
 - Keep engine binaries, extractors and site data out of source control unless their distribution and licensing are approved.
 
-[TODO] 3. UI / UX (G2)
-- Implement the approved screens and player interaction model from docs/UI_DESIGN.md.
+[WIP] 3. UI / UX (G2)
+- Replace the empty foundation screen with a mobile-first local-player surface.
+- Provide a visible empty state, Android system video picker, selected-file title, player surface, standard controls, error state, replace-video and close-video actions.
+- Keep the UI focused on playback; implement the full Library, Online, Queue and More navigation according to docs/UI_DESIGN.md in subsequent G2 work.
 - Support phones first and adaptive tablet layouts; desktop is outside the initial Android scope.
 - Add accessibility, keyboard/media-key support, touch targets, orientation handling, and system-bar behavior.
-- Add UI tests for navigation, playback states, queue, downloads, dialogs, and settings.
+- Add UI tests for picker flow, empty/player/error states, and navigation as the screens arrive.
 
-[TODO] 4. PLAYBACK CORE (G3)
-- Use AndroidX Media3 / ExoPlayer as the primary playback backend candidate.
-- Support local files, direct progressive URLs, supported HLS, and supported DASH.
-- Provide a common backend contract so an optional LibVLC backend can be evaluated without coupling it to UI or source extraction.
-- Implement playback session state, audio focus, MediaSession, notification controls, PiP, and lifecycle recovery.
-- Validate seeking, buffering, track selection, speed, aspect ratio, rotation, subtitles, and error reporting.
+[WIP] 4. PLAYBACK CORE (G3)
+- Pin AndroidX Media3 1.11.1 stable as the primary local playback engine and Media3 UI PlayerView for the initial controller surface.
+- Load user-selected document URIs through Android's Storage Access Framework; request only persistable URI read access when offered.
+- Handle audio focus, pause when the Activity leaves the foreground, release the player on disposal, and surface playback errors without crashing.
+- Validate local progressive files supported by device decoders; codec/container support remains device-dependent.
+- Extend to direct progressive URLs, HLS and DASH only after local playback acceptance passes.
+- Keep a backend contract available before evaluating LibVLC; do not add a fallback without measured compatibility evidence.
+- Add MediaSession, notification controls, PiP, track selection, speed, aspect ratio, rotation and subtitles in their owning follow-up tasks.
+- Validate seeking, buffering, audio/video output, lifecycle recovery and repeated file switching.
 
 [TODO] 5. SOURCE & EXTRACTION (G4)
 - Build a source registry with capability declarations and isolated adapters.
@@ -99,8 +104,8 @@ Phase gates
 -----------
 G0 Planning & release metadata: [DONE] UI, engine, root layout, download plan, workflow rules, architecture, Version.kt, Fastlane validator and release-note template are documented and tested.
 G1 Android foundation: [WIP] Android project, reproducible wrapper, version wiring, debug build, unit tests, lint, package metadata and device smoke test must pass.
-G2 UI foundation: [TODO] approved navigation, adaptive layout, theme and UI regression tests pass.
-G3 Local player: [TODO] local playback and library acceptance suite passes.
+G2 UI foundation: [WIP] local-player surface and picker exist; approved navigation, adaptive layout, theme and UI regression tests still need implementation and acceptance.
+G3 Local player: [WIP] Media3 local playback prototype is implemented; build, codec, audio/video, file-switching and device lifecycle acceptance still need to pass.
 G4 Online & live player: [TODO] direct URL, supported HLS/DASH, source resolution, reconnect and lifecycle suites pass.
 G5 Media toolchain: [TODO] FFmpeg/FFprobe compatibility, ABI, output integrity and license checks pass.
 G6 Optional download: [TODO] direct and supported yt-dlp job tests, cancellation/recovery, merge, output verification and storage safety pass.
