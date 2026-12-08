@@ -30,7 +30,8 @@ Implementation rule: Complete each phase gate and record test evidence before ad
 [WIP] 2. ANDROID PROJECT FOUNDATION (G1)
 - Create and validate the Gradle project, wrapper and Android application module.
 - Use Gradle 9.6.1, Android Gradle Plugin 9.4.1, Kotlin 2.5.0 and JDK 17 as the initial pinned toolchain.
-- Configure compileSdk API 37 minor level 1, targetSdk 36 and minSdk 23; review target SDK before public release.
+- Configure compileSdk API 37 minor level 1, targetSdk 36 and minSdk 24; review target SDK before public release.
+- Use minSdk 24 (Android 7.0) because the pinned Material 3 ripple artifact requires API 24; do not override the dependency manifest requirement.
 - Wire app versionName and versionCode directly to buildSrc/src/main/kotlin/Version.kt; do not add a second version source.
 - Establish the provisional application ID com.lanzkila.kvideo. Confirm it before the first public release because applicationId is part of app identity.
 - Create the minimal Jetpack Compose + Material 3 launcher shell; defer final navigation and player screens to G2.
