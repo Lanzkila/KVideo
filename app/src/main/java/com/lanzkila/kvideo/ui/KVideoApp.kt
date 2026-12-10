@@ -1,5 +1,11 @@
 package com.lanzkila.kvideo.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.VideoLibrary
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -25,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -45,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,12 +72,12 @@ import com.lanzkila.kvideo.model.filterLocalVideos
 
 private enum class AppDestination(
     val label: String,
-    val symbol: String,
+    val icon: ImageVector,
 ) {
-    LIBRARY("Library", "▤"),
-    ONLINE("Online", "◎"),
-    QUEUE("Queue", "≡"),
-    MORE("More", "⋯"),
+    LIBRARY("Library", Icons.Filled.VideoLibrary),
+    ONLINE("Online", Icons.Filled.Explore),
+    QUEUE("Queue", Icons.Filled.QueueMusic),
+    MORE("More", Icons.Filled.MoreHoriz),
 }
 
 @UnstableApi
@@ -196,9 +204,10 @@ fun KVideoApp(player: ExoPlayer) {
                             selected = destination == item,
                             onClick = { destinationName = item.name },
                             icon = {
-                                Text(
-                                    item.symbol,
-                                    style = MaterialTheme.typography.titleLarge,
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
                                 )
                             },
                             label = { Text(item.label) },
@@ -238,9 +247,10 @@ fun KVideoApp(player: ExoPlayer) {
                                 selected = destination == item,
                                 onClick = { destinationName = item.name },
                                 icon = {
-                                    Text(
-                                        item.symbol,
-                                        style = MaterialTheme.typography.titleMedium,
+                                    Icon(
+                                        imageVector = item.icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(28.dp),
                                     )
                                 },
                                 label = { Text(item.label) },
