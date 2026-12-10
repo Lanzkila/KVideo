@@ -10,6 +10,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - import icon sizing modifier ([25b9d01](https://github.com/Lanzkila/KVideo/commit/25b9d01))
 - replace small nav glyphs with Material icons ([2af753e](https://github.com/Lanzkila/KVideo/commit/2af753e))
 
+**Refactoring**
+- use lightweight Material-style navigation vectors ([0b9325c](https://github.com/Lanzkila/KVideo/commit/0b9325c))
+
 ### 2026-12-08
 
 **Build**
