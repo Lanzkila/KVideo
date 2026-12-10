@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-10
 
 **Fixes**
+- import generated navigation drawable resources ([ade6ffe](https://github.com/Lanzkila/KVideo/commit/ade6ffe))
 - import icon sizing modifier ([25b9d01](https://github.com/Lanzkila/KVideo/commit/25b9d01))
 - replace small nav glyphs with Material icons ([2af753e](https://github.com/Lanzkila/KVideo/commit/2af753e))
 
