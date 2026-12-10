@@ -4,6 +4,12 @@ This file is generated from Git history. Release notes remain manually curated u
 
 <!-- KVIDEO-AUTO-CHANGELOG:START -->
 
+### 2026-12-10
+
+**Fixes**
+- import icon sizing modifier ([25b9d01](https://github.com/Lanzkila/KVideo/commit/25b9d01))
+- replace small nav glyphs with Material icons ([2af753e](https://github.com/Lanzkila/KVideo/commit/2af753e))
+
 ### 2026-12-08
 
 **Build**
