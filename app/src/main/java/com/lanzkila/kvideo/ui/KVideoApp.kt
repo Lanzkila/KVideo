@@ -62,6 +62,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.BuildConfig
+import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
