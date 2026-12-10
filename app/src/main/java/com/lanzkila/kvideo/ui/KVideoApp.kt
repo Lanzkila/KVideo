@@ -1,10 +1,5 @@
 package com.lanzkila.kvideo.ui
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.VideoLibrary
 
 import android.content.Context
 import android.content.Intent
@@ -53,9 +48,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -73,12 +68,12 @@ import com.lanzkila.kvideo.model.filterLocalVideos
 
 private enum class AppDestination(
     val label: String,
-    val icon: ImageVector,
+    val iconRes: Int,
 ) {
-    LIBRARY("Library", Icons.Filled.VideoLibrary),
-    ONLINE("Online", Icons.Filled.Explore),
-    QUEUE("Queue", Icons.Filled.QueueMusic),
-    MORE("More", Icons.Filled.MoreHoriz),
+    LIBRARY("Library", R.drawable.ic_nav_library),
+    ONLINE("Online", R.drawable.ic_nav_online),
+    QUEUE("Queue", R.drawable.ic_nav_queue),
+    MORE("More", R.drawable.ic_nav_more),
 }
 
 @UnstableApi
@@ -206,7 +201,7 @@ fun KVideoApp(player: ExoPlayer) {
                             onClick = { destinationName = item.name },
                             icon = {
                                 Icon(
-                                    imageVector = item.icon,
+                                    painter = painterResource(item.iconRes),
                                     contentDescription = null,
                                     modifier = Modifier.size(28.dp),
                                 )
@@ -249,7 +244,7 @@ fun KVideoApp(player: ExoPlayer) {
                                 onClick = { destinationName = item.name },
                                 icon = {
                                     Icon(
-                                        imageVector = item.icon,
+                                        painter = painterResource(item.iconRes),
                                         contentDescription = null,
                                         modifier = Modifier.size(28.dp),
                                     )
