@@ -34,6 +34,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover folder-filtered local videos ([69bc461](https://github.com/Lanzkila/KVideo/commit/69bc461))
 
 **Other**
+- ui: add media details icon ([8f93517](https://github.com/Lanzkila/KVideo/commit/8f93517))
 - ui: add video thumbnail placeholder vector ([395be97](https://github.com/Lanzkila/KVideo/commit/395be97))
 
 ### 2026-12-10
