@@ -59,16 +59,24 @@ fun buildLocalFolderEntries(
 ): List<LocalFolderEntry> {
     val entries = LinkedHashMap<String, LocalFolderEntry>()
 
-    folders.distinctBy(LocalFolder::treeUri).forEach { folder ->
+    val distinctFolders = folders.distinctBy(LocalFolder::treeUri)
+    val duplicateNameCounts = distinctFolders.groupingBy(LocalFolder::displayName).eachCount()
+
+    distinctFolders.forEachIndexed { folderIndex, folder ->
         val sourceVideos = videos.filter { it.folderTreeUri == folder.treeUri }
         val rootPath = folder.displayName
+        val rootLabel = if ((duplicateNameCounts[rootPath] ?: 0) > 1) {
+            "$rootPath (${folderIndex + 1})"
+        } else {
+            rootPath
+        }
         val rootId = "${folder.treeUri}::$rootPath"
 
         entries[rootId] = LocalFolderEntry(
             id = rootId,
             treeUri = folder.treeUri,
             folderPath = rootPath,
-            displayName = folder.displayName,
+            displayName = rootLabel,
             videoCount = sourceVideos.count { video ->
                 video.folderPath == rootPath || video.folderPath.startsWith("$rootPath/")
             },
@@ -91,7 +99,11 @@ fun buildLocalFolderEntries(
                             id = id,
                             treeUri = folder.treeUri,
                             folderPath = folderPath,
-                            displayName = folderPath,
+                            displayName = if (rootLabel == rootPath) {
+                                folderPath
+                            } else {
+                                "$rootLabel/${folderPath.removePrefix("$rootPath/")}"
+                            },
                             videoCount = sourceVideos.count { video ->
                                 video.folderPath == folderPath ||
                                     video.folderPath.startsWith("$folderPath/")
