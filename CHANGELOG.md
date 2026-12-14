@@ -33,6 +33,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- number duplicate folder sources consistently ([97ee2cb](https://github.com/Lanzkila/KVideo/commit/97ee2cb))
 - distinguish duplicate folder source labels ([753a4e6](https://github.com/Lanzkila/KVideo/commit/753a4e6))
 - complete folder source identity migration ([64515d0](https://github.com/Lanzkila/KVideo/commit/64515d0))
 - label Library selection controls ([1aa5de2](https://github.com/Lanzkila/KVideo/commit/1aa5de2))
