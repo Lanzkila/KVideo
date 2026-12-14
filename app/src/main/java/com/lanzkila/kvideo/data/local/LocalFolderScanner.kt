@@ -50,10 +50,13 @@ class LocalFolderScanner(
 
             val pending = pendingDirectories.removeLast()
             visitedDirectoryCount++
-            val children = runCatching { pending.directory.listFiles() }
-                .getOrElse { emptyArray() }
+            val childListing = runCatching { pending.directory.listFiles() }
+            val children = childListing.getOrElse {
+                wasTruncated = true
+                emptyArray()
+            }
 
-            for (child in children) {
+            for ((childIndex, child) in children.withIndex()) {
                 val childName = child.name?.trim().orEmpty()
                 if (childName.isEmpty() || childName.startsWith(".")) continue
 
@@ -92,7 +95,8 @@ class LocalFolderScanner(
                         discoveredVideos.putIfAbsent(video.uri, video)
 
                         if (discoveredVideos.size >= MAX_VIDEOS) {
-                            wasTruncated = pendingDirectories.isNotEmpty()
+                            wasTruncated = childIndex < children.lastIndex ||
+                                pendingDirectories.isNotEmpty()
                             break
                         }
                     }
@@ -120,9 +124,9 @@ class LocalFolderScanner(
     )
 
     private companion object {
-        const val MAX_DEPTH = 20
-        const val MAX_DIRECTORIES = 2_000
-        const val MAX_VIDEOS = 8_000
+        const val MAX_DEPTH = 16
+        const val MAX_DIRECTORIES = 500
+        const val MAX_VIDEOS = 2_000
 
         val VIDEO_EXTENSIONS = setOf(
             "3gp", "avi", "flv", "m2ts", "m4v", "mkv", "mov",
