@@ -18,6 +18,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - record folder scanning and local thumbnails ([e0568e4](https://github.com/Lanzkila/KVideo/commit/e0568e4))
 
 **Features**
+- add media details and bulk selection actions ([d9acb22](https://github.com/Lanzkila/KVideo/commit/d9acb22))
 - display cached local video thumbnails ([cf75318](https://github.com/Lanzkila/KVideo/commit/cf75318))
 - add bounded local video thumbnail cache ([d286a06](https://github.com/Lanzkila/KVideo/commit/d286a06))
 - connect folder picker and folder browsing ([17dc104](https://github.com/Lanzkila/KVideo/commit/17dc104))
