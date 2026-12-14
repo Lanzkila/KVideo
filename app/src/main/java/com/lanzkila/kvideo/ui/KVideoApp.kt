@@ -1165,6 +1165,9 @@ private fun FolderRow(
     onRemove: () -> Unit,
     isScanning: Boolean,
 ) {
+    val context = LocalContext.current
+    val hasPersistedAccess = hasPersistedReadPermission(context, folderPath.treeUri)
+
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -1180,6 +1183,13 @@ private fun FolderRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (folderPath.isRoot && !hasPersistedAccess) {
+                    Text(
+                        text = "Akses perlu diberi semula",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onOpen) {
@@ -1190,7 +1200,7 @@ private fun FolderRow(
                         onClick = onRescan,
                         enabled = !isScanning,
                     ) {
-                        Text("Imbas")
+                        Text(if (hasPersistedAccess) "Imbas" else "Pilih semula")
                     }
                     TextButton(
                         onClick = onRemove,
