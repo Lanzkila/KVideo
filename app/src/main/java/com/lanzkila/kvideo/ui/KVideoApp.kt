@@ -1,6 +1,7 @@
 package com.lanzkila.kvideo.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -14,10 +15,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +39,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.Image
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -50,11 +56,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -73,6 +83,7 @@ import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
 import com.lanzkila.kvideo.data.local.LocalFolderScanner
 import com.lanzkila.kvideo.data.local.LocalVideoInspector
+import com.lanzkila.kvideo.data.local.LocalVideoThumbnailLoader
 import com.lanzkila.kvideo.model.LibraryFilter
 import com.lanzkila.kvideo.model.LibraryLayout
 import com.lanzkila.kvideo.model.LibrarySort
@@ -105,6 +116,9 @@ fun KVideoApp(player: ExoPlayer) {
     }
     val videoInspector = remember(context.applicationContext) {
         LocalVideoInspector(context.applicationContext)
+    }
+    val thumbnailLoader = remember(context.applicationContext) {
+        LocalVideoThumbnailLoader(context.applicationContext)
     }
     val folderScanner = remember(context.applicationContext, videoInspector) {
         LocalFolderScanner(context.applicationContext, videoInspector)
@@ -405,6 +419,7 @@ fun KVideoApp(player: ExoPlayer) {
                         onRemoveFromQueue = removeFromQueue,
                         onClearQueue = clearQueue,
                         player = player,
+                        thumbnailLoader = thumbnailLoader,
                     )
                 }
             }
@@ -453,6 +468,7 @@ fun KVideoApp(player: ExoPlayer) {
                         onRemoveFromQueue = removeFromQueue,
                         onClearQueue = clearQueue,
                         player = player,
+                        thumbnailLoader = thumbnailLoader,
                     )
                 }
             }
@@ -467,6 +483,7 @@ private fun DestinationContent(
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
+    thumbnailLoader: LocalVideoThumbnailLoader,
     queue: List<LocalVideo>,
     selectedVideo: LocalVideo?,
     playbackError: String?,
@@ -496,6 +513,7 @@ private fun DestinationContent(
             onAddToQueue = onAddToQueue,
             onRemoveFromLibrary = onRemoveFromLibrary,
             player = player,
+            thumbnailLoader = thumbnailLoader,
         )
         AppDestination.ONLINE -> OnlineScreen()
         AppDestination.QUEUE -> QueueScreen(
@@ -524,6 +542,7 @@ private fun LibraryScreen(
     onAddToQueue: (LocalVideo) -> Unit,
     onRemoveFromLibrary: (LocalVideo) -> Unit,
     player: ExoPlayer,
+    thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     var filterName by rememberSaveable { mutableStateOf(LibraryFilter.ALL.name) }
     var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
@@ -768,6 +787,7 @@ private fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { onRemoveFromLibrary(video) },
+                        thumbnailLoader = thumbnailLoader,
                     )
                 }
             }
@@ -787,6 +807,7 @@ private fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { onRemoveFromLibrary(video) },
+                        thumbnailLoader = thumbnailLoader,
                     )
                 }
             }
@@ -908,32 +929,51 @@ private fun LocalVideoRow(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = video.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            VideoMetadataLine(video)
-            if (video.resumePositionMs > 0L) {
-                Text(
-                    text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                VideoThumbnail(
+                    video = video,
+                    loader = thumbnailLoader,
+                    modifier = Modifier
+                        .width(116.dp)
+                        .height(76.dp),
                 )
-            }
-            if (isPlaying) {
-                Text(
-                    text = "Sedang dimainkan",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = video.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    VideoMetadataLine(video)
+                    if (video.resumePositionMs > 0L) {
+                        Text(
+                            text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (isPlaying) {
+                        Text(
+                            text = "Sedang dimainkan",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -960,12 +1000,20 @@ private fun LocalVideoGridCard(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
+            VideoThumbnail(
+                video = video,
+                loader = thumbnailLoader,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f),
+            )
             Text(
                 text = video.displayName,
                 style = MaterialTheme.typography.titleSmall,
@@ -987,6 +1035,41 @@ private fun LocalVideoGridCard(
                 TextButton(onClick = onQueue) { Text("Queue") }
                 TextButton(onClick = onRemove) { Text("Buang") }
             }
+        }
+    }
+}
+
+@Composable
+private fun VideoThumbnail(
+    video: LocalVideo,
+    loader: LocalVideoThumbnailLoader,
+    modifier: Modifier = Modifier,
+) {
+    val bitmap by produceState<Bitmap?>(null, video.uri, loader) {
+        value = loader.load(video.uri)
+    }
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        val image = bitmap
+        if (image != null) {
+            Image(
+                bitmap = image.asImageBitmap(),
+                contentDescription = video.displayName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_video_thumbnail_placeholder),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(36.dp),
+            )
         }
     }
 }
