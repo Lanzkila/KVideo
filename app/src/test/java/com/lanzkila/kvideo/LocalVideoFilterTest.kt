@@ -1,15 +1,36 @@
 package com.lanzkila.kvideo
 
+import com.lanzkila.kvideo.model.LibraryFilter
+import com.lanzkila.kvideo.model.LibrarySort
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
+import com.lanzkila.kvideo.model.sortLocalVideos
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LocalVideoFilterTest {
     private val videos = listOf(
-        LocalVideo("content://video/1", "Movie One.mp4"),
-        LocalVideo("content://video/2", "Travel Clip.mkv"),
-        LocalVideo("content://video/3", "Anime Episode.mp4"),
+        LocalVideo(
+            uri = "content://video/1",
+            displayName = "Movie One.mp4",
+            sizeBytes = 1_000L,
+            durationMs = 90_000L,
+        ),
+        LocalVideo(
+            uri = "content://video/2",
+            displayName = "Travel Clip.mkv",
+            sizeBytes = 3_000L,
+            durationMs = 180_000L,
+            lastPlayedAtMs = 200L,
+            resumePositionMs = 35_000L,
+        ),
+        LocalVideo(
+            uri = "content://video/3",
+            displayName = "Anime Episode.mp4",
+            sizeBytes = 2_000L,
+            durationMs = 1_200_000L,
+            lastPlayedAtMs = 300L,
+        ),
     )
 
     @Test
@@ -31,6 +52,34 @@ class LocalVideoFilterTest {
         assertEquals(
             listOf(videos[1]),
             filterLocalVideos(videos, "  travel  "),
+        )
+    }
+
+    @Test
+    fun recentFilterReturnsOnlyPlayedVideos() {
+        assertEquals(
+            listOf(videos[1], videos[2]),
+            filterLocalVideos(videos, "", LibraryFilter.RECENT),
+        )
+    }
+
+    @Test
+    fun continueFilterReturnsVideosWithValidResumePosition() {
+        assertEquals(
+            listOf(videos[1]),
+            filterLocalVideos(videos, "", LibraryFilter.CONTINUE),
+        )
+    }
+
+    @Test
+    fun sortBySizeAndDurationReturnsDescendingOrder() {
+        assertEquals(
+            listOf(videos[1], videos[2], videos[0]),
+            sortLocalVideos(videos, LibrarySort.SIZE),
+        )
+        assertEquals(
+            listOf(videos[2], videos[1], videos[0]),
+            sortLocalVideos(videos, LibrarySort.DURATION),
         )
     }
 

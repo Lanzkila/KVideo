@@ -11,9 +11,20 @@ class LocalLibraryStore(context: Context) {
         Context.MODE_PRIVATE,
     )
 
-    fun load(): List<LocalVideo> {
-        val encodedVideos = preferences.getString(KEY_LOCAL_VIDEOS, null)
-            ?: return emptyList()
+    fun load(): List<LocalVideo> = loadVideos(KEY_LOCAL_VIDEOS)
+
+    fun save(videos: List<LocalVideo>) {
+        saveVideos(KEY_LOCAL_VIDEOS, videos)
+    }
+
+    fun loadQueue(): List<LocalVideo> = loadVideos(KEY_QUEUE_VIDEOS)
+
+    fun saveQueue(videos: List<LocalVideo>) {
+        saveVideos(KEY_QUEUE_VIDEOS, videos)
+    }
+
+    private fun loadVideos(key: String): List<LocalVideo> {
+        val encodedVideos = preferences.getString(key, null) ?: return emptyList()
 
         return runCatching {
             val array = JSONArray(encodedVideos)
@@ -27,31 +38,71 @@ class LocalLibraryStore(context: Context) {
                         .takeIf { it.isNotBlank() && it != "null" }
                         ?: "Video tempatan"
 
-                    add(LocalVideo(uri = uri, displayName = displayName))
+                    add(
+                        LocalVideo(
+                            uri = uri,
+                            displayName = displayName,
+                            mimeType = item.optNullableString(FIELD_MIME_TYPE),
+                            sizeBytes = item.optLong(FIELD_SIZE_BYTES, 0L).coerceAtLeast(0L),
+                            durationMs = item.optLong(FIELD_DURATION_MS, 0L).coerceAtLeast(0L),
+                            widthPx = item.optInt(FIELD_WIDTH_PX, 0).coerceAtLeast(0),
+                            heightPx = item.optInt(FIELD_HEIGHT_PX, 0).coerceAtLeast(0),
+                            addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
+                            lastPlayedAtMs = item.optLong(FIELD_LAST_PLAYED_AT_MS, 0L)
+                                .coerceAtLeast(0L),
+                            resumePositionMs = item.optLong(FIELD_RESUME_POSITION_MS, 0L)
+                                .coerceAtLeast(0L),
+                        ),
+                    )
                 }
             }.distinctBy(LocalVideo::uri)
         }.getOrDefault(emptyList())
     }
 
-    fun save(videos: List<LocalVideo>) {
+    private fun saveVideos(
+        key: String,
+        videos: List<LocalVideo>,
+    ) {
         val array = JSONArray()
         videos.distinctBy(LocalVideo::uri).forEach { video ->
             array.put(
                 JSONObject()
                     .put(FIELD_URI, video.uri)
-                    .put(FIELD_DISPLAY_NAME, video.displayName),
+                    .put(FIELD_DISPLAY_NAME, video.displayName)
+                    .put(FIELD_MIME_TYPE, video.mimeType)
+                    .put(FIELD_SIZE_BYTES, video.sizeBytes)
+                    .put(FIELD_DURATION_MS, video.durationMs)
+                    .put(FIELD_WIDTH_PX, video.widthPx)
+                    .put(FIELD_HEIGHT_PX, video.heightPx)
+                    .put(FIELD_ADDED_AT_MS, video.addedAtMs)
+                    .put(FIELD_LAST_PLAYED_AT_MS, video.lastPlayedAtMs)
+                    .put(FIELD_RESUME_POSITION_MS, video.resumePositionMs),
             )
         }
 
         preferences.edit()
-            .putString(KEY_LOCAL_VIDEOS, array.toString())
+            .putString(key, array.toString())
             .apply()
+    }
+
+    private fun JSONObject.optNullableString(key: String): String? {
+        return optString(key)
+            .takeIf { it.isNotBlank() && it != "null" }
     }
 
     private companion object {
         const val PREFERENCES_NAME = "kvideo_local_library_v1"
         const val KEY_LOCAL_VIDEOS = "local_videos"
+        const val KEY_QUEUE_VIDEOS = "queue_videos"
         const val FIELD_URI = "uri"
         const val FIELD_DISPLAY_NAME = "display_name"
+        const val FIELD_MIME_TYPE = "mime_type"
+        const val FIELD_SIZE_BYTES = "size_bytes"
+        const val FIELD_DURATION_MS = "duration_ms"
+        const val FIELD_WIDTH_PX = "width_px"
+        const val FIELD_HEIGHT_PX = "height_px"
+        const val FIELD_ADDED_AT_MS = "added_at_ms"
+        const val FIELD_LAST_PLAYED_AT_MS = "last_played_at_ms"
+        const val FIELD_RESUME_POSITION_MS = "resume_position_ms"
     }
 }

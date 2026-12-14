@@ -1,6 +1,5 @@
 package com.lanzkila.kvideo.ui
 
-
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,11 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -46,6 +51,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,8 +70,17 @@ import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.BuildConfig
 import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
+import com.lanzkila.kvideo.data.local.LocalVideoInspector
+import com.lanzkila.kvideo.model.LibraryFilter
+import com.lanzkila.kvideo.model.LibraryLayout
+import com.lanzkila.kvideo.model.LibrarySort
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
+import com.lanzkila.kvideo.model.sortLocalVideos
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 private enum class AppDestination(
     val label: String,
@@ -81,16 +96,22 @@ private enum class AppDestination(
 @Composable
 fun KVideoApp(player: ExoPlayer) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val libraryStore = remember(context.applicationContext) {
         LocalLibraryStore(context.applicationContext)
+    }
+    val videoInspector = remember(context.applicationContext) {
+        LocalVideoInspector(context.applicationContext)
     }
     val library = remember(libraryStore) {
         mutableStateListOf<LocalVideo>().apply {
             addAll(libraryStore.load())
         }
     }
-    val queue = remember {
-        mutableStateListOf<LocalVideo>()
+    val queue = remember(libraryStore) {
+        mutableStateListOf<LocalVideo>().apply {
+            addAll(libraryStore.loadQueue())
+        }
     }
 
     var destinationName by rememberSaveable {
@@ -117,21 +138,58 @@ fun KVideoApp(player: ExoPlayer) {
             return@rememberLauncherForActivityResult
         }
 
-        selectedUris.forEach { uri ->
-            retainReadPermission(context, uri)
-            val localVideo = LocalVideo(
-                uri = uri.toString(),
-                displayName = resolveDisplayName(context, uri),
-            )
-            if (library.none { it.uri == localVideo.uri }) {
-                library.add(localVideo)
+        coroutineScope.launch {
+            val inspectedVideos = withContext(Dispatchers.IO) {
+                selectedUris.map { uri ->
+                    runCatching {
+                        videoInspector.inspect(uri)
+                    }.getOrElse {
+                        LocalVideo(
+                            uri = uri.toString(),
+                            displayName = resolveDisplayName(context, uri),
+                            addedAtMs = System.currentTimeMillis(),
+                        )
+                    }
+                }
             }
-        }
 
-        libraryStore.save(library.toList())
+            inspectedVideos.forEach { importedVideo ->
+                val existingIndex = library.indexOfFirst { it.uri == importedVideo.uri }
+                if (existingIndex >= 0) {
+                    val existing = library[existingIndex]
+                    library[existingIndex] = importedVideo.copy(
+                        lastPlayedAtMs = existing.lastPlayedAtMs,
+                        resumePositionMs = existing.resumePositionMs,
+                    )
+                } else {
+                    library.add(importedVideo)
+                }
+            }
+            libraryStore.save(library.toList())
+        }
     }
 
-    DisposableEffect(player) {
+    fun savePlaybackProgress(
+        video: LocalVideo,
+        positionMs: Long,
+        playbackEnded: Boolean = false,
+    ) {
+        val index = library.indexOfFirst { it.uri == video.uri }
+        if (index < 0) return
+
+        val updatedVideo = library[index].copy(
+            resumePositionMs = if (playbackEnded) 0L else positionMs.coerceAtLeast(0L),
+        )
+        library[index] = updatedVideo
+        libraryStore.save(library.toList())
+
+        if (selectedVideo?.uri == video.uri) {
+            selectedVideo = updatedVideo
+        }
+    }
+
+    DisposableEffect(player, selectedVideo?.uri) {
+        val activeVideo = selectedVideo
         val listener = object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 playbackError =
@@ -141,12 +199,33 @@ fun KVideoApp(player: ExoPlayer) {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) {
                     playbackError = null
+                } else if (playbackState == Player.STATE_ENDED && activeVideo != null) {
+                    savePlaybackProgress(activeVideo, player.duration.coerceAtLeast(0L), true)
+                }
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying && activeVideo != null) {
+                    savePlaybackProgress(activeVideo, player.currentPosition)
+                }
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int,
+            ) {
+                if (reason == Player.DISCONTINUITY_REASON_SEEK && activeVideo != null) {
+                    savePlaybackProgress(activeVideo, newPosition.positionMs)
                 }
             }
         }
 
         player.addListener(listener)
         onDispose {
+            if (activeVideo != null) {
+                savePlaybackProgress(activeVideo, player.currentPosition)
+            }
             player.removeListener(listener)
         }
     }
@@ -161,7 +240,10 @@ fun KVideoApp(player: ExoPlayer) {
         }
 
         playbackError = null
-        player.setMediaItem(MediaItem.fromUri(Uri.parse(video.uri)))
+        player.setMediaItem(
+            MediaItem.fromUri(Uri.parse(video.uri)),
+            video.resumePositionMs.coerceAtLeast(0L),
+        )
         player.prepare()
         player.playWhenReady = true
     }
@@ -170,22 +252,45 @@ fun KVideoApp(player: ExoPlayer) {
         destinationName = AppDestination.LIBRARY.name
     }
 
-    val playVideo: (LocalVideo) -> Unit = { video ->
-        selectedVideo = video
+    val playVideo: (LocalVideo) -> Unit = { requestedVideo ->
+        val index = library.indexOfFirst { it.uri == requestedVideo.uri }
+        val currentVideo = if (index >= 0) library[index] else requestedVideo
+        val videoToPlay = currentVideo.copy(lastPlayedAtMs = System.currentTimeMillis())
+
+        if (index >= 0) {
+            library[index] = videoToPlay
+            libraryStore.save(library.toList())
+        }
+
+        selectedVideo = videoToPlay
         destinationName = AppDestination.LIBRARY.name
     }
+
     val addToQueue: (LocalVideo) -> Unit = { video ->
         if (queue.none { it.uri == video.uri }) {
             queue.add(video)
+            libraryStore.saveQueue(queue.toList())
         }
     }
+
     val removeFromLibrary: (LocalVideo) -> Unit = { video ->
         library.removeAll { it.uri == video.uri }
         queue.removeAll { it.uri == video.uri }
         libraryStore.save(library.toList())
+        libraryStore.saveQueue(queue.toList())
         if (selectedVideo?.uri == video.uri) {
             selectedVideo = null
         }
+    }
+
+    val removeFromQueue: (LocalVideo) -> Unit = { video ->
+        queue.removeAll { it.uri == video.uri }
+        libraryStore.saveQueue(queue.toList())
+    }
+
+    val clearQueue: () -> Unit = {
+        queue.clear()
+        libraryStore.saveQueue(emptyList())
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -229,8 +334,8 @@ fun KVideoApp(player: ExoPlayer) {
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
-                        onRemoveFromQueue = { video -> queue.removeAll { it.uri == video.uri } },
-                        onClearQueue = { queue.clear() },
+                        onRemoveFromQueue = removeFromQueue,
+                        onClearQueue = clearQueue,
                         player = player,
                     )
                 }
@@ -274,8 +379,8 @@ fun KVideoApp(player: ExoPlayer) {
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
-                        onRemoveFromQueue = { video -> queue.removeAll { it.uri == video.uri } },
-                        onClearQueue = { queue.clear() },
+                        onRemoveFromQueue = removeFromQueue,
+                        onClearQueue = clearQueue,
                         player = player,
                     )
                 }
@@ -340,7 +445,21 @@ private fun LibraryScreen(
     onRemoveFromLibrary: (LocalVideo) -> Unit,
     player: ExoPlayer,
 ) {
-    val filteredVideos = filterLocalVideos(library, searchQuery)
+    var filterName by rememberSaveable { mutableStateOf(LibraryFilter.ALL.name) }
+    var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
+    var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+
+    val filter = LibraryFilter.entries.firstOrNull { it.name == filterName }
+        ?: LibraryFilter.ALL
+    val sort = LibrarySort.entries.firstOrNull { it.name == sortName }
+        ?: LibrarySort.NAME
+    val layout = LibraryLayout.entries.firstOrNull { it.name == layoutName }
+        ?: LibraryLayout.LIST
+    val visibleVideos = sortLocalVideos(
+        filterLocalVideos(library, searchQuery, filter),
+        sort,
+    )
 
     Column(
         modifier = Modifier
@@ -374,6 +493,57 @@ private fun LibraryScreen(
             singleLine = true,
         )
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LibraryFilter.entries.forEach { option ->
+                FilterChip(
+                    selected = filter == option,
+                    onClick = { filterName = option.name },
+                    label = { Text(option.label) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box {
+                TextButton(onClick = { sortMenuExpanded = true }) {
+                    Text("Susun: ${sort.label}")
+                }
+                DropdownMenu(
+                    expanded = sortMenuExpanded,
+                    onDismissRequest = { sortMenuExpanded = false },
+                ) {
+                    LibrarySort.entries.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option.label) },
+                            onClick = {
+                                sortName = option.name
+                                sortMenuExpanded = false
+                            },
+                        )
+                    }
+                }
+            }
+            TextButton(
+                onClick = {
+                    layoutName = if (layout == LibraryLayout.LIST) {
+                        LibraryLayout.GRID.name
+                    } else {
+                        LibraryLayout.LIST.name
+                    }
+                },
+            ) {
+                Text(if (layout == LibraryLayout.LIST) "Grid" else "Senarai")
+            }
+        }
+
         if (selectedVideo != null) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -405,28 +575,45 @@ private fun LibraryScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                    TextButton(onClick = onImportVideos) {
-                        Text("Tambah video lain")
-                    }
                 }
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (filteredVideos.isEmpty()) {
-                item(key = "library-empty") {
-                    EmptyLibraryState(
-                        hasVideos = library.isNotEmpty(),
-                        onImportVideos = onImportVideos,
+        if (visibleVideos.isEmpty()) {
+            EmptyLibraryState(
+                hasVideos = library.isNotEmpty(),
+                filter = filter,
+                onImportVideos = onImportVideos,
+            )
+        } else if (layout == LibraryLayout.GRID) {
+            LazyVerticalGrid(
+                modifier = Modifier.weight(1f),
+                columns = GridCells.Adaptive(minSize = 164.dp),
+                contentPadding = PaddingValues(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(
+                    items = visibleVideos,
+                    key = LocalVideo::uri,
+                ) { video ->
+                    LocalVideoGridCard(
+                        video = video,
+                        isPlaying = selectedVideo?.uri == video.uri,
+                        onPlay = { onPlayVideo(video) },
+                        onQueue = { onAddToQueue(video) },
+                        onRemove = { onRemoveFromLibrary(video) },
                     )
                 }
-            } else {
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(
-                    items = filteredVideos,
+                    items = visibleVideos,
                     key = LocalVideo::uri,
                 ) { video ->
                     LocalVideoRow(
@@ -445,6 +632,7 @@ private fun LibraryScreen(
 @Composable
 private fun EmptyLibraryState(
     hasVideos: Boolean,
+    filter: LibraryFilter,
     onImportVideos: () -> Unit,
 ) {
     Card(
@@ -461,14 +649,19 @@ private fun EmptyLibraryState(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = if (hasVideos) "Tiada video ditemui" else "Library masih kosong",
+                text = when {
+                    !hasVideos -> "Library masih kosong"
+                    filter == LibraryFilter.RECENT -> "Belum ada video dimainkan"
+                    filter == LibraryFilter.CONTINUE -> "Tiada video untuk disambung"
+                    else -> "Tiada video ditemui"
+                },
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = if (hasVideos) {
-                    "Cuba kata carian yang lain."
-                } else {
+                text = if (!hasVideos) {
                     "Import video daripada telefon. KVideo hanya membaca fail yang kau pilih."
+                } else {
+                    "Cuba tukar kategori atau kata carian."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -501,6 +694,14 @@ private fun LocalVideoRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            VideoMetadataLine(video)
+            if (video.resumePositionMs > 0L) {
+                Text(
+                    text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             if (isPlaying) {
                 Text(
                     text = "Sedang dimainkan",
@@ -523,6 +724,94 @@ private fun LocalVideoRow(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LocalVideoGridCard(
+    video: LocalVideo,
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onQueue: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(
+                text = video.displayName,
+                style = MaterialTheme.typography.titleSmall,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            VideoMetadataLine(video)
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPlay,
+            ) {
+                Text(if (isPlaying) "Main semula" else "Main")
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TextButton(onClick = onQueue) { Text("Queue") }
+                TextButton(onClick = onRemove) { Text("Buang") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoMetadataLine(video: LocalVideo) {
+    val metadata = buildList {
+        if (video.durationMs > 0L) add(formatDuration(video.durationMs))
+        if (video.sizeBytes > 0L) add(formatFileSize(video.sizeBytes))
+        if (video.widthPx > 0 && video.heightPx > 0) {
+            add("${video.widthPx}×${video.heightPx}")
+        }
+    }.joinToString(" · ")
+
+    Text(
+        text = metadata.ifBlank { "Maklumat media belum tersedia" },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+private fun formatDuration(durationMs: Long): String {
+    val totalSeconds = durationMs.coerceAtLeast(0L) / 1_000L
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+
+    return if (hours > 0L) {
+        String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.ROOT, "%02d:%02d", minutes, seconds)
+    }
+}
+
+private fun formatFileSize(sizeBytes: Long): String {
+    if (sizeBytes <= 0L) return "Saiz tidak diketahui"
+
+    val units = listOf("B", "KB", "MB", "GB", "TB")
+    var size = sizeBytes.toDouble()
+    var unitIndex = 0
+    while (size >= 1_024.0 && unitIndex < units.lastIndex) {
+        size /= 1_024.0
+        unitIndex++
+    }
+
+    return if (unitIndex == 0) {
+        "${size.toLong()} ${units[unitIndex]}"
+    } else {
+        String.format(Locale.ROOT, "%.1f %s", size, units[unitIndex])
     }
 }
 
@@ -605,13 +894,15 @@ private fun QueueScreen(
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = video.displayName,
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleSmall,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = video.displayName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                VideoMetadataLine(video)
+                            }
                             TextButton(onClick = { onPlayVideo(video) }) {
                                 Text("Main")
                             }

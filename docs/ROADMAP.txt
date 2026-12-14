@@ -5,9 +5,9 @@ Project goal
 ------------
 Build a native Android video player for local files, direct online media, and live streams from multiple supported websites. Playback is the core product. Downloading is optional and will live in a separate module so it cannot destabilize normal playback.
 
-Current phase: G2 — NAVIGATION AND LIBRARY FOUNDATION
+Current phase: G2 — LIBRARY BROWSING FOUNDATION
 Status: [WIP]
-Implementation rule: Keep the tested local playback path stable while building the approved Library, Online, Queue and More navigation. Advance only when each phase's CI and device acceptance evidence is recorded.
+Implementation rule: Continue implementation ahead of the deferred phone acceptance pass. Keep the verified offline playback path intact, deliver each functional slice, and do not mark a phase [DONE] until the later device test pass records evidence.
 
 [DONE] 0. FOUNDATION & PROJECT RULES
 - Define UI architecture, playback architecture, supported source strategy, optional download architecture, permissions, privacy, release process, and test gates.
@@ -21,104 +21,101 @@ Implementation rule: Keep the tested local playback path stable while building t
 [DONE] 1. REPOSITORY, VERSIONING & RELEASE TOOLING
 - Prepare buildSrc/build.gradle.kts and buildSrc/src/main/kotlin/Version.kt as the only source for versionName and versionCode.
 - Prepare Ruby through .ruby-version and pin Fastlane in Gemfile.
-- Keep Fastfile / Ruby helpers focused on deterministic metadata validation; APK publishing remains deferred until signing and release configuration are ready.
-- Create release-notes/_TEMPLATE.md using the KirinDL release-note structure.
-- Require future APK workflow to resolve release-notes/v<version>.md from Version.kt and stop if the file is missing, empty, or has the wrong KVideo version heading.
-- Add Ruby syntax checks and unit tests for version parsing and release-note validation.
-- Keep one APK release workflow only; do not create workflows per version.
+- Keep Fastfile / Ruby helpers focused on deterministic metadata validation; APK publishing remains separate from stable release.
+- Create release-notes/_TEMPLATE.md using the KVideo release-note structure.
+- Validate version metadata and matching release notes before a stable release.
+- Keep one APK testing workflow with a fixed testing prerelease; preserve a separate stable release path.
 
 [DONE] 2. ANDROID PROJECT FOUNDATION (G1)
 - Create and validate the Gradle project, wrapper and Android application module.
 - Pin Gradle 9.6.1, Android Gradle Plugin 9.4.1, Kotlin 2.5.0 and JDK 17.
-- Configure compileSdk API 37 minor level 1, targetSdk 36 and minSdk 24; review target SDK before public release.
-- Keep minSdk 24 (Android 7.0) because the pinned Material 3 ripple artifact requires API 24.
+- Configure compileSdk API 37 minor level 1, targetSdk 36 and minSdk 24.
 - Wire app versionName and versionCode directly to buildSrc/src/main/kotlin/Version.kt.
-- Establish provisional application ID com.lanzkila.kvideo; confirm identity before first public release.
+- Establish provisional application ID com.lanzkila.kvideo.
 - Add Jetpack Compose + Material 3 app entry point and stable Gradle wrapper bootstrap with checksum validation.
-- Foundation Checks run #45 passed Python/Ruby/Version.kt checks, Android debug build, unit tests and lint.
-- Testing APK run #11 passed build, test, lint and APK metadata validation.
-- User device smoke test on 2026-12-08: clean installation succeeded and a local offline video played successfully.
-- Keep engine binaries, extractors and site data out of source control unless distribution and licensing are approved.
+- Foundation Checks run #56 passed Android build, unit tests and lint.
+- Phone test APK run #19 passed build, unit tests, lint and APK package/version validation.
+- User confirmed installation and basic offline local playback on the first functional player build.
 
 [WIP] 3. UI / UX (G2)
-- Keep the tested local-player surface available inside the Library destination.
-- Implement the approved four-destination navigation: Library, Online, Queue and More.
-- Make local media selection, library listing, item playback and queue actions functional before decorating the screens.
-- Add responsive navigation for compact phones and expanded tablets.
-- Add search, sort/filter, grid/list, recent and continue-watching states only when their backing data is real.
-- Add accessibility labels, minimum 48dp touch targets, back navigation and orientation-aware player layout.
-- Add Compose UI tests for destination switching, empty/content/error states and queue interactions.
+- Four primary destinations are implemented: Library, Online, Queue and More.
+- Responsive navigation uses a bottom bar on compact screens and a navigation rail on expanded screens.
+- Navigation uses local Material-style vector drawables; no large icon dependency is required.
+- Local media import accepts multiple user-selected video documents and inspects available file metadata off the main thread.
+- Library supports search, All/Recent/Continue Watching filters, sorting by name/recent/size/duration and list/grid layouts.
+- Local library metadata and queue entries persist in app-private storage.
+- Playback resume position is stored on pause, seek, screen disposal and completion; continue-watching is derived from persisted progress.
+- Remaining G2 work: folder import and grouping, thumbnails, richer media details, multi-select actions, accessibility review and final responsive UI pass.
+- Online remains an explicitly labelled placeholder until the G4 source/resolver phase begins.
+- More remains a placeholder for history/settings/downloads until their backing modules exist.
 
 [WIP] 4. PLAYBACK CORE (G3)
-- Pin AndroidX Media3 1.11.1 stable as the primary local playback engine and Media3 UI PlayerView for the initial controller surface.
-- Load user-selected document URIs through Android's Storage Access Framework; request only persistable URI read access when offered.
+- AndroidX Media3 1.11.1 ExoPlayer is the primary local playback engine.
+- Use Android's Storage Access Framework; request only persistable URI read access when offered.
 - Handle audio focus, pause when the Activity leaves the foreground, release the player on disposal, and surface playback errors without crashing.
+- Persist resume position and restore it when playback restarts.
 - Validate local progressive files supported by device decoders; codec/container support remains device-dependent.
-- Extend to direct progressive URLs, HLS and DASH only after local playback acceptance passes.
-- Keep a backend contract available before evaluating LibVLC; do not add a fallback without measured compatibility evidence.
-- Add MediaSession, notification controls, PiP, track selection, speed, aspect ratio, rotation and subtitles in their owning follow-up tasks.
-- Validate seeking, buffering, audio/video output, lifecycle recovery and repeated file switching.
+- Extend to direct progressive URLs, HLS and DASH after local playback acceptance is recorded.
+- Add MediaSession, notification controls, PiP, track selection, speed, aspect ratio, rotation and subtitles in later G3 work.
+- Keep LibVLC deferred unless measured compatibility gaps justify a second backend.
 
 [TODO] 5. SOURCE & EXTRACTION (G4)
 - Build a source registry with capability declarations and isolated adapters.
 - Use yt-dlp as a resolver for supported public sources, not as a decoder or playback engine.
 - Include yt-dlp-ejs and a supported JavaScript runtime in the YouTube extraction feasibility plan; select Android runtime packaging only after a working prototype.
-- Evaluate the yt-dlp Python/runtime bridge, update strategy, integrity checks, and rollback path.
-- Add sources only after legal/technical feasibility review and reproducible test fixtures.
+- Evaluate update strategy, integrity checks, rollback and reproducible test fixtures.
+- Respect provider authentication and permitted access; do not bypass DRM, paywalls or access controls.
 
 [TODO] 6. MEDIA TOOLCHAIN (G5)
-- Include FFmpeg and FFprobe as planned engine components.
-- Use FFmpeg for supported stream merge, remux, and post-processing tasks, especially when downloads produce separate audio/video tracks.
-- Use FFprobe for container, codec, duration, stream and subtitle metadata inspection.
-- Review Android ABI coverage, binary provenance, build flags, LGPL/GPL obligations, APK size, and security before packaging.
-- Do not use FFmpeg as the default playback backend.
+- Include FFmpeg and FFprobe as optional processing and media-inspection components.
+- Review Android ABI coverage, binary provenance, build flags, licenses, APK size and security before packaging.
+- Use FFmpeg only for supported merge/remux/post-processing, not as the default playback backend.
+- Use FFprobe to verify container, codec, duration, streams and subtitle metadata.
 
 [TODO] 7. OPTIONAL DOWNLOAD MODULE (G6)
-- Add a separate Download Manager module; downloading must remain optional and must not be required for playback.
-- Support direct media downloads and supported yt-dlp jobs only where saving is permitted.
-- Plan queue, progress, pause/resume where supported, cancel, retry, destination selection, storage-space checks, and history.
-- Use FFmpeg to merge or remux supported outputs when required; verify final output with FFprobe.
-- Respect source authentication and expiry without bypassing DRM, paywalls, or access controls.
-- Do not add aria2 unless later measurements show a concrete need.
-- Test interruption, process death, low storage, network changes, duplicate jobs, partial files, and cleanup.
+- Keep downloading isolated from normal playback.
+- Support direct media and supported yt-dlp jobs only where saving is permitted.
+- Add queue, progress, pause/resume where supported, cancel, retry, destination selection, storage checks and output validation.
+- Test interruption, process death, low storage, network changes, duplicate jobs, partial files and cleanup.
+- Do not add aria2 without measured need.
 
 [TODO] 8. SUPPORT SERVICES
-- OkHttp-based network layer with bounded timeouts, cancellation, and redirect policy.
-- User-controlled cookie/session vault with encrypted persistence when needed; never log credentials or signed URLs.
-- Subtitle manager for embedded and external SRT, ASS/SSA, and WebVTT; include track selection, discovery, download where permitted, and delay controls.
-- Cache manager with bounded size and eviction policy.
-- Reconnect/error recovery with bounded exponential backoff and cancellation.
-- MediaSession and Android media controls for notification, headset, and Bluetooth behavior.
+- OkHttp-based network layer with bounded timeouts, cancellation, redirect policy and legitimate request-header handling.
+- User-controlled encrypted cookie/session storage when required; never log credentials or signed URLs.
+- Subtitle manager for embedded/external SRT, ASS/SSA and WebVTT.
+- Cache manager with bounded size and eviction.
+- Bounded reconnect/error recovery.
+- MediaSession and Android media controls for notification, headset and Bluetooth.
 
 [TODO] 9. QUALITY, SECURITY & PERFORMANCE (G7)
-- Test low-memory devices, Android API boundaries, codecs, slow/unstable networks, and long-running streams.
-- Check memory, battery, thermal behavior, decoder release, download cleanup, and network cancellation.
-- Run regression tests after every playback, source, engine, download, or lifecycle change.
-- CI must be green before merge; release workflow must independently rebuild and verify release outputs.
-- Verify third-party binaries, checksums, licenses, signatures, runtime permissions, and update rollback behavior.
+- Test low-memory devices, Android API boundaries, codecs, slow/unstable networks and long-running streams.
+- Check memory, battery, thermal behavior, decoder release, download cleanup and cancellation.
+- Run regression tests after playback, source, engine, download or lifecycle changes.
+- Verify third-party binaries, checksums, licenses, signatures and runtime permissions.
 
 [TODO] 10. RELEASE (G8)
-- Follow KirinDL release patterns: explicit manual release trigger, ABI selection where applicable, signed APK, SHA-256, GitHub Release prerelease first, manual promotion to stable after user testing.
+- Signed APK, SHA-256, package/version verification and a prerelease-first process.
 - Keep Version.kt and release notes synchronized.
-- No APK release while required checks are red, unexpectedly skipped, or unverified.
+- Stable publishing stays separate from testing APK builds.
+- No stable release while required checks are red, unexpectedly skipped or unverified.
 
 Phase gates
 -----------
-G0 Planning & release metadata: [DONE] UI, engine, root layout, download plan, workflow rules, architecture, Version.kt, Fastlane validator and release-note template are documented and tested.
-G1 Android foundation: [DONE] reproducible wrapper, version wiring, debug build, unit tests, lint, APK package metadata and user device installation/local-playback smoke test passed (CI #45 and testing APK run #11).
-G2 UI foundation: [WIP] local-player surface and picker exist; four-destination navigation, responsive layout and UI regression tests are next.
-G3 Local player: [WIP] Media3 local playback prototype is installed and a user-confirmed offline local video played on device; codec coverage, seek/audio checks, file switching and lifecycle acceptance remain.
-G4 Online & live player: [TODO] direct URL, supported HLS/DASH, source resolution, reconnect and lifecycle suites pass.
-G5 Media toolchain: [TODO] FFmpeg/FFprobe compatibility, ABI, output integrity and license checks pass.
-G6 Optional download: [TODO] direct and supported yt-dlp job tests, cancellation/recovery, merge, output verification and storage safety pass.
-G7 Quality & performance: [TODO] device matrix, regression, memory/battery/thermal and dependency/security audit pass.
-G8 Release candidate/stable: [TODO] clean build, install/smoke test, signing and checksum verification pass; publish prerelease first, then user manually promotes to stable.
+G0 Planning & release metadata: [DONE]
+G1 Android project foundation: [DONE] Reproducible wrapper, version wiring, CI and first phone installation/offline-playback smoke test accepted.
+G2 UI foundation: [WIP] Four-destination navigation and first Library browsing functions are implemented; folder workflow, thumbnail/media detail, accessibility and later phone acceptance remain.
+G3 Local player: [WIP] Basic offline playback was confirmed on the user's device; resume progress and expanded metadata are implemented in code and await the deferred test pass.
+G4 Online & live player: [TODO]
+G5 Media toolchain: [TODO]
+G6 Optional download: [TODO]
+G7 Quality & performance: [TODO]
+G8 Release candidate/stable: [TODO]
 
 Status vocabulary
 -----------------
 [TODO] Not started
-[WIP] Actively being implemented or tested
+[WIP] Actively being implemented or awaiting acceptance
 [DONE] Acceptance criteria passed and evidence recorded
-[BLOCKED] External dependency, upstream limitation, or unresolved failure
+[BLOCKED] External dependency, upstream limitation or unresolved failure
 
 Never set [DONE] based only on code being written.
