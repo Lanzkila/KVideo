@@ -263,52 +263,27 @@ fun KVideoApp(player: ExoPlayer) {
                 val scanIsComplete =
                     !result.wasTruncated && result.inaccessibleDirectories == 0
                 val importedUris = result.videos.mapTo(HashSet(), LocalVideo::uri)
-                val sourceVideosToReplace = if (
-                    scanIsComplete &&
-                    sourceToReplace != null &&
-                    sourceToReplace != result.folder.treeUri
-                ) {
-                    library.filter { it.folderTreeUri == sourceToReplace }
-                } else {
-                    emptyList()
-                }
-                val sourceVideoState = (sourceVideosToReplace +
-                    library.filter { it.folderTreeUri == result.folder.treeUri })
+                val sourceVideoState = library
+                    .filter { it.folderTreeUri == result.folder.treeUri }
                     .associateBy(LocalVideo::uri)
 
                 if (scanIsComplete) {
-                    val removedSourceUris = sourceVideosToReplace
-                        .mapTo(HashSet(), LocalVideo::uri)
-                    val staleCurrentSourceUris = library
+                    val staleSourceUris = library
                         .filter {
                             it.folderTreeUri == result.folder.treeUri &&
                                 it.uri !in importedUris
                         }
                         .mapTo(HashSet(), LocalVideo::uri)
-                    removedSourceUris += staleCurrentSourceUris
-                    val unavailableUris = removedSourceUris - importedUris
 
-                    if (unavailableUris.isNotEmpty()) {
-                        library.removeAll { it.uri in unavailableUris }
-                        queue.removeAll { it.uri in unavailableUris }
-                        if (selectedVideo?.uri?.let { it in unavailableUris } == true) {
+                    if (staleSourceUris.isNotEmpty()) {
+                        library.removeAll { it.uri in staleSourceUris }
+                        queue.removeAll { it.uri in staleSourceUris }
+                        if (selectedVideo?.uri?.let { it in staleSourceUris } == true) {
                             selectedVideo = null
                         }
                         libraryStore.saveQueue(queue.toList())
-                        unavailableUris.forEach { uri ->
+                        staleSourceUris.forEach { uri ->
                             releasePersistedReadPermission(context, uri)
-                        }
-                    }
-
-                    if (sourceToReplace != null &&
-                        sourceToReplace != result.folder.treeUri
-                    ) {
-                        folders.removeAll { it.treeUri == sourceToReplace }
-                        runCatching {
-                            context.contentResolver.releasePersistableUriPermission(
-                                Uri.parse(sourceToReplace),
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                            )
                         }
                     }
                 }
@@ -352,6 +327,14 @@ fun KVideoApp(player: ExoPlayer) {
                     }
                     if (result.inaccessibleDirectories > 0) {
                         append(" ${result.inaccessibleDirectories} folder tidak dapat diakses.")
+                    }
+                    if (sourceToReplace != null &&
+                        sourceToReplace != result.folder.treeUri
+                    ) {
+                        append(" URI berbeza; sumber lama dikekalkan. Keluarkan secara manual jika tidak lagi diperlukan.")
+                    }
+                    if (!hasPersistedReadPermission(context, result.folder.treeUri)) {
+                        append(" Akses folder ini mungkin perlu diberi semula selepas aplikasi ditutup.")
                     }
                 }
             } catch (_: CancellationException) {
