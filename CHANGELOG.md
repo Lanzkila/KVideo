@@ -38,6 +38,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- reconcile complete folder rescans and restored sources ([5df38ca](https://github.com/Lanzkila/KVideo/commit/5df38ca))
 - import Compose background modifier from foundation ([cbb896c](https://github.com/Lanzkila/KVideo/commit/cbb896c))
 - guard scan cancellation lifecycle and stale folder grants ([7aae87e](https://github.com/Lanzkila/KVideo/commit/7aae87e))
 - number duplicate folder sources consistently ([97ee2cb](https://github.com/Lanzkila/KVideo/commit/97ee2cb))
