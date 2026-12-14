@@ -32,13 +32,16 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.Image
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -94,6 +97,8 @@ import com.lanzkila.kvideo.model.sortLocalVideos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 private enum class AppDestination(
@@ -345,21 +350,35 @@ fun KVideoApp(player: ExoPlayer) {
         destinationName = AppDestination.LIBRARY.name
     }
 
-    val addToQueue: (LocalVideo) -> Unit = { video ->
-        if (queue.none { it.uri == video.uri }) {
-            queue.add(video)
+    val addVideosToQueue: (List<LocalVideo>) -> Unit = { videos ->
+        val existingUris = queue.mapTo(HashSet(), LocalVideo::uri)
+        val newVideos = videos.distinctBy(LocalVideo::uri)
+            .filter { existingUris.add(it.uri) }
+
+        if (newVideos.isNotEmpty()) {
+            queue.addAll(newVideos)
             libraryStore.saveQueue(queue.toList())
         }
     }
+    val addToQueue: (LocalVideo) -> Unit = { video ->
+        addVideosToQueue(listOf(video))
+    }
 
-    val removeFromLibrary: (LocalVideo) -> Unit = { video ->
-        library.removeAll { it.uri == video.uri }
-        queue.removeAll { it.uri == video.uri }
-        libraryStore.save(library.toList())
-        libraryStore.saveQueue(queue.toList())
-        if (selectedVideo?.uri == video.uri) {
-            selectedVideo = null
+    val removeVideosFromLibrary: (List<LocalVideo>) -> Unit = { videos ->
+        val removedUris = videos.mapTo(HashSet(), LocalVideo::uri)
+        if (removedUris.isNotEmpty()) {
+            library.removeAll { it.uri in removedUris }
+            queue.removeAll { it.uri in removedUris }
+            libraryStore.save(library.toList())
+            libraryStore.saveQueue(queue.toList())
+
+            if (selectedVideo?.uri in removedUris) {
+                selectedVideo = null
+            }
         }
+    }
+    val removeFromLibrary: (LocalVideo) -> Unit = { video ->
+        removeVideosFromLibrary(listOf(video))
     }
 
     val removeFromQueue: (LocalVideo) -> Unit = { video ->
@@ -415,7 +434,9 @@ fun KVideoApp(player: ExoPlayer) {
                         onImportFolder = { folderPicker.launch(null) },
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
+                        onAddVideosToQueue = addVideosToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
+                        onRemoveVideosFromLibrary = removeVideosFromLibrary,
                         onRemoveFromQueue = removeFromQueue,
                         onClearQueue = clearQueue,
                         player = player,
@@ -464,7 +485,9 @@ fun KVideoApp(player: ExoPlayer) {
                         onImportFolder = { folderPicker.launch(null) },
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
+                        onAddVideosToQueue = addVideosToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
+                        onRemoveVideosFromLibrary = removeVideosFromLibrary,
                         onRemoveFromQueue = removeFromQueue,
                         onClearQueue = clearQueue,
                         player = player,
@@ -493,7 +516,9 @@ private fun DestinationContent(
     onImportFolder: () -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
+    onAddVideosToQueue: (List<LocalVideo>) -> Unit,
     onRemoveFromLibrary: (LocalVideo) -> Unit,
+    onRemoveVideosFromLibrary: (List<LocalVideo>) -> Unit,
     onRemoveFromQueue: (LocalVideo) -> Unit,
     onClearQueue: () -> Unit,
     player: ExoPlayer,
@@ -511,7 +536,9 @@ private fun DestinationContent(
             onImportFolder = onImportFolder,
             onPlayVideo = onPlayVideo,
             onAddToQueue = onAddToQueue,
+            onAddVideosToQueue = onAddVideosToQueue,
             onRemoveFromLibrary = onRemoveFromLibrary,
+            onRemoveVideosFromLibrary = onRemoveVideosFromLibrary,
             player = player,
             thumbnailLoader = thumbnailLoader,
         )
@@ -540,7 +567,9 @@ private fun LibraryScreen(
     onImportFolder: () -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
+    onAddVideosToQueue: (List<LocalVideo>) -> Unit,
     onRemoveFromLibrary: (LocalVideo) -> Unit,
+    onRemoveVideosFromLibrary: (List<LocalVideo>) -> Unit,
     player: ExoPlayer,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
@@ -549,6 +578,10 @@ private fun LibraryScreen(
     var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var activeFolderPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
+    var detailsVideo by remember { mutableStateOf<LocalVideo?>(null) }
 
     val filter = LibraryFilter.entries.firstOrNull { it.name == filterName }
         ?: LibraryFilter.ALL
@@ -579,7 +612,21 @@ private fun LibraryScreen(
         filterLocalVideos(library, searchQuery, filter)
     }
     val visibleVideos = sortLocalVideos(filteredVideos, sort)
+    val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolderPath == null
+
+    LaunchedEffect(searchQuery, filterName, activeFolderPath) {
+        selectedUris = emptySet()
+        selectionMode = false
+    }
+
+    fun toggleSelection(uri: String) {
+        selectedUris = if (uri in selectedUris) {
+            selectedUris - uri
+        } else {
+            selectedUris + uri
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -606,6 +653,15 @@ private fun LibraryScreen(
                 }
                 OutlinedButton(onClick = onImportFolder) {
                     Text("Folder")
+                }
+                TextButton(
+                    enabled = !showFolderIndex,
+                    onClick = {
+                        selectionMode = !selectionMode
+                        selectedUris = emptySet()
+                    },
+                ) {
+                    Text(if (selectionMode) "Batal" else "Pilih")
                 }
             }
         }
@@ -642,6 +698,42 @@ private fun LibraryScreen(
                     },
                     label = { Text(option.label) },
                 )
+            }
+        }
+
+        if (selectionMode) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "${selectedVideos.size} dipilih",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                TextButton(
+                    onClick = { selectedUris = visibleVideos.mapTo(LinkedHashSet(), LocalVideo::uri) },
+                ) {
+                    Text("Pilih semua")
+                }
+                TextButton(
+                    enabled = selectedVideos.isNotEmpty(),
+                    onClick = {
+                        onAddVideosToQueue(selectedVideos)
+                        selectedUris = emptySet()
+                        selectionMode = false
+                    },
+                ) {
+                    Text("Queue")
+                }
+                TextButton(
+                    enabled = selectedVideos.isNotEmpty(),
+                    onClick = { showBulkRemoveConfirmation = true },
+                ) {
+                    Text("Buang")
+                }
             }
         }
 
@@ -787,6 +879,10 @@ private fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { onRemoveFromLibrary(video) },
+                        onDetails = { detailsVideo = video },
+                        selectionMode = selectionMode,
+                        isSelected = video.uri in selectedUris,
+                        onToggleSelection = { toggleSelection(video.uri) },
                         thumbnailLoader = thumbnailLoader,
                     )
                 }
@@ -807,11 +903,51 @@ private fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { onRemoveFromLibrary(video) },
+                        onDetails = { detailsVideo = video },
+                        selectionMode = selectionMode,
+                        isSelected = video.uri in selectedUris,
+                        onToggleSelection = { toggleSelection(video.uri) },
                         thumbnailLoader = thumbnailLoader,
                     )
                 }
             }
         }
+    }
+
+    detailsVideo?.let { video ->
+        MediaDetailsDialog(
+            video = video,
+            onDismiss = { detailsVideo = null },
+        )
+    }
+
+    if (showBulkRemoveConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showBulkRemoveConfirmation = false },
+            title = { Text("Buang daripada Library?") },
+            text = {
+                Text(
+                    "Sebanyak ${selectedVideos.size} rekod akan dikeluarkan daripada Library dan Queue. Fail asal dalam telefon tidak akan dipadam.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRemoveVideosFromLibrary(selectedVideos)
+                        selectedUris = emptySet()
+                        selectionMode = false
+                        showBulkRemoveConfirmation = false
+                    },
+                ) {
+                    Text("Buang")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBulkRemoveConfirmation = false }) {
+                    Text("Batal")
+                }
+            },
+        )
     }
 }
 
@@ -929,6 +1065,10 @@ private fun LocalVideoRow(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    onDetails: () -> Unit,
+    selectionMode: Boolean,
+    isSelected: Boolean,
+    onToggleSelection: () -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -952,12 +1092,32 @@ private fun LocalVideoRow(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        text = video.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = video.displayName,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (selectionMode) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { onToggleSelection() },
+                            )
+                        } else {
+                            IconButton(onClick = onDetails) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_info_outline),
+                                    contentDescription = "Maklumat media",
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+                    }
                     VideoMetadataLine(video)
                     if (video.resumePositionMs > 0L) {
                         Text(
@@ -975,18 +1135,20 @@ private fun LocalVideoRow(
                     }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = onPlay) {
-                    Text(if (isPlaying) "Main semula" else "Main")
-                }
-                OutlinedButton(onClick = onQueue) {
-                    Text("Queue")
-                }
-                TextButton(onClick = onRemove) {
-                    Text("Buang")
+            if (!selectionMode) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Button(onClick = onPlay) {
+                        Text(if (isPlaying) "Main semula" else "Main")
+                    }
+                    OutlinedButton(onClick = onQueue) {
+                        Text("Queue")
+                    }
+                    TextButton(onClick = onRemove) {
+                        Text("Buang")
+                    }
                 }
             }
         }
@@ -1000,6 +1162,10 @@ private fun LocalVideoGridCard(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    onDetails: () -> Unit,
+    selectionMode: Boolean,
+    isSelected: Boolean,
+    onToggleSelection: () -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -1014,29 +1180,140 @@ private fun LocalVideoGridCard(
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f),
             )
-            Text(
-                text = video.displayName,
-                style = MaterialTheme.typography.titleSmall,
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            VideoMetadataLine(video)
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onPlay,
-            ) {
-                Text(if (isPlaying) "Main semula" else "Main")
-            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onQueue) { Text("Queue") }
-                TextButton(onClick = onRemove) { Text("Buang") }
+                Text(
+                    text = video.displayName,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (selectionMode) {
+                    Checkbox(
+                        checked = isSelected,
+                        onCheckedChange = { onToggleSelection() },
+                    )
+                } else {
+                    IconButton(onClick = onDetails) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_info_outline),
+                            contentDescription = "Maklumat media",
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+            }
+            VideoMetadataLine(video)
+            if (!selectionMode) {
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onPlay,
+                ) {
+                    Text(if (isPlaying) "Main semula" else "Main")
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    TextButton(onClick = onQueue) { Text("Queue") }
+                    TextButton(onClick = onRemove) { Text("Buang") }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun MediaDetailsDialog(
+    video: LocalVideo,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = video.displayName,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                MediaDetailRow("Format", video.mimeType ?: "Tidak diketahui")
+                MediaDetailRow("Saiz", formatFileSize(video.sizeBytes))
+                MediaDetailRow(
+                    "Durasi",
+                    if (video.durationMs > 0L) formatDuration(video.durationMs) else "Tidak diketahui",
+                )
+                MediaDetailRow(
+                    "Resolusi",
+                    if (video.widthPx > 0 && video.heightPx > 0) {
+                        "${video.widthPx} × ${video.heightPx}"
+                    } else {
+                        "Tidak diketahui"
+                    },
+                )
+                MediaDetailRow(
+                    "Folder",
+                    video.folderPath.ifBlank { "Import secara berasingan" },
+                )
+                MediaDetailRow(
+                    "Terakhir dimainkan",
+                    if (video.lastPlayedAtMs > 0L) {
+                        formatDateTime(video.lastPlayedAtMs)
+                    } else {
+                        "Belum dimainkan"
+                    },
+                )
+                MediaDetailRow(
+                    "Sambung tonton",
+                    if (video.resumePositionMs > 0L) {
+                        formatDuration(video.resumePositionMs)
+                    } else {
+                        "Dari awal"
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Tutup")
+            }
+        },
+    )
+}
+
+@Composable
+private fun MediaDetailRow(
+    label: String,
+    value: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+private fun formatDateTime(timestampMs: Long): String {
+    return DateFormat.getDateTimeInstance(
+        DateFormat.MEDIUM,
+        DateFormat.SHORT,
+        Locale.getDefault(),
+    ).format(Date(timestampMs))
 }
 
 @Composable
