@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - record folder scanning and local thumbnails ([e0568e4](https://github.com/Lanzkila/KVideo/commit/e0568e4))
 
 **Features**
+- add folder rescan entry point and release document grants ([d80a5e8](https://github.com/Lanzkila/KVideo/commit/d80a5e8))
 - add scan progress cancellation and folder source management ([2a9427e](https://github.com/Lanzkila/KVideo/commit/2a9427e))
 - track folder sources and cancellable scan progress ([8c3c962](https://github.com/Lanzkila/KVideo/commit/8c3c962))
 - add media details and bulk selection actions ([d9acb22](https://github.com/Lanzkila/KVideo/commit/d9acb22))
