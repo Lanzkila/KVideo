@@ -114,6 +114,7 @@ class LocalVideoFilterTest {
         val entries = buildLocalFolderEntries(folders, sourceVideos)
 
         assertEquals(2, entries.count { it.isRoot })
+        assertEquals(setOf(1), entries.filter { it.isRoot }.map { it.videoCount }.toSet())
         assertEquals(
             setOf("Movies (1)/Series", "Movies (2)/Series"),
             entries.filter { !it.isRoot }.map { it.displayName }.toSet(),
