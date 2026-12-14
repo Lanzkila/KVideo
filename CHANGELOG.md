@@ -11,6 +11,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
 **Documentation**
+- document folder source management and cancellation ([d072f7c](https://github.com/Lanzkila/KVideo/commit/d072f7c))
+- document folder source management and scan cancellation ([844b665](https://github.com/Lanzkila/KVideo/commit/844b665))
+- record cancellable scanning and folder source management ([d8fb159](https://github.com/Lanzkila/KVideo/commit/d8fb159))
 - document Library multi-select and media details ([995f4e1](https://github.com/Lanzkila/KVideo/commit/995f4e1))
 - record implemented details and selection workflow ([662c62d](https://github.com/Lanzkila/KVideo/commit/662c62d))
 - record G2 media details and bulk selection ([565c4d3](https://github.com/Lanzkila/KVideo/commit/565c4d3))
@@ -45,6 +48,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - derive folder index from source state ([9421a93](https://github.com/Lanzkila/KVideo/commit/9421a93))
 
 **Tests**
+- verify per-source folder video counts ([a5bc381](https://github.com/Lanzkila/KVideo/commit/a5bc381))
 - cover duplicate folder source isolation ([36362d1](https://github.com/Lanzkila/KVideo/commit/36362d1))
 - cover folder-filtered local videos ([69bc461](https://github.com/Lanzkila/KVideo/commit/69bc461))
 
