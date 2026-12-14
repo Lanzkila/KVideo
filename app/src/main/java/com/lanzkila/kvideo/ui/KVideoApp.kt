@@ -174,6 +174,7 @@ fun KVideoApp(player: ExoPlayer) {
                     library[existingIndex] = importedVideo.copy(
                         lastPlayedAtMs = existing.lastPlayedAtMs,
                         resumePositionMs = existing.resumePositionMs,
+                        folderPath = importedVideo.folderPath.ifBlank { existing.folderPath },
                     )
                 } else {
                     library.add(importedVideo)
@@ -694,6 +695,12 @@ private fun LibraryScreen(
                         )
                     }
                 }
+            }
+        }
+
+        if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+            TextButton(onClick = { activeFolderPath = null }) {
+                Text("Semua folder")
             }
         }
 
