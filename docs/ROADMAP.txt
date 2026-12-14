@@ -45,6 +45,8 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Library supports search, All/Recent/Continue Watching filters, sorting by name/recent/size/duration and list/grid layouts.
 - Local library metadata and queue entries persist in app-private storage.
 - Playback resume position is stored on pause, seek, screen disposal and completion; continue-watching is derived from persisted progress.
+- Re-scanning a source reopens the Android folder picker at the saved URI when its persisted grant is available; revoked grants fall back to folder selection. A replacement source is applied only after a complete scan.
+- A complete scan removes stale KVideo/Queue records that no longer exist in the source; truncated or inaccessible scans preserve existing entries.
 - Folder import uses the Android Storage Access Framework and a bounded recursive scanner (depth 16, 500 directories, 2,000 videos per scan); folder roots and relative paths persist locally.
 - Folder browsing lists scanned directory groups and can open a folder to view its videos.
 - Local thumbnails are generated from user-selected video URIs, displayed in list/grid cards, cached in a 16 MB LRU and decoded one at a time.
@@ -54,7 +56,7 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Folder scans show indeterminate progress with directory/video counts, support cancellation, check coroutine cancellation between entries, and report inaccessible directories or safety limits.
 - Folder source entries are keyed by persisted SAF tree URI, so identically named roots remain separate; removing a source after confirmation removes only its KVideo/Queue records and releases the persisted URI grant, never the source files.
 - Individual Library removal asks for confirmation and explicitly states that the original file is retained.
-- Remaining G2 work: revoked-permission recovery and rescan UX, thumbnail fallback polish, complete TalkBack/focus review, responsive layout review and the deferred phone acceptance pass.
+- Remaining G2 work: thumbnail failure-state polish, a complete TalkBack/focus audit, responsive layout review and the deferred phone acceptance pass.
 - Online remains an explicitly labelled placeholder until the G4 source/resolver phase begins.
 - More remains a placeholder for history/settings/downloads until their backing modules exist.
 
@@ -112,7 +114,7 @@ Phase gates
 -----------
 G0 Planning & release metadata: [DONE]
 G1 Android project foundation: [DONE] Reproducible wrapper, version wiring, CI and first phone installation/offline-playback smoke test accepted.
-G2 UI foundation: [WIP] Four-destination navigation, folder import/browsing, source-aware folder removal, cancellable scan progress, thumbnails, media details and bulk Library actions are implemented in code. Revoked-permission recovery, full accessibility/responsive review and the deferred phone acceptance pass remain.
+G2 UI foundation: [WIP] Four-destination navigation, folder import/browsing, source-aware folder removal, cancellable scan progress, folder re-selection after revoked grants, thumbnails, media details and bulk Library actions are implemented in code. Thumbnail fallback polish, accessibility/responsive review and the deferred phone acceptance pass remain.
 G3 Local player: [WIP] Basic offline playback was confirmed on the user's device; resume progress and expanded metadata are implemented in code and await the deferred test pass.
 G4 Online & live player: [TODO]
 G5 Media toolchain: [TODO]
