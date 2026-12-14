@@ -48,7 +48,10 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Folder import uses the Android Storage Access Framework and a bounded recursive scanner (depth 16, 500 directories, 2,000 videos per scan); folder roots and relative paths persist locally.
 - Folder browsing lists scanned directory groups and can open a folder to view its videos.
 - Local thumbnails are generated from user-selected video URIs, displayed in list/grid cards, cached in a 16 MB LRU and decoded one at a time.
-- Remaining G2 work: media detail view, multi-select/bulk actions, thumbnail fallback UX review, accessibility review and final responsive UI pass.
+- Media details dialog shows format, size, duration, resolution, source folder, last-played time and resume position.
+- Multi-select mode supports selecting visible videos, queueing them in one persisted operation, and removing Library/Queue records after confirmation; original phone files are never deleted.
+- Selection checkboxes and per-item details actions have TalkBack descriptions.
+- Remaining G2 work: progress/cancel UX for long folder scans, folder-source management, thumbnail fallback polish, full accessibility review and responsive UI acceptance.
 - Online remains an explicitly labelled placeholder until the G4 source/resolver phase begins.
 - More remains a placeholder for history/settings/downloads until their backing modules exist.
 
@@ -106,7 +109,7 @@ Phase gates
 -----------
 G0 Planning & release metadata: [DONE]
 G1 Android project foundation: [DONE] Reproducible wrapper, version wiring, CI and first phone installation/offline-playback smoke test accepted.
-G2 UI foundation: [WIP] Four-destination navigation and first Library browsing functions are implemented; folder workflow, thumbnail/media detail, accessibility and later phone acceptance remain.
+G2 UI foundation: [WIP] Four-destination navigation, folder import/browsing, thumbnails, media details and bulk Library actions are implemented in code. Folder-scan lifecycle UX, accessibility/responsive review and the deferred phone acceptance pass remain.
 G3 Local player: [WIP] Basic offline playback was confirmed on the user's device; resume progress and expanded metadata are implemented in code and await the deferred test pass.
 G4 Online & live player: [TODO]
 G5 Media toolchain: [TODO]
