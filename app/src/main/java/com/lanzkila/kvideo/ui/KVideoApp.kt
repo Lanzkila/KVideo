@@ -174,6 +174,9 @@ fun KVideoApp(player: ExoPlayer) {
     var folderScanProgress by remember {
         mutableStateOf<FolderScanProgress?>(null)
     }
+    var folderScanGeneration by remember {
+        mutableStateOf(0L)
+    }
 
     val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
@@ -235,13 +238,17 @@ fun KVideoApp(player: ExoPlayer) {
         }
 
         retainReadPermission(context, treeUri)
+        folderScanGeneration += 1L
+        val scanGeneration = folderScanGeneration
         folderScanJob = coroutineScope.launch {
             folderScanProgress = FolderScanProgress()
             try {
                 val result = withContext(Dispatchers.IO) {
                     folderScanner.scan(treeUri) { progress ->
                         withContext(Dispatchers.Main.immediate) {
-                            folderScanProgress = progress
+                            if (folderScanGeneration == scanGeneration) {
+                                folderScanProgress = progress
+                            }
                         }
                     }
                 }
@@ -282,12 +289,18 @@ fun KVideoApp(player: ExoPlayer) {
                     }
                 }
             } catch (_: CancellationException) {
-                libraryNotice = "Imbasan folder dibatalkan."
+                if (folderScanGeneration == scanGeneration) {
+                    libraryNotice = "Imbasan folder dibatalkan."
+                }
             } catch (_: Exception) {
-                libraryNotice = "Folder tidak dapat diimbas. Semak akses folder dan cuba lagi."
+                if (folderScanGeneration == scanGeneration) {
+                    libraryNotice = "Folder tidak dapat diimbas. Semak akses folder dan cuba lagi."
+                }
             } finally {
-                folderScanProgress = null
-                folderScanJob = null
+                if (folderScanGeneration == scanGeneration) {
+                    folderScanProgress = null
+                    folderScanJob = null
+                }
             }
         }
     }
@@ -462,7 +475,16 @@ fun KVideoApp(player: ExoPlayer) {
         if (folderScanJob?.isActive == true) {
             libraryNotice = "Imbasan folder sedang berjalan."
         } else {
-            folderPicker.launch(Uri.parse(treeUri))
+            val hasGrant = hasPersistedReadPermission(context, treeUri)
+            val initialUri = if (hasGrant) {
+                runCatching { Uri.parse(treeUri) }.getOrNull()
+            } else {
+                null
+            }
+            if (!hasGrant) {
+                libraryNotice = "Akses folder perlu diberi semula. Pilih folder asal dalam pemilih Android."
+            }
+            folderPicker.launch(initialUri)
         }
     }
 
@@ -962,6 +984,7 @@ private fun LibraryScreen(
                             onOpen = { activeFolderId = folderEntry.id },
                             onRescan = { onRescanFolder(folderEntry.treeUri) },
                             onRemove = { folderToRemove = folderEntry },
+                            isScanning = isFolderScanning,
                         )
                     }
                 }
@@ -1140,6 +1163,7 @@ private fun FolderRow(
     onOpen: () -> Unit,
     onRescan: () -> Unit,
     onRemove: () -> Unit,
+    isScanning: Boolean,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -1162,10 +1186,16 @@ private fun FolderRow(
                     Text("Buka")
                 }
                 if (folderPath.isRoot) {
-                    TextButton(onClick = onRescan) {
+                    TextButton(
+                        onClick = onRescan,
+                        enabled = !isScanning,
+                    ) {
                         Text("Imbas")
                     }
-                    TextButton(onClick = onRemove) {
+                    TextButton(
+                        onClick = onRemove,
+                        enabled = !isScanning,
+                    ) {
                         Text("Keluarkan")
                     }
                 }
@@ -1784,6 +1814,17 @@ private fun VideoPlayerSurface(
             playerView.player = player
         },
     )
+}
+
+private fun hasPersistedReadPermission(
+    context: Context,
+    uriString: String,
+): Boolean {
+    return runCatching {
+        context.contentResolver.persistedUriPermissions.any { permission ->
+            permission.uri.toString() == uriString && permission.isReadPermission
+        }
+    }.getOrDefault(false)
 }
 
 private fun retainReadPermission(context: Context, uri: Uri) {
