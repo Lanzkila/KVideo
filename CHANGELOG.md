@@ -11,6 +11,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
 **Features**
+- display cached local video thumbnails ([cf75318](https://github.com/Lanzkila/KVideo/commit/cf75318))
 - add bounded local video thumbnail cache ([d286a06](https://github.com/Lanzkila/KVideo/commit/d286a06))
 - connect folder picker and folder browsing ([17dc104](https://github.com/Lanzkila/KVideo/commit/17dc104))
 - add bounded SAF folder scanner ([aa6813d](https://github.com/Lanzkila/KVideo/commit/aa6813d))
