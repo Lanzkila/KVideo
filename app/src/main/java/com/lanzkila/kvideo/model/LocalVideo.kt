@@ -18,6 +18,16 @@ data class LocalVideo(
     val lastPlayedAtMs: Long = 0L,
     val resumePositionMs: Long = 0L,
     val folderPath: String = "",
+    val folderTreeUri: String = "",
+)
+
+data class LocalFolderEntry(
+    val id: String,
+    val treeUri: String,
+    val folderPath: String,
+    val displayName: String,
+    val videoCount: Int,
+    val isRoot: Boolean,
 )
 
 enum class LibraryFilter(
@@ -41,6 +51,62 @@ enum class LibrarySort(
 enum class LibraryLayout {
     LIST,
     GRID,
+}
+
+fun buildLocalFolderEntries(
+    folders: List<LocalFolder>,
+    videos: List<LocalVideo>,
+): List<LocalFolderEntry> {
+    val entries = LinkedHashMap<String, LocalFolderEntry>()
+
+    folders.distinctBy(LocalFolder::treeUri).forEach { folder ->
+        val sourceVideos = videos.filter { it.folderTreeUri == folder.treeUri }
+        val rootPath = folder.displayName
+        val rootId = "${folder.treeUri}::$rootPath"
+
+        entries[rootId] = LocalFolderEntry(
+            id = rootId,
+            treeUri = folder.treeUri,
+            folderPath = rootPath,
+            displayName = folder.displayName,
+            videoCount = sourceVideos.count { video ->
+                video.folderPath == rootPath || video.folderPath.startsWith("$rootPath/")
+            },
+            isRoot = true,
+        )
+
+        sourceVideos.map { it.folderPath }
+            .filter(String::isNotBlank)
+            .distinct()
+            .forEach { path ->
+                val segments = path.split('/').filter(String::isNotBlank)
+                for (segmentCount in 1..segments.size) {
+                    val folderPath = segments.take(segmentCount).joinToString("/")
+                    if (folderPath == rootPath) continue
+
+                    val id = "${folder.treeUri}::$folderPath"
+                    entries.putIfAbsent(
+                        id,
+                        LocalFolderEntry(
+                            id = id,
+                            treeUri = folder.treeUri,
+                            folderPath = folderPath,
+                            displayName = folderPath,
+                            videoCount = sourceVideos.count { video ->
+                                video.folderPath == folderPath ||
+                                    video.folderPath.startsWith("$folderPath/")
+                            },
+                            isRoot = false,
+                        ),
+                    )
+                }
+            }
+    }
+
+    return entries.values.sortedWith(
+        compareBy<LocalFolderEntry> { it.displayName.lowercase() }
+            .thenByDescending { it.isRoot },
+    )
 }
 
 fun filterLocalVideos(

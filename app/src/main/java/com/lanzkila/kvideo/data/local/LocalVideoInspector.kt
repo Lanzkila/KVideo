@@ -9,7 +9,11 @@ import com.lanzkila.kvideo.model.LocalVideo
 class LocalVideoInspector(context: Context) {
     private val applicationContext = context.applicationContext
 
-    fun inspect(uri: Uri, folderPath: String = ""): LocalVideo {
+    fun inspect(
+        uri: Uri,
+        folderPath: String = "",
+        folderTreeUri: String = "",
+    ): LocalVideo {
         val resolver = applicationContext.contentResolver
         var displayName = uri.lastPathSegment
             ?.substringAfterLast('/')
@@ -52,6 +56,7 @@ class LocalVideoInspector(context: Context) {
             heightPx = metadata.heightPx,
             addedAtMs = System.currentTimeMillis(),
             folderPath = folderPath,
+            folderTreeUri = folderTreeUri,
         )
     }
 

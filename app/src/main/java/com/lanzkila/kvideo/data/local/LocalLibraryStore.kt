@@ -98,6 +98,7 @@ class LocalLibraryStore(context: Context) {
                             resumePositionMs = item.optLong(FIELD_RESUME_POSITION_MS, 0L)
                                 .coerceAtLeast(0L),
                             folderPath = item.optNullableString(FIELD_FOLDER_PATH).orEmpty(),
+                            folderTreeUri = item.optNullableString(FIELD_FOLDER_TREE_URI).orEmpty(),
                         ),
                     )
                 }
@@ -120,7 +121,8 @@ class LocalLibraryStore(context: Context) {
                     .put(FIELD_ADDED_AT_MS, video.addedAtMs)
                     .put(FIELD_LAST_PLAYED_AT_MS, video.lastPlayedAtMs)
                     .put(FIELD_RESUME_POSITION_MS, video.resumePositionMs)
-                    .put(FIELD_FOLDER_PATH, video.folderPath),
+                    .put(FIELD_FOLDER_PATH, video.folderPath)
+                    .put(FIELD_FOLDER_TREE_URI, video.folderTreeUri),
             )
         }
 
@@ -150,5 +152,6 @@ class LocalLibraryStore(context: Context) {
         const val FIELD_LAST_PLAYED_AT_MS = "last_played_at_ms"
         const val FIELD_RESUME_POSITION_MS = "resume_position_ms"
         const val FIELD_FOLDER_PATH = "folder_path"
+        const val FIELD_FOLDER_TREE_URI = "folder_tree_uri"
     }
 }

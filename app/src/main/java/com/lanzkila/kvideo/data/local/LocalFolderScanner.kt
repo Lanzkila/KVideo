@@ -7,11 +7,20 @@ import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
 import java.util.ArrayDeque
 import java.util.Locale
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+data class FolderScanProgress(
+    val directoriesVisited: Int = 0,
+    val videosFound: Int = 0,
+    val inaccessibleDirectories: Int = 0,
+)
 
 data class FolderScanResult(
     val folder: LocalFolder,
     val videos: List<LocalVideo>,
     val wasTruncated: Boolean,
+    val inaccessibleDirectories: Int,
 )
 
 class LocalFolderScanner(
@@ -20,7 +29,13 @@ class LocalFolderScanner(
 ) {
     private val applicationContext = context.applicationContext
 
-    fun scan(treeUri: Uri): FolderScanResult {
+    suspend fun scan(
+        treeUri: Uri,
+        onProgress: suspend (FolderScanProgress) -> Unit = {},
+    ): FolderScanResult {
+        val coroutineContext = currentCoroutineContext()
+        coroutineContext.ensureActive()
+
         val root = DocumentFile.fromTreeUri(applicationContext, treeUri)
             ?: throw IllegalArgumentException("Folder provider returned an invalid tree.")
 
@@ -38,9 +53,14 @@ class LocalFolderScanner(
         visitedDirectories.add(root.uri.toString())
 
         var visitedDirectoryCount = 0
+        var inaccessibleDirectoryCount = 0
         var wasTruncated = false
+        var lastReportedVideoCount = 0
+
+        onProgress(FolderScanProgress())
 
         while (pendingDirectories.isNotEmpty()) {
+            coroutineContext.ensureActive()
             if (visitedDirectoryCount >= MAX_DIRECTORIES ||
                 discoveredVideos.size >= MAX_VIDEOS
             ) {
@@ -53,21 +73,32 @@ class LocalFolderScanner(
             val childListing = runCatching { pending.directory.listFiles() }
             val children = childListing.getOrElse {
                 wasTruncated = true
+                inaccessibleDirectoryCount++
                 emptyArray()
             }
 
             for ((childIndex, child) in children.withIndex()) {
-                val childName = child.name?.trim().orEmpty()
+                coroutineContext.ensureActive()
+
+                val childName = runCatching { child.name?.trim().orEmpty() }
+                    .getOrDefault("")
                 if (childName.isEmpty() || childName.startsWith(".")) continue
 
+                val isDirectory = runCatching { child.isDirectory }.getOrDefault(false)
+                val isFile = if (isDirectory) false else {
+                    runCatching { child.isFile }.getOrDefault(false)
+                }
+
                 when {
-                    child.isDirectory -> {
+                    isDirectory -> {
                         if (pending.depth >= MAX_DEPTH) {
                             wasTruncated = true
                             continue
                         }
 
-                        val childUri = child.uri.toString()
+                        val childUri = runCatching { child.uri.toString() }
+                            .getOrNull()
+                            ?: continue
                         if (visitedDirectories.add(childUri)) {
                             pendingDirectories.addLast(
                                 PendingDirectory(
@@ -79,35 +110,67 @@ class LocalFolderScanner(
                         }
                     }
 
-                    child.isFile && isVideoFile(childName, child.type) -> {
-                        val video = runCatching {
-                            videoInspector.inspect(child.uri, pending.relativePath)
+                    isFile -> {
+                        val mimeType = runCatching { child.type }.getOrNull()
+                        if (!isVideoFile(childName, mimeType)) continue
+
+                        val childUri = runCatching { child.uri }.getOrNull() ?: continue
+                        val importedVideo = runCatching {
+                            videoInspector.inspect(
+                                childUri,
+                                pending.relativePath,
+                                treeUri.toString(),
+                            )
                         }.getOrElse {
                             LocalVideo(
-                                uri = child.uri.toString(),
+                                uri = childUri.toString(),
                                 displayName = childName,
-                                mimeType = child.type,
-                                sizeBytes = child.length().coerceAtLeast(0L),
-                                addedAtMs = child.lastModified().coerceAtLeast(0L),
+                                mimeType = mimeType,
+                                sizeBytes = runCatching { child.length().coerceAtLeast(0L) }
+                                    .getOrDefault(0L),
+                                addedAtMs = runCatching { child.lastModified().coerceAtLeast(0L) }
+                                    .getOrDefault(0L),
                                 folderPath = pending.relativePath,
+                                folderTreeUri = treeUri.toString(),
                             )
                         }
-                        discoveredVideos.putIfAbsent(video.uri, video)
+                        discoveredVideos.putIfAbsent(importedVideo.uri, importedVideo)
 
                         if (discoveredVideos.size >= MAX_VIDEOS) {
                             wasTruncated = childIndex < children.lastIndex ||
                                 pendingDirectories.isNotEmpty()
                             break
                         }
+
+                        if (discoveredVideos.size - lastReportedVideoCount >= PROGRESS_VIDEO_INTERVAL) {
+                            lastReportedVideoCount = discoveredVideos.size
+                            onProgress(
+                                FolderScanProgress(
+                                    directoriesVisited = visitedDirectoryCount,
+                                    videosFound = discoveredVideos.size,
+                                    inaccessibleDirectories = inaccessibleDirectoryCount,
+                                ),
+                            )
+                        }
                     }
                 }
             }
+
+            onProgress(
+                FolderScanProgress(
+                    directoriesVisited = visitedDirectoryCount,
+                    videosFound = discoveredVideos.size,
+                    inaccessibleDirectories = inaccessibleDirectoryCount,
+                ),
+            )
         }
 
+        coroutineContext.ensureActive()
         return FolderScanResult(
             folder = folder,
             videos = discoveredVideos.values.toList(),
             wasTruncated = wasTruncated,
+            inaccessibleDirectories = inaccessibleDirectoryCount,
         )
     }
 
@@ -127,6 +190,7 @@ class LocalFolderScanner(
         const val MAX_DEPTH = 16
         const val MAX_DIRECTORIES = 500
         const val MAX_VIDEOS = 2_000
+        const val PROGRESS_VIDEO_INTERVAL = 20
 
         val VIDEO_EXTENSIONS = setOf(
             "3gp", "avi", "flv", "m2ts", "m4v", "mkv", "mov",

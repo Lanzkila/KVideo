@@ -2,7 +2,9 @@ package com.lanzkila.kvideo
 
 import com.lanzkila.kvideo.model.LibraryFilter
 import com.lanzkila.kvideo.model.LibrarySort
+import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
+import com.lanzkila.kvideo.model.buildLocalFolderEntries
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.sortLocalVideos
 import org.junit.Assert.assertEquals
@@ -24,6 +26,7 @@ class LocalVideoFilterTest {
             lastPlayedAtMs = 200L,
             resumePositionMs = 35_000L,
             folderPath = "Movies/Series",
+            folderTreeUri = "content://tree/movies",
         ),
         LocalVideo(
             uri = "content://video/3",
@@ -89,6 +92,32 @@ class LocalVideoFilterTest {
         assertEquals(
             listOf(videos[1]),
             filterLocalVideos(videos, "", LibraryFilter.FOLDERS),
+        )
+    }
+
+    @Test
+    fun folderEntriesKeepIdenticalFolderNamesFromSeparateSourcesDistinct() {
+        val folders = listOf(
+            LocalFolder("content://tree/one", "Movies"),
+            LocalFolder("content://tree/two", "Movies"),
+        )
+        val sourceVideos = listOf(
+            videos[1],
+            videos[1].copy(
+                uri = "content://video/4",
+                displayName = "Another Series.mkv",
+                folderTreeUri = "content://tree/two",
+                folderPath = "Movies/Series",
+            ),
+        )
+
+        val entries = buildLocalFolderEntries(folders, sourceVideos)
+
+        assertEquals(2, entries.count { it.isRoot })
+        assertEquals(2, entries.count { it.displayName == "Movies/Series" })
+        assertEquals(
+            setOf("content://tree/one", "content://tree/two"),
+            entries.filter { it.isRoot }.map { it.treeUri }.toSet(),
         )
     }
 
