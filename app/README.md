@@ -5,22 +5,25 @@
 ## Implemented
 
 - Import multiple videos through Android's system document picker.
-- Import a folder tree through the Storage Access Framework and scan video files in nested folders.
-- Persist the user's selected folder roots and local video metadata in app-private storage.
+- Import a folder tree through the Storage Access Framework and scan nested video folders.
+- Persist selected folder roots, local video metadata and relative folder paths in app-private storage.
 - Inspect display name, MIME type, file size, duration and resolution off the main thread when available.
 - Browse All, Recent, Continue Watching and Folder views.
 - Search videos; sort by name, last-played time, size or duration.
 - Switch between list and grid presentation.
-- Generate local video-frame thumbnails with a bounded 16 MB LRU cache and one active thumbnail decode at a time.
+- Generate local video-frame thumbnails with a 16 MB LRU cache and one active thumbnail decode at a time.
+- View media details including format, size, duration, resolution, folder, last-played time and resume position.
+- Select multiple videos, queue them in one batch, or remove their Library/Queue records after confirmation.
 - Persist queue entries and playback resume position.
 - Play selected local files using AndroidX Media3 ExoPlayer and its standard controls.
 
 ## Current boundaries
 
-- The folder scanner is intentionally bounded: depth 16, 500 directories and 2,000 video files per scan. A truncated scan is reported to the Library UI.
-- Thumbnail retrieval uses the Android framework. getScaledFrameAtTime is used on API 27+; API 24–26 retrieve one frame and downscale it before caching.
-- Compatibility remains dependent on provider URI access, file container and device codec support.
-- Online URLs, provider extraction, HLS/DASH playback, history management, downloads, subtitles and MediaSession notifications are not implemented yet.
+- Folder scanning is bounded to depth 16, 500 directories and 2,000 video files per scan.
+- Thumbnail retrieval uses the Android framework. Scaled frame extraction is used on API 27+; API 24–26 retrieve one frame and downscale it before caching.
+- Removing a video from Library does not delete the source file from the phone.
+- Compatibility remains dependent on provider URI access, media container and device codec support.
+- Online URLs, provider extraction, HLS/DASH playback, full history management, downloads, subtitles and MediaSession notifications are not implemented yet.
 - No code bypasses DRM, paywalls, provider access controls or Android storage permissions.
 - Optional downloads remain separate from normal playback.
 
@@ -34,11 +37,11 @@
 
 ## Device acceptance
 
-On 2026-12-08, the user confirmed that an earlier functional APK installed cleanly and played a local offline video. The current Library/folder/thumbnail expansion remains pending its later phone acceptance pass, as scheduled in docs/ROADMAP.txt.
+On 2026-12-08, the user confirmed that an earlier functional APK installed cleanly and played a local offline video. The current Library, folder, thumbnail and multi-select expansion remains pending its later phone acceptance pass, as scheduled in docs/ROADMAP.txt.
 
 ## Build validation
 
-Run the following Gradle tasks when the deferred validation pass begins:
+When the deferred validation pass begins, run:
 
 - ./gradlew :app:assembleDebug
 - ./gradlew :app:testDebugUnitTest
