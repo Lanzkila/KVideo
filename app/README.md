@@ -5,7 +5,8 @@
 ## Implemented
 
 - Import multiple videos through Android's system document picker.
-- Import a folder tree through the Storage Access Framework and scan nested video folders.
+- Import a folder tree through the Storage Access Framework and scan nested video folders with live progress and cancellation.
+- Manage multiple folder sources independently by SAF tree URI; identically named sources stay distinct and can be removed without deleting their phone files.
 - Persist selected folder roots, local video metadata and relative folder paths in app-private storage.
 - Inspect display name, MIME type, file size, duration and resolution off the main thread when available.
 - Browse All, Recent, Continue Watching and Folder views.
@@ -19,9 +20,9 @@
 
 ## Current boundaries
 
-- Folder scanning is bounded to depth 16, 500 directories and 2,000 video files per scan.
+- Folder scanning is bounded to depth 16, 500 directories and 2,000 video files per scan; progress reports visited folders/video count and supports cancellation between entries.
 - Thumbnail retrieval uses the Android framework. Scaled frame extraction is used on API 27+; API 24–26 retrieve one frame and downscale it before caching.
-- Removing a video from Library does not delete the source file from the phone.
+- Removing a video or folder source from Library does not delete source files from the phone; confirmation removes only app records and, for a source folder, its persisted SAF grant.
 - Compatibility remains dependent on provider URI access, media container and device codec support.
 - Online URLs, provider extraction, HLS/DASH playback, full history management, downloads, subtitles and MediaSession notifications are not implemented yet.
 - No code bypasses DRM, paywalls, provider access controls or Android storage permissions.
