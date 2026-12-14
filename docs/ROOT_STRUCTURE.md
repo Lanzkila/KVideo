@@ -64,6 +64,8 @@ This blueprint reflects the current repository. The Android app and Gradle build
 ## Ownership boundaries
 
 - app/: Android application entry point, screens, navigation, user interaction, permission prompts and lifecycle coordination.
+- app/src/main/java/.../data/local/: private local-library/queue/folder persistence, SAF video inspection, bounded folder scanning and thumbnail caching.
+- app/src/main/java/.../ui/: Compose destinations, Library browsing, thumbnail presentation and Media3 player surface.
 - buildSrc/: shared build logic and the sole Version.kt definition used by app builds.
 - gradle/: version catalog and pinned Gradle wrapper configuration; generated wrapper JAR is decoded and SHA-256 verified by the launcher.
 - core/player/: player controller/session API; must not know about website-specific extractors.
