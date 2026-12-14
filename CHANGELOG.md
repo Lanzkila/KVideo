@@ -41,6 +41,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- preserve old source when reselected tree URI differs ([cc19dd1](https://github.com/Lanzkila/KVideo/commit/cc19dd1))
 - retain restored items and release obsolete SAF grants ([e9ce348](https://github.com/Lanzkila/KVideo/commit/e9ce348))
 - reconcile complete folder rescans and restored sources ([5df38ca](https://github.com/Lanzkila/KVideo/commit/5df38ca))
 - import Compose background modifier from foundation ([cbb896c](https://github.com/Lanzkila/KVideo/commit/cbb896c))
