@@ -23,6 +23,7 @@ class LocalVideoFilterTest {
             durationMs = 180_000L,
             lastPlayedAtMs = 200L,
             resumePositionMs = 35_000L,
+            folderPath = "Movies/Series",
         ),
         LocalVideo(
             uri = "content://video/3",
@@ -80,6 +81,14 @@ class LocalVideoFilterTest {
         assertEquals(
             listOf(videos[2], videos[1], videos[0]),
             sortLocalVideos(videos, LibrarySort.DURATION),
+        )
+    }
+
+    @Test
+    fun foldersFilterReturnsOnlyVideosImportedFromFolderTrees() {
+        assertEquals(
+            listOf(videos[1]),
+            filterLocalVideos(videos, "", LibraryFilter.FOLDERS),
         )
     }
 
