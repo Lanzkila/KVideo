@@ -1,40 +1,47 @@
 # KVideo Android Application
 
-**Status:** G2 UI / G3 local playback prototype / WIP.
+**Status:** G2 Library browsing / G3 local playback — WIP.
 
-The app now has a usable local-playback test path:
-- Select a video using Android's system document picker.
-- Play, pause, seek and use the standard Media3 controller.
-- Replace or close the selected video.
-- Preserve the selected document URI across normal Activity recreation when the provider grants persistable access.
-- Pause playback when the Activity leaves the foreground and release the player when the screen is disposed.
+## Implemented
+
+- Import multiple videos through Android's system document picker.
+- Import a folder tree through the Storage Access Framework and scan video files in nested folders.
+- Persist the user's selected folder roots and local video metadata in app-private storage.
+- Inspect display name, MIME type, file size, duration and resolution off the main thread when available.
+- Browse All, Recent, Continue Watching and Folder views.
+- Search videos; sort by name, last-played time, size or duration.
+- Switch between list and grid presentation.
+- Generate local video-frame thumbnails with a bounded 16 MB LRU cache and one active thumbnail decode at a time.
+- Persist queue entries and playback resume position.
+- Play selected local files using AndroidX Media3 ExoPlayer and its standard controls.
 
 ## Current boundaries
 
-- This is an early local-player prototype, not the finished KVideo interface or full media library.
-- Playback compatibility depends on the device decoder and media container/codec.
-- Online URLs, website extraction, HLS/DASH network playback, queue/history, downloads, subtitles and MediaSession notifications are not implemented in this prototype.
-- Website extraction and source adapters do not belong in Activity or UI code.
-- Optional download orchestration must remain separate from normal playback.
-- Do not add engine binaries, cookies, source credentials or signing keys to this module.
+- The folder scanner is intentionally bounded: depth 16, 500 directories and 2,000 video files per scan. A truncated scan is reported to the Library UI.
+- Thumbnail retrieval uses the Android framework. getScaledFrameAtTime is used on API 27+; API 24–26 retrieve one frame and downscale it before caching.
+- Compatibility remains dependent on provider URI access, file container and device codec support.
+- Online URLs, provider extraction, HLS/DASH playback, history management, downloads, subtitles and MediaSession notifications are not implemented yet.
+- No code bypasses DRM, paywalls, provider access controls or Android storage permissions.
+- Optional downloads remain separate from normal playback.
 
-## Android playback stack
+## Android playback and media stack
 
-- AndroidX Media3 ExoPlayer is the primary local playback engine.
-- AndroidX Media3 UI PlayerView provides the standard playback controls.
-- Media3 dependencies are pinned together through the version catalog.
-- The system document picker provides access to user-selected video files without broad storage permissions.
+- AndroidX Media3 ExoPlayer 1.11.1 is the primary local playback engine.
+- AndroidX Media3 UI PlayerView provides standard playback controls.
+- AndroidX DocumentFile 1.1.0 provides access to user-selected folder trees.
+- MediaMetadataRetriever generates metadata and local thumbnails; no thumbnail service or extra image-loading dependency is used.
+- Dependencies are pinned through the Gradle version catalog.
 
-## Device smoke test
+## Device acceptance
 
-On 2026-12-08, the user confirmed the testing APK installed cleanly and played a local offline video. This validates the basic local playback path on that device only; it does not establish compatibility with every codec or Android device.
+On 2026-12-08, the user confirmed that an earlier functional APK installed cleanly and played a local offline video. The current Library/folder/thumbnail expansion remains pending its later phone acceptance pass, as scheduled in docs/ROADMAP.txt.
 
-## Validation
+## Build validation
 
-Run the following Gradle tasks:
+Run the following Gradle tasks when the deferred validation pass begins:
 
 - ./gradlew :app:assembleDebug
 - ./gradlew :app:testDebugUnitTest
 - ./gradlew :app:lintDebug
 
-The dedicated testing APK workflow publishes only after these tasks and APK package/version validation pass. A physical-device test is still required for codec compatibility, audio/video output and lifecycle behavior.
+The testing APK workflow must also verify package ID and version metadata before replacing the fixed testing prerelease.
