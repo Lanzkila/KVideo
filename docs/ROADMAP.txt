@@ -51,7 +51,10 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Media details dialog shows format, size, duration, resolution, source folder, last-played time and resume position.
 - Multi-select mode supports selecting visible videos, queueing them in one persisted operation, and removing Library/Queue records after confirmation; original phone files are never deleted.
 - Selection checkboxes and per-item details actions have TalkBack descriptions.
-- Remaining G2 work: progress/cancel UX for long folder scans, folder-source management, thumbnail fallback polish, full accessibility review and responsive UI acceptance.
+- Folder scans show indeterminate progress with directory/video counts, support cancellation, check coroutine cancellation between entries, and report inaccessible directories or safety limits.
+- Folder source entries are keyed by persisted SAF tree URI, so identically named roots remain separate; removing a source after confirmation removes only its KVideo/Queue records and releases the persisted URI grant, never the source files.
+- Individual Library removal asks for confirmation and explicitly states that the original file is retained.
+- Remaining G2 work: revoked-permission recovery and rescan UX, thumbnail fallback polish, complete TalkBack/focus review, responsive layout review and the deferred phone acceptance pass.
 - Online remains an explicitly labelled placeholder until the G4 source/resolver phase begins.
 - More remains a placeholder for history/settings/downloads until their backing modules exist.
 
@@ -109,7 +112,7 @@ Phase gates
 -----------
 G0 Planning & release metadata: [DONE]
 G1 Android project foundation: [DONE] Reproducible wrapper, version wiring, CI and first phone installation/offline-playback smoke test accepted.
-G2 UI foundation: [WIP] Four-destination navigation, folder import/browsing, thumbnails, media details and bulk Library actions are implemented in code. Folder-scan lifecycle UX, accessibility/responsive review and the deferred phone acceptance pass remain.
+G2 UI foundation: [WIP] Four-destination navigation, folder import/browsing, source-aware folder removal, cancellable scan progress, thumbnails, media details and bulk Library actions are implemented in code. Revoked-permission recovery, full accessibility/responsive review and the deferred phone acceptance pass remain.
 G3 Local player: [WIP] Basic offline playback was confirmed on the user's device; resume progress and expanded metadata are implemented in code and await the deferred test pass.
 G4 Online & live player: [TODO]
 G5 Media toolchain: [TODO]
