@@ -62,6 +62,7 @@ dependencies {
     // Local playback engine and its standard Android controller surface.
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
+    implementation(libs.documentfile)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
