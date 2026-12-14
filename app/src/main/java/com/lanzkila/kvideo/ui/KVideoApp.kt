@@ -372,7 +372,7 @@ fun KVideoApp(player: ExoPlayer) {
             libraryStore.save(library.toList())
             libraryStore.saveQueue(queue.toList())
 
-            if (selectedVideo?.uri in removedUris) {
+            if (selectedVideo?.uri?.let { it in removedUris } == true) {
                 selectedVideo = null
             }
         }
