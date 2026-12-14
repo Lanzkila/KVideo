@@ -42,6 +42,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.Image
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -86,6 +87,7 @@ import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.BuildConfig
 import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
+import com.lanzkila.kvideo.data.local.FolderScanProgress
 import com.lanzkila.kvideo.data.local.LocalFolderScanner
 import com.lanzkila.kvideo.data.local.LocalVideoInspector
 import com.lanzkila.kvideo.data.local.LocalVideoThumbnailLoader
@@ -93,10 +95,14 @@ import com.lanzkila.kvideo.model.LibraryFilter
 import com.lanzkila.kvideo.model.LibraryLayout
 import com.lanzkila.kvideo.model.LibrarySort
 import com.lanzkila.kvideo.model.LocalFolder
+import com.lanzkila.kvideo.model.LocalFolderEntry
+import com.lanzkila.kvideo.model.buildLocalFolderEntries
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.sortLocalVideos
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
@@ -161,6 +167,12 @@ fun KVideoApp(player: ExoPlayer) {
     var libraryNotice by remember {
         mutableStateOf<String?>(null)
     }
+    var folderScanJob by remember {
+        mutableStateOf<Job?>(null)
+    }
+    var folderScanProgress by remember {
+        mutableStateOf<FolderScanProgress?>(null)
+    }
 
     val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
@@ -212,15 +224,23 @@ fun KVideoApp(player: ExoPlayer) {
             return@rememberLauncherForActivityResult
         }
 
-        retainReadPermission(context, treeUri)
-        coroutineScope.launch {
-            val scanResult = runCatching {
-                withContext(Dispatchers.IO) {
-                    folderScanner.scan(treeUri)
-                }
-            }
+        if (folderScanJob?.isActive == true) {
+            libraryNotice = "Imbasan folder sedang berjalan."
+            return@rememberLauncherForActivityResult
+        }
 
-            scanResult.onSuccess { result ->
+        retainReadPermission(context, treeUri)
+        folderScanJob = coroutineScope.launch {
+            folderScanProgress = FolderScanProgress()
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    folderScanner.scan(treeUri) { progress ->
+                        withContext(Dispatchers.Main.immediate) {
+                            folderScanProgress = progress
+                        }
+                    }
+                }
+
                 val folderIndex = folders.indexOfFirst { it.treeUri == result.folder.treeUri }
                 if (folderIndex >= 0) {
                     folders[folderIndex] = result.folder
@@ -236,6 +256,10 @@ fun KVideoApp(player: ExoPlayer) {
                         library[existingIndex] = importedVideo.copy(
                             lastPlayedAtMs = existing.lastPlayedAtMs,
                             resumePositionMs = existing.resumePositionMs,
+                            folderPath = importedVideo.folderPath.ifBlank { existing.folderPath },
+                            folderTreeUri = importedVideo.folderTreeUri.ifBlank {
+                                existing.folderTreeUri
+                            },
                         )
                     } else {
                         library.add(importedVideo)
@@ -246,11 +270,19 @@ fun KVideoApp(player: ExoPlayer) {
                 libraryNotice = buildString {
                     append("${result.videos.size} video ditemui dalam ${result.folder.displayName}.")
                     if (result.wasTruncated) {
-                        append(" Imbasan dihadkan demi kestabilan; pilih subfolder untuk imbasan lebih kecil.")
+                        append(" Imbasan mencapai had keselamatan atau ada folder yang tidak boleh dibaca.")
+                    }
+                    if (result.inaccessibleDirectories > 0) {
+                        append(" ${result.inaccessibleDirectories} folder tidak dapat diakses.")
                     }
                 }
-            }.onFailure {
+            } catch (_: CancellationException) {
+                libraryNotice = "Imbasan folder dibatalkan."
+            } catch (_: Exception) {
                 libraryNotice = "Folder tidak dapat diimbas. Semak akses folder dan cuba lagi."
+            } finally {
+                folderScanProgress = null
+                folderScanJob = null
             }
         }
     }
@@ -383,6 +415,31 @@ fun KVideoApp(player: ExoPlayer) {
         removeVideosFromLibrary(listOf(video))
     }
 
+    val removeFolderSource: (String) -> Unit = { treeUri ->
+        val removedUris = library
+            .filter { it.folderTreeUri == treeUri }
+            .mapTo(HashSet(), LocalVideo::uri)
+
+        folders.removeAll { it.treeUri == treeUri }
+        library.removeAll { it.uri in removedUris }
+        queue.removeAll { it.uri in removedUris }
+
+        libraryStore.saveFolders(folders.toList())
+        libraryStore.save(library.toList())
+        libraryStore.saveQueue(queue.toList())
+
+        if (selectedVideo?.uri?.let { it in removedUris } == true) {
+            selectedVideo = null
+        }
+
+        runCatching {
+            context.contentResolver.releasePersistableUriPermission(
+                Uri.parse(treeUri),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
+    }
+
     val removeFromQueue: (LocalVideo) -> Unit = { video ->
         queue.removeAll { it.uri == video.uri }
         libraryStore.saveQueue(queue.toList())
@@ -427,13 +484,19 @@ fun KVideoApp(player: ExoPlayer) {
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
+                        folderScanProgress = folderScanProgress,
+                        isFolderScanning = folderScanJob?.isActive == true,
                         queue = queue,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
                         onSearchChange = { searchQuery = it },
                         onImportVideos = { videoPicker.launch(arrayOf("video/*")) },
-                        onImportFolder = { folderPicker.launch(null) },
+                        onImportFolder = {
+                            if (folderScanJob?.isActive != true) folderPicker.launch(null)
+                        },
+                        onCancelFolderScan = { folderScanJob?.cancel() },
+                        onRemoveFolderSource = removeFolderSource,
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onAddVideosToQueue = addVideosToQueue,
@@ -478,13 +541,19 @@ fun KVideoApp(player: ExoPlayer) {
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
+                        folderScanProgress = folderScanProgress,
+                        isFolderScanning = folderScanJob?.isActive == true,
                         queue = queue,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
                         onSearchChange = { searchQuery = it },
                         onImportVideos = { videoPicker.launch(arrayOf("video/*")) },
-                        onImportFolder = { folderPicker.launch(null) },
+                        onImportFolder = {
+                            if (folderScanJob?.isActive != true) folderPicker.launch(null)
+                        },
+                        onCancelFolderScan = { folderScanJob?.cancel() },
+                        onRemoveFolderSource = removeFolderSource,
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onAddVideosToQueue = addVideosToQueue,
@@ -508,6 +577,8 @@ private fun DestinationContent(
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
+    folderScanProgress: FolderScanProgress?,
+    isFolderScanning: Boolean,
     thumbnailLoader: LocalVideoThumbnailLoader,
     queue: List<LocalVideo>,
     selectedVideo: LocalVideo?,
@@ -516,6 +587,8 @@ private fun DestinationContent(
     onSearchChange: (String) -> Unit,
     onImportVideos: () -> Unit,
     onImportFolder: () -> Unit,
+    onCancelFolderScan: () -> Unit,
+    onRemoveFolderSource: (String) -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onAddVideosToQueue: (List<LocalVideo>) -> Unit,
@@ -530,12 +603,16 @@ private fun DestinationContent(
             library = library,
             folders = folders,
             libraryNotice = libraryNotice,
+            folderScanProgress = folderScanProgress,
+            isFolderScanning = isFolderScanning,
             selectedVideo = selectedVideo,
             playbackError = playbackError,
             searchQuery = searchQuery,
             onSearchChange = onSearchChange,
             onImportVideos = onImportVideos,
             onImportFolder = onImportFolder,
+            onCancelFolderScan = onCancelFolderScan,
+            onRemoveFolderSource = onRemoveFolderSource,
             onPlayVideo = onPlayVideo,
             onAddToQueue = onAddToQueue,
             onAddVideosToQueue = onAddVideosToQueue,
@@ -561,12 +638,16 @@ private fun LibraryScreen(
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
+    folderScanProgress: FolderScanProgress?,
+    isFolderScanning: Boolean,
     selectedVideo: LocalVideo?,
     playbackError: String?,
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     onImportVideos: () -> Unit,
     onImportFolder: () -> Unit,
+    onCancelFolderScan: () -> Unit,
+    onRemoveFolderSource: (String) -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onAddVideosToQueue: (List<LocalVideo>) -> Unit,
@@ -579,7 +660,9 @@ private fun LibraryScreen(
     var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
     var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
-    var activeFolderPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeFolderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
+    var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
     var selectionMode by rememberSaveable { mutableStateOf(false) }
     var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
@@ -591,21 +674,13 @@ private fun LibraryScreen(
         ?: LibrarySort.NAME
     val layout = LibraryLayout.entries.firstOrNull { it.name == layoutName }
         ?: LibraryLayout.LIST
-    val folderPaths = buildSet {
-        folders.forEach { add(it.displayName) }
-        library.mapNotNull { it.folderPath.takeIf(String::isNotBlank) }
-            .forEach { path ->
-                add(path)
-                val segments = path.split('/')
-                for (index in 1 until segments.size) {
-                    add(segments.take(index).joinToString("/"))
-                }
-            }
-    }.sorted()
-    val filteredVideos = if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+    val folderEntries = buildLocalFolderEntries(folders, library)
+    val activeFolder = folderEntries.firstOrNull { it.id == activeFolderId }
+    val filteredVideos = if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
         library.filter { video ->
-            video.folderPath == activeFolderPath ||
-                video.folderPath.startsWith("$activeFolderPath/")
+            video.folderTreeUri == activeFolder.treeUri &&
+                (video.folderPath == activeFolder.folderPath ||
+                    video.folderPath.startsWith("${activeFolder.folderPath}/"))
         }.filter { video ->
             searchQuery.isBlank() ||
                 video.displayName.contains(searchQuery.trim(), ignoreCase = true)
@@ -615,7 +690,7 @@ private fun LibraryScreen(
     }
     val visibleVideos = sortLocalVideos(filteredVideos, sort)
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
-    val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolderPath == null
+    val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
 
     LaunchedEffect(searchQuery, filterName, activeFolderPath) {
         selectedUris = emptySet()
@@ -653,7 +728,10 @@ private fun LibraryScreen(
                 Button(onClick = onImportVideos) {
                     Text("Video")
                 }
-                OutlinedButton(onClick = onImportFolder) {
+                OutlinedButton(
+                    onClick = onImportFolder,
+                    enabled = !isFolderScanning,
+                ) {
                     Text("Folder")
                 }
                 TextButton(
@@ -676,6 +754,23 @@ private fun LibraryScreen(
             singleLine = true,
         )
 
+        if (isFolderScanning) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text(
+                    text = folderScanProgress?.let { progress ->
+                        "Mengimbas: ${progress.directoriesVisited} folder, " +
+                            "${progress.videosFound} video ditemui"
+                    } ?: "Memulakan imbasan folder…",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = onCancelFolderScan) {
+                    Text("Batal imbasan")
+                }
+            }
+        }
+
         if (!libraryNotice.isNullOrBlank()) {
             Text(
                 text = libraryNotice.orEmpty(),
@@ -696,7 +791,7 @@ private fun LibraryScreen(
                     selected = filter == option,
                     onClick = {
                         filterName = option.name
-                        activeFolderPath = null
+                        activeFolderId = null
                     },
                     label = { Text(option.label) },
                 )
@@ -812,7 +907,7 @@ private fun LibraryScreen(
         }
 
         if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
-            TextButton(onClick = { activeFolderPath = null }) {
+            TextButton(onClick = { activeFolderId = null }) {
                 Text("Semua folder")
             }
         }
@@ -826,15 +921,11 @@ private fun LibraryScreen(
                     contentPadding = PaddingValues(bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(folderPaths, key = { it }) { folderPath ->
-                        val videoCount = library.count { video ->
-                            video.folderPath == folderPath ||
-                                video.folderPath.startsWith("$folderPath/")
-                        }
+                    items(folderEntries, key = LocalFolderEntry::id) { folderEntry ->
                         FolderRow(
-                            folderPath = folderPath,
-                            videoCount = videoCount,
-                            onOpen = { activeFolderPath = folderPath },
+                            folderPath = folderEntry,
+                            onOpen = { activeFolderId = folderEntry.id },
+                            onRemove = { folderToRemove = folderEntry },
                         )
                     }
                 }
@@ -845,7 +936,7 @@ private fun LibraryScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = { activeFolderPath = null }) {
+                    TextButton(onClick = { activeFolderId = null }) {
                         Text("Semua folder")
                     }
                     EmptyLibraryState(
@@ -880,7 +971,7 @@ private fun LibraryScreen(
                         isPlaying = selectedVideo?.uri == video.uri,
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
-                        onRemove = { onRemoveFromLibrary(video) },
+                        onRemove = { videoToRemove = video },
                         onDetails = { detailsVideo = video },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
@@ -904,7 +995,7 @@ private fun LibraryScreen(
                         isPlaying = selectedVideo?.uri == video.uri,
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
-                        onRemove = { onRemoveFromLibrary(video) },
+                        onRemove = { videoToRemove = video },
                         onDetails = { detailsVideo = video },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
@@ -920,6 +1011,63 @@ private fun LibraryScreen(
         MediaDetailsDialog(
             video = video,
             onDismiss = { detailsVideo = null },
+        )
+    }
+
+    videoToRemove?.let { video ->
+        AlertDialog(
+            onDismissRequest = { videoToRemove = null },
+            title = { Text("Keluarkan video?") },
+            text = {
+                Text(
+                    "${video.displayName} akan dikeluarkan daripada Library dan Queue sahaja. Fail asal dalam telefon tidak akan dipadam.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRemoveFromLibrary(video)
+                        videoToRemove = null
+                    },
+                ) {
+                    Text("Keluarkan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { videoToRemove = null }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
+    folderToRemove?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { folderToRemove = null },
+            title = { Text("Keluarkan sumber folder?") },
+            text = {
+                Text(
+                    "${folder.displayName} dan rekod video yang diimport daripada sumber ini akan dikeluarkan daripada KVideo. Fail asal dalam telefon tidak akan dipadam.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRemoveFolderSource(folder.treeUri)
+                        if (activeFolderId?.startsWith("${folder.treeUri}::") == true) {
+                            activeFolderId = null
+                        }
+                        folderToRemove = null
+                    },
+                ) {
+                    Text("Keluarkan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { folderToRemove = null }) {
+                    Text("Batal")
+                }
+            },
         )
     }
 
@@ -955,9 +1103,9 @@ private fun LibraryScreen(
 
 @Composable
 private fun FolderRow(
-    folderPath: String,
-    videoCount: Int,
+    folderPath: LocalFolderEntry,
     onOpen: () -> Unit,
+    onRemove: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -968,15 +1116,22 @@ private fun FolderRow(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(folderPath, style = MaterialTheme.typography.titleMedium)
+                Text(folderPath.displayName, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "$videoCount video",
+                    text = "${folderPath.videoCount} video",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onOpen) {
-                Text("Buka")
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onOpen) {
+                    Text("Buka")
+                }
+                if (folderPath.isRoot) {
+                    TextButton(onClick = onRemove) {
+                        Text("Keluarkan")
+                    }
+                }
             }
         }
     }
