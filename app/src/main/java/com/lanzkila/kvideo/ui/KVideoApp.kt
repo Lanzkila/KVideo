@@ -177,6 +177,9 @@ fun KVideoApp(player: ExoPlayer) {
     var folderScanGeneration by remember {
         mutableStateOf(0L)
     }
+    var pendingFolderRescanSource by remember {
+        mutableStateOf<String?>(null)
+    }
 
     val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
@@ -229,6 +232,7 @@ fun KVideoApp(player: ExoPlayer) {
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { treeUri ->
         if (treeUri == null) {
+            pendingFolderRescanSource = null
             return@rememberLauncherForActivityResult
         }
 
@@ -236,6 +240,9 @@ fun KVideoApp(player: ExoPlayer) {
             libraryNotice = "Imbasan folder sedang berjalan."
             return@rememberLauncherForActivityResult
         }
+
+        val sourceToReplace = pendingFolderRescanSource
+        pendingFolderRescanSource = null
 
         retainReadPermission(context, treeUri)
         folderScanGeneration += 1L
@@ -253,30 +260,85 @@ fun KVideoApp(player: ExoPlayer) {
                     }
                 }
 
+                val scanIsComplete =
+                    !result.wasTruncated && result.inaccessibleDirectories == 0
+                val importedUris = result.videos.mapTo(HashSet(), LocalVideo::uri)
+                val sourceVideosToReplace = if (
+                    scanIsComplete &&
+                    sourceToReplace != null &&
+                    sourceToReplace != result.folder.treeUri
+                ) {
+                    library.filter { it.folderTreeUri == sourceToReplace }
+                } else {
+                    emptyList()
+                }
+                val sourceVideoState = (sourceVideosToReplace +
+                    library.filter { it.folderTreeUri == result.folder.treeUri })
+                    .associateBy(LocalVideo::uri)
+
+                if (scanIsComplete) {
+                    val removedSourceUris = sourceVideosToReplace
+                        .mapTo(HashSet(), LocalVideo::uri)
+                    val staleCurrentSourceUris = library
+                        .filter {
+                            it.folderTreeUri == result.folder.treeUri &&
+                                it.uri !in importedUris
+                        }
+                        .mapTo(HashSet(), LocalVideo::uri)
+                    removedSourceUris += staleCurrentSourceUris
+
+                    if (removedSourceUris.isNotEmpty()) {
+                        library.removeAll { it.uri in removedSourceUris }
+                        queue.removeAll { it.uri in removedSourceUris }
+                        if (selectedVideo?.uri?.let { it in removedSourceUris } == true) {
+                            selectedVideo = null
+                        }
+                        libraryStore.saveQueue(queue.toList())
+                    }
+
+                    if (sourceToReplace != null &&
+                        sourceToReplace != result.folder.treeUri
+                    ) {
+                        folders.removeAll { it.treeUri == sourceToReplace }
+                        runCatching {
+                            context.contentResolver.releasePersistableUriPermission(
+                                Uri.parse(sourceToReplace),
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                            )
+                        }
+                    }
+                }
+
                 val folderIndex = folders.indexOfFirst { it.treeUri == result.folder.treeUri }
                 if (folderIndex >= 0) {
                     folders[folderIndex] = result.folder
                 } else {
                     folders.add(result.folder)
                 }
-                libraryStore.saveFolders(folders.toList())
 
                 result.videos.forEach { importedVideo ->
                     val existingIndex = library.indexOfFirst { it.uri == importedVideo.uri }
+                    val previous = library.getOrNull(existingIndex)
+                        ?: sourceVideoState[importedVideo.uri]
+                    val mergedVideo = importedVideo.copy(
+                        lastPlayedAtMs = previous?.lastPlayedAtMs ?: importedVideo.lastPlayedAtMs,
+                        resumePositionMs = previous?.resumePositionMs ?: importedVideo.resumePositionMs,
+                        folderPath = importedVideo.folderPath.ifBlank {
+                            previous?.folderPath.orEmpty()
+                        },
+                        folderTreeUri = importedVideo.folderTreeUri.ifBlank {
+                            previous?.folderTreeUri.orEmpty()
+                        },
+                    )
+
                     if (existingIndex >= 0) {
-                        val existing = library[existingIndex]
-                        library[existingIndex] = importedVideo.copy(
-                            lastPlayedAtMs = existing.lastPlayedAtMs,
-                            resumePositionMs = existing.resumePositionMs,
-                            folderPath = importedVideo.folderPath.ifBlank { existing.folderPath },
-                            folderTreeUri = importedVideo.folderTreeUri.ifBlank {
-                                existing.folderTreeUri
-                            },
-                        )
+                        library[existingIndex] = mergedVideo
                     } else {
-                        library.add(importedVideo)
+                        library.add(mergedVideo)
                     }
                 }
+
+                libraryStore.saveFolders(folders.toList())
                 libraryStore.save(library.toList())
 
                 libraryNotice = buildString {
@@ -482,9 +544,18 @@ fun KVideoApp(player: ExoPlayer) {
                 null
             }
             if (!hasGrant) {
+                pendingFolderRescanSource = treeUri
                 libraryNotice = "Akses folder perlu diberi semula. Pilih folder asal dalam pemilih Android."
+            } else {
+                pendingFolderRescanSource = null
             }
-            folderPicker.launch(initialUri)
+
+            runCatching {
+                folderPicker.launch(initialUri)
+            }.onFailure {
+                pendingFolderRescanSource = null
+                libraryNotice = "Pemilih folder tidak dapat dibuka. Cuba pilih folder semula."
+            }
         }
     }
 
