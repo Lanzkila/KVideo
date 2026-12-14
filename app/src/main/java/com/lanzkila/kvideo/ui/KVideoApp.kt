@@ -71,6 +71,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -620,11 +622,11 @@ private fun LibraryScreen(
         selectionMode = false
     }
 
-    fun toggleSelection(uri: String) {
-        selectedUris = if (uri in selectedUris) {
-            selectedUris - uri
-        } else {
+    fun setSelection(uri: String, selected: Boolean) {
+        selectedUris = if (selected) {
             selectedUris + uri
+        } else {
+            selectedUris - uri
         }
     }
 
@@ -882,7 +884,7 @@ private fun LibraryScreen(
                         onDetails = { detailsVideo = video },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
-                        onToggleSelection = { toggleSelection(video.uri) },
+                        onToggleSelection = { selected -> setSelection(video.uri, selected) },
                         thumbnailLoader = thumbnailLoader,
                     )
                 }
@@ -906,7 +908,7 @@ private fun LibraryScreen(
                         onDetails = { detailsVideo = video },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
-                        onToggleSelection = { toggleSelection(video.uri) },
+                        onToggleSelection = { selected -> setSelection(video.uri, selected) },
                         thumbnailLoader = thumbnailLoader,
                     )
                 }
@@ -1068,7 +1070,7 @@ private fun LocalVideoRow(
     onDetails: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
-    onToggleSelection: () -> Unit,
+    onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -1106,7 +1108,10 @@ private fun LocalVideoRow(
                         if (selectionMode) {
                             Checkbox(
                                 checked = isSelected,
-                                onCheckedChange = { onToggleSelection() },
+                                onCheckedChange = onToggleSelection,
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Pilih ${video.displayName}"
+                                },
                             )
                         } else {
                             IconButton(onClick = onDetails) {
@@ -1165,7 +1170,7 @@ private fun LocalVideoGridCard(
     onDetails: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
-    onToggleSelection: () -> Unit,
+    onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -1195,7 +1200,10 @@ private fun LocalVideoGridCard(
                 if (selectionMode) {
                     Checkbox(
                         checked = isSelected,
-                        onCheckedChange = { onToggleSelection() },
+                        onCheckedChange = onToggleSelection,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Pilih ${video.displayName}"
+                        },
                     )
                 } else {
                     IconButton(onClick = onDetails) {
