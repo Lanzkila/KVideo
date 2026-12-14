@@ -102,7 +102,7 @@ class LocalVideoFilterTest {
             LocalFolder("content://tree/two", "Movies"),
         )
         val sourceVideos = listOf(
-            videos[1],
+            videos[1].copy(folderTreeUri = "content://tree/one"),
             videos[1].copy(
                 uri = "content://video/4",
                 displayName = "Another Series.mkv",
@@ -114,7 +114,10 @@ class LocalVideoFilterTest {
         val entries = buildLocalFolderEntries(folders, sourceVideos)
 
         assertEquals(2, entries.count { it.isRoot })
-        assertEquals(2, entries.count { it.displayName == "Movies/Series" })
+        assertEquals(
+            setOf("Movies (1)/Series", "Movies (2)/Series"),
+            entries.filter { !it.isRoot }.map { it.displayName }.toSet(),
+        )
         assertEquals(
             setOf("content://tree/one", "content://tree/two"),
             entries.filter { it.isRoot }.map { it.treeUri }.toSet(),
