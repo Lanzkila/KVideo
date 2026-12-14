@@ -3,6 +3,7 @@ package com.lanzkila.kvideo.data.local
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
 
 class LocalLibraryStore(context: Context) {
@@ -21,6 +22,50 @@ class LocalLibraryStore(context: Context) {
 
     fun saveQueue(videos: List<LocalVideo>) {
         saveVideos(KEY_QUEUE_VIDEOS, videos)
+    }
+
+    fun loadFolders(): List<LocalFolder> {
+        val encodedFolders = preferences.getString(KEY_LOCAL_FOLDERS, null)
+            ?: return emptyList()
+
+        return runCatching {
+            val array = JSONArray(encodedFolders)
+            buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.optJSONObject(index) ?: continue
+                    val treeUri = item.optString(FIELD_TREE_URI)
+                        .takeIf { it.isNotBlank() && it != "null" }
+                        ?: continue
+                    val displayName = item.optString(FIELD_DISPLAY_NAME)
+                        .takeIf { it.isNotBlank() && it != "null" }
+                        ?: "Folder"
+
+                    add(
+                        LocalFolder(
+                            treeUri = treeUri,
+                            displayName = displayName,
+                            addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
+                        ),
+                    )
+                }
+            }.distinctBy(LocalFolder::treeUri)
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveFolders(folders: List<LocalFolder>) {
+        val array = JSONArray()
+        folders.distinctBy(LocalFolder::treeUri).forEach { folder ->
+            array.put(
+                JSONObject()
+                    .put(FIELD_TREE_URI, folder.treeUri)
+                    .put(FIELD_DISPLAY_NAME, folder.displayName)
+                    .put(FIELD_ADDED_AT_MS, folder.addedAtMs),
+            )
+        }
+
+        preferences.edit()
+            .putString(KEY_LOCAL_FOLDERS, array.toString())
+            .apply()
     }
 
     private fun loadVideos(key: String): List<LocalVideo> {
@@ -52,6 +97,7 @@ class LocalLibraryStore(context: Context) {
                                 .coerceAtLeast(0L),
                             resumePositionMs = item.optLong(FIELD_RESUME_POSITION_MS, 0L)
                                 .coerceAtLeast(0L),
+                            folderPath = item.optNullableString(FIELD_FOLDER_PATH).orEmpty(),
                         ),
                     )
                 }
@@ -59,10 +105,7 @@ class LocalLibraryStore(context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    private fun saveVideos(
-        key: String,
-        videos: List<LocalVideo>,
-    ) {
+    private fun saveVideos(key: String, videos: List<LocalVideo>) {
         val array = JSONArray()
         videos.distinctBy(LocalVideo::uri).forEach { video ->
             array.put(
@@ -76,7 +119,8 @@ class LocalLibraryStore(context: Context) {
                     .put(FIELD_HEIGHT_PX, video.heightPx)
                     .put(FIELD_ADDED_AT_MS, video.addedAtMs)
                     .put(FIELD_LAST_PLAYED_AT_MS, video.lastPlayedAtMs)
-                    .put(FIELD_RESUME_POSITION_MS, video.resumePositionMs),
+                    .put(FIELD_RESUME_POSITION_MS, video.resumePositionMs)
+                    .put(FIELD_FOLDER_PATH, video.folderPath),
             )
         }
 
@@ -86,15 +130,16 @@ class LocalLibraryStore(context: Context) {
     }
 
     private fun JSONObject.optNullableString(key: String): String? {
-        return optString(key)
-            .takeIf { it.isNotBlank() && it != "null" }
+        return optString(key).takeIf { it.isNotBlank() && it != "null" }
     }
 
     private companion object {
         const val PREFERENCES_NAME = "kvideo_local_library_v1"
         const val KEY_LOCAL_VIDEOS = "local_videos"
         const val KEY_QUEUE_VIDEOS = "queue_videos"
+        const val KEY_LOCAL_FOLDERS = "local_folders"
         const val FIELD_URI = "uri"
+        const val FIELD_TREE_URI = "tree_uri"
         const val FIELD_DISPLAY_NAME = "display_name"
         const val FIELD_MIME_TYPE = "mime_type"
         const val FIELD_SIZE_BYTES = "size_bytes"
@@ -104,5 +149,6 @@ class LocalLibraryStore(context: Context) {
         const val FIELD_ADDED_AT_MS = "added_at_ms"
         const val FIELD_LAST_PLAYED_AT_MS = "last_played_at_ms"
         const val FIELD_RESUME_POSITION_MS = "resume_position_ms"
+        const val FIELD_FOLDER_PATH = "folder_path"
     }
 }
