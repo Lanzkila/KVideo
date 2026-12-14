@@ -22,7 +22,8 @@ The navigation bar may hide while immersive playback is active and return predic
 7. Persist queue and playback progress.
 8. Add folder tree import/grouping with bounded SAF scanning and persisted relative paths.
 9. Generate thumbnails from local video URIs with bounded decode concurrency and a memory-limited cache.
-10. Add selection mode, bulk queue actions and media details in follow-up work.
+10. Multi-select mode supports bulk queue and confirmed Library removal; media details appear in a metadata dialog.
+11. Complete accessibility labels, folder-scan progress/recovery, responsive layout review and phone acceptance.
 
 ## Screen roadmap
 
@@ -31,7 +32,7 @@ The navigation bar may hide while immersive playback is active and return predic
 - Filters: All videos, Recent and Continue watching; folder browsing follows in the next G2 slice.
 - Grid/list toggle with title, duration, resolution (when known), file size and playback status.
 - Empty states distinguish an empty library from an empty filter/search result.
-- Multi-select actions: add to queue, details, share/open with and deletion only with confirmation.
+- Multi-select actions: add to queue, details, share/open with, and remove Library entries only with confirmation; never delete the underlying user file.
 - Permission-denied or revoked document URI states must explain the Android system limitation.
 
 ### Online
