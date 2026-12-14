@@ -14,6 +14,7 @@ KVideo currently has an early local video playback prototype. AndroidX Media3 Ex
 | JDK | Temurin 17; CI runtime | Build-time only. Confirm distribution/license and runner provenance; do not package the JDK with the app. |
 | AndroidX Activity Compose | 1.13.0; Compose Activity integration | Review AndroidX license and transitive dependencies in the resolved dependency report. |
 | AndroidX Media3 ExoPlayer / UI | 1.11.1; local playback engine and PlayerView controls | AndroidX library. Review the exact resolved artifacts and transitive dependency notices before release; pinned as a stable release, not the 1.12.0 release candidate. |
+| AndroidX DocumentFile | 1.1.0; SAF directory-tree browsing | AndroidX library, Apache License 2.0. Used only for user-selected folder trees and child documents; no broad storage permission is requested. |
 | JUnit / AndroidX Test / Espresso | Pinned test dependencies; build/test only | Not shipped in the release APK; review resolved test dependency licenses. |
 | Ruby | Version pinned by .ruby-version; release tooling runtime | Not shipped inside the Android app. |
 | Fastlane | 2.242.0; metadata validation and future automation | Pinned in Gemfile; review Fastlane license and transitive Ruby gems. |
