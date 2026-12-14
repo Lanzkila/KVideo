@@ -1,5 +1,11 @@
 package com.lanzkila.kvideo.model
 
+data class LocalFolder(
+    val treeUri: String,
+    val displayName: String,
+    val addedAtMs: Long = 0L,
+)
+
 data class LocalVideo(
     val uri: String,
     val displayName: String,
@@ -11,6 +17,7 @@ data class LocalVideo(
     val addedAtMs: Long = 0L,
     val lastPlayedAtMs: Long = 0L,
     val resumePositionMs: Long = 0L,
+    val folderPath: String = "",
 )
 
 enum class LibraryFilter(
@@ -19,6 +26,7 @@ enum class LibraryFilter(
     ALL("Semua"),
     RECENT("Terbaru"),
     CONTINUE("Sambung tonton"),
+    FOLDERS("Folder"),
 }
 
 enum class LibrarySort(
@@ -54,6 +62,7 @@ fun filterLocalVideos(
                 (video.durationMs <= 0L ||
                     video.resumePositionMs < video.durationMs - COMPLETION_TOLERANCE_MS)
         }
+        LibraryFilter.FOLDERS -> matchingVideos.filter { it.folderPath.isNotBlank() }
     }
 }
 
