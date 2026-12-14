@@ -4,6 +4,11 @@ This file is generated from Git history. Release notes remain manually curated u
 
 <!-- KVIDEO-AUTO-CHANGELOG:START -->
 
+### 2026-12-15
+
+**Features**
+- add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
+
 ### 2026-12-10
 
 **Fixes**
