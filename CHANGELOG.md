@@ -33,13 +33,18 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- distinguish duplicate folder source labels ([753a4e6](https://github.com/Lanzkila/KVideo/commit/753a4e6))
 - complete folder source identity migration ([64515d0](https://github.com/Lanzkila/KVideo/commit/64515d0))
 - label Library selection controls ([1aa5de2](https://github.com/Lanzkila/KVideo/commit/1aa5de2))
 - handle nullable selected video during bulk removal ([910fce4](https://github.com/Lanzkila/KVideo/commit/910fce4))
 - report bounded and inaccessible folder scans ([2cb6dc7](https://github.com/Lanzkila/KVideo/commit/2cb6dc7))
 - preserve folder membership and folder navigation ([84a73ca](https://github.com/Lanzkila/KVideo/commit/84a73ca))
 
+**Performance**
+- derive folder index from source state ([9421a93](https://github.com/Lanzkila/KVideo/commit/9421a93))
+
 **Tests**
+- cover duplicate folder source isolation ([36362d1](https://github.com/Lanzkila/KVideo/commit/36362d1))
 - cover folder-filtered local videos ([69bc461](https://github.com/Lanzkila/KVideo/commit/69bc461))
 
 **Other**
