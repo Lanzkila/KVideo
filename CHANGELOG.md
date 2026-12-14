@@ -10,6 +10,13 @@ This file is generated from Git history. Release notes remain manually curated u
 - add AndroidX DocumentFile dependency ([59a97b5](https://github.com/Lanzkila/KVideo/commit/59a97b5))
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
+**Documentation**
+- update Library implementation order ([9924568](https://github.com/Lanzkila/KVideo/commit/9924568))
+- describe current library and thumbnail capabilities ([2e6205d](https://github.com/Lanzkila/KVideo/commit/2e6205d))
+- document local library implementation ownership ([33c5d7f](https://github.com/Lanzkila/KVideo/commit/33c5d7f))
+- record AndroidX DocumentFile dependency ([9bbe8d6](https://github.com/Lanzkila/KVideo/commit/9bbe8d6))
+- record folder scanning and local thumbnails ([e0568e4](https://github.com/Lanzkila/KVideo/commit/e0568e4))
+
 **Features**
 - display cached local video thumbnails ([cf75318](https://github.com/Lanzkila/KVideo/commit/cf75318))
 - add bounded local video thumbnail cache ([d286a06](https://github.com/Lanzkila/KVideo/commit/d286a06))
