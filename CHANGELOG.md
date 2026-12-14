@@ -28,6 +28,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- handle nullable selected video during bulk removal ([910fce4](https://github.com/Lanzkila/KVideo/commit/910fce4))
 - report bounded and inaccessible folder scans ([2cb6dc7](https://github.com/Lanzkila/KVideo/commit/2cb6dc7))
 - preserve folder membership and folder navigation ([84a73ca](https://github.com/Lanzkila/KVideo/commit/84a73ca))
 
