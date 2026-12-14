@@ -21,7 +21,7 @@ The navigation bar may hide while immersive playback is active and return predic
 6. Provide list/grid density choices that adapt to screen width.
 7. Persist queue and playback progress.
 8. Add folder tree import/grouping with bounded SAF scanning and persisted relative paths.
-9. Show scan progress and cancellation; manage source folders by SAF tree URI and remove only app records after confirmation.
+9. Show scan progress and cancellation; manage folder sources by SAF tree URI, reselect revoked grants and keep a changed tree URI as a separate source until the user removes the old one.
 10. Generate thumbnails from local video URIs with bounded decode concurrency and a memory-limited cache.
 11. Multi-select mode supports bulk queue and confirmed Library removal; media details appear in a metadata dialog.
 12. Complete revoked-permission recovery, full accessibility labels/focus order, responsive layout review and phone acceptance.
@@ -34,7 +34,7 @@ The navigation bar may hide while immersive playback is active and return predic
 - Grid/list toggle with title, duration, resolution (when known), file size and playback status.
 - Empty states distinguish an empty library from an empty filter/search result.
 - Multi-select actions: add to queue, details, share/open with, and remove Library entries only with confirmation; never delete the underlying user file.
-- Permission-denied or revoked document URI states must explain the Android system limitation; source access can be re-granted by selecting the folder again.
+- Permission-denied or revoked document URI states must explain the Android system limitation; users can reselect the folder to restore a missing grant. Never silently replace a saved folder source when Android returns a different tree URI.
 
 ### Online
 - URL input with paste, validation and clear error states.
