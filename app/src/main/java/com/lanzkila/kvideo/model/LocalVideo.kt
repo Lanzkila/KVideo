@@ -61,12 +61,15 @@ fun buildLocalFolderEntries(
 
     val distinctFolders = folders.distinctBy(LocalFolder::treeUri)
     val duplicateNameCounts = distinctFolders.groupingBy(LocalFolder::displayName).eachCount()
+    val duplicateNameIndexes = HashMap<String, Int>()
 
-    distinctFolders.forEachIndexed { folderIndex, folder ->
+    distinctFolders.forEach { folder ->
         val sourceVideos = videos.filter { it.folderTreeUri == folder.treeUri }
         val rootPath = folder.displayName
+        val duplicateNameIndex = (duplicateNameIndexes[rootPath] ?: 0) + 1
+        duplicateNameIndexes[rootPath] = duplicateNameIndex
         val rootLabel = if ((duplicateNameCounts[rootPath] ?: 0) > 1) {
-            "$rootPath (${folderIndex + 1})"
+            "$rootPath ($duplicateNameIndex)"
         } else {
             rootPath
         }
