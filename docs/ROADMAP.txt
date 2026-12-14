@@ -45,7 +45,10 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Library supports search, All/Recent/Continue Watching filters, sorting by name/recent/size/duration and list/grid layouts.
 - Local library metadata and queue entries persist in app-private storage.
 - Playback resume position is stored on pause, seek, screen disposal and completion; continue-watching is derived from persisted progress.
-- Remaining G2 work: folder import and grouping, thumbnails, richer media details, multi-select actions, accessibility review and final responsive UI pass.
+- Folder import uses the Android Storage Access Framework and a bounded recursive scanner (depth 16, 500 directories, 2,000 videos per scan); folder roots and relative paths persist locally.
+- Folder browsing lists scanned directory groups and can open a folder to view its videos.
+- Local thumbnails are generated from user-selected video URIs, displayed in list/grid cards, cached in a 16 MB LRU and decoded one at a time.
+- Remaining G2 work: media detail view, multi-select/bulk actions, thumbnail fallback UX review, accessibility review and final responsive UI pass.
 - Online remains an explicitly labelled placeholder until the G4 source/resolver phase begins.
 - More remains a placeholder for history/settings/downloads until their backing modules exist.
 
