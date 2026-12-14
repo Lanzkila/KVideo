@@ -208,6 +208,9 @@ fun KVideoApp(player: ExoPlayer) {
                         lastPlayedAtMs = existing.lastPlayedAtMs,
                         resumePositionMs = existing.resumePositionMs,
                         folderPath = importedVideo.folderPath.ifBlank { existing.folderPath },
+                        folderTreeUri = importedVideo.folderTreeUri.ifBlank {
+                            existing.folderTreeUri
+                        },
                     )
                 } else {
                     library.add(importedVideo)
@@ -692,7 +695,7 @@ private fun LibraryScreen(
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
 
-    LaunchedEffect(searchQuery, filterName, activeFolderPath) {
+    LaunchedEffect(searchQuery, filterName, activeFolderId) {
         selectedUris = emptySet()
         selectionMode = false
     }
@@ -906,14 +909,14 @@ private fun LibraryScreen(
             }
         }
 
-        if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+        if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
             TextButton(onClick = { activeFolderId = null }) {
                 Text("Semua folder")
             }
         }
 
         if (showFolderIndex) {
-            if (folderPaths.isEmpty()) {
+            if (folderEntries.isEmpty()) {
                 EmptyFoldersState(onImportFolder = onImportFolder)
             } else {
                 LazyColumn(
@@ -931,7 +934,7 @@ private fun LibraryScreen(
                 }
             }
         } else if (visibleVideos.isEmpty()) {
-            if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+            if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
