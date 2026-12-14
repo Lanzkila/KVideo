@@ -11,6 +11,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
 **Features**
+- connect folder picker and folder browsing ([17dc104](https://github.com/Lanzkila/KVideo/commit/17dc104))
 - add bounded SAF folder scanner ([aa6813d](https://github.com/Lanzkila/KVideo/commit/aa6813d))
 - persist local folder sources and paths ([94b5de2](https://github.com/Lanzkila/KVideo/commit/94b5de2))
 - add folder-aware local media model ([6bb3680](https://github.com/Lanzkila/KVideo/commit/6bb3680))
