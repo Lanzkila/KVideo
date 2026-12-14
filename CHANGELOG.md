@@ -11,6 +11,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
 **Documentation**
+- document safe folder regrant and reconciliation ([2324665](https://github.com/Lanzkila/KVideo/commit/2324665))
+- define safe folder source replacement rules ([58b22a5](https://github.com/Lanzkila/KVideo/commit/58b22a5))
+- record safe folder regrant and rescan behavior ([bca423e](https://github.com/Lanzkila/KVideo/commit/bca423e))
 - explain revoked folder recovery and scan reconciliation ([46ffb55](https://github.com/Lanzkila/KVideo/commit/46ffb55))
 - document folder regrant and rescan recovery ([63b8050](https://github.com/Lanzkila/KVideo/commit/63b8050))
 - record folder regrant and safe rescan reconciliation ([107a590](https://github.com/Lanzkila/KVideo/commit/107a590))
