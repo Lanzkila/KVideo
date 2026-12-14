@@ -6,7 +6,13 @@ This file is generated from Git history. Release notes remain manually curated u
 
 ### 2026-12-15
 
+**Build**
+- add AndroidX DocumentFile dependency ([59a97b5](https://github.com/Lanzkila/KVideo/commit/59a97b5))
+- pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
+
 **Features**
+- add bounded SAF folder scanner ([aa6813d](https://github.com/Lanzkila/KVideo/commit/aa6813d))
+- persist local folder sources and paths ([94b5de2](https://github.com/Lanzkila/KVideo/commit/94b5de2))
 - add folder-aware local media model ([6bb3680](https://github.com/Lanzkila/KVideo/commit/6bb3680))
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
