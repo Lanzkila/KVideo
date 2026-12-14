@@ -11,6 +11,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - pin AndroidX DocumentFile for SAF folders ([d5b396a](https://github.com/Lanzkila/KVideo/commit/d5b396a))
 
 **Documentation**
+- document Library multi-select and media details ([995f4e1](https://github.com/Lanzkila/KVideo/commit/995f4e1))
+- record implemented details and selection workflow ([662c62d](https://github.com/Lanzkila/KVideo/commit/662c62d))
+- record G2 media details and bulk selection ([565c4d3](https://github.com/Lanzkila/KVideo/commit/565c4d3))
 - update Library implementation order ([9924568](https://github.com/Lanzkila/KVideo/commit/9924568))
 - describe current library and thumbnail capabilities ([2e6205d](https://github.com/Lanzkila/KVideo/commit/2e6205d))
 - document local library implementation ownership ([33c5d7f](https://github.com/Lanzkila/KVideo/commit/33c5d7f))
@@ -18,6 +21,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - record folder scanning and local thumbnails ([e0568e4](https://github.com/Lanzkila/KVideo/commit/e0568e4))
 
 **Features**
+- add scan progress cancellation and folder source management ([2a9427e](https://github.com/Lanzkila/KVideo/commit/2a9427e))
+- track folder sources and cancellable scan progress ([8c3c962](https://github.com/Lanzkila/KVideo/commit/8c3c962))
 - add media details and bulk selection actions ([d9acb22](https://github.com/Lanzkila/KVideo/commit/d9acb22))
 - display cached local video thumbnails ([cf75318](https://github.com/Lanzkila/KVideo/commit/cf75318))
 - add bounded local video thumbnail cache ([d286a06](https://github.com/Lanzkila/KVideo/commit/d286a06))
@@ -28,6 +33,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
 **Fixes**
+- complete folder source identity migration ([64515d0](https://github.com/Lanzkila/KVideo/commit/64515d0))
 - label Library selection controls ([1aa5de2](https://github.com/Lanzkila/KVideo/commit/1aa5de2))
 - handle nullable selected video during bulk removal ([910fce4](https://github.com/Lanzkila/KVideo/commit/910fce4))
 - report bounded and inaccessible folder scans ([2cb6dc7](https://github.com/Lanzkila/KVideo/commit/2cb6dc7))
