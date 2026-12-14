@@ -20,7 +20,9 @@ The navigation bar may hide while immersive playback is active and return predic
 5. Provide name, last-played, file-size and duration sorting.
 6. Provide list/grid density choices that adapt to screen width.
 7. Persist queue and playback progress.
-8. Add folder tree import/grouping, thumbnails, selection mode and media details in follow-up work.
+8. Add folder tree import/grouping with bounded SAF scanning and persisted relative paths.
+9. Generate thumbnails from local video URIs with bounded decode concurrency and a memory-limited cache.
+10. Add selection mode, bulk queue actions and media details in follow-up work.
 
 ## Screen roadmap
 
