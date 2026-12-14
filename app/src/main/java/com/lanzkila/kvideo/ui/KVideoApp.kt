@@ -286,14 +286,18 @@ fun KVideoApp(player: ExoPlayer) {
                         }
                         .mapTo(HashSet(), LocalVideo::uri)
                     removedSourceUris += staleCurrentSourceUris
+                    val unavailableUris = removedSourceUris - importedUris
 
-                    if (removedSourceUris.isNotEmpty()) {
-                        library.removeAll { it.uri in removedSourceUris }
-                        queue.removeAll { it.uri in removedSourceUris }
-                        if (selectedVideo?.uri?.let { it in removedSourceUris } == true) {
+                    if (unavailableUris.isNotEmpty()) {
+                        library.removeAll { it.uri in unavailableUris }
+                        queue.removeAll { it.uri in unavailableUris }
+                        if (selectedVideo?.uri?.let { it in unavailableUris } == true) {
                             selectedVideo = null
                         }
                         libraryStore.saveQueue(queue.toList())
+                        unavailableUris.forEach { uri ->
+                            releasePersistedReadPermission(context, uri)
+                        }
                     }
 
                     if (sourceToReplace != null &&
@@ -495,12 +499,7 @@ fun KVideoApp(player: ExoPlayer) {
             }
 
             standaloneUris.forEach { uri ->
-                runCatching {
-                    context.contentResolver.releasePersistableUriPermission(
-                        Uri.parse(uri),
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                    )
-                }
+                releasePersistedReadPermission(context, uri)
             }
         }
     }
@@ -516,6 +515,9 @@ fun KVideoApp(player: ExoPlayer) {
         folders.removeAll { it.treeUri == treeUri }
         library.removeAll { it.uri in removedUris }
         queue.removeAll { it.uri in removedUris }
+        removedUris.forEach { uri ->
+            releasePersistedReadPermission(context, uri)
+        }
 
         libraryStore.saveFolders(folders.toList())
         libraryStore.save(library.toList())
@@ -1906,6 +1908,15 @@ private fun hasPersistedReadPermission(
             permission.uri.toString() == uriString && permission.isReadPermission
         }
     }.getOrDefault(false)
+}
+
+private fun releasePersistedReadPermission(context: Context, uriString: String) {
+    runCatching {
+        context.contentResolver.releasePersistableUriPermission(
+            Uri.parse(uriString),
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+        )
+    }
 }
 
 private fun retainReadPermission(context: Context, uri: Uri) {
