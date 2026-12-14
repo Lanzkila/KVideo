@@ -6,6 +6,8 @@
 
 - Import multiple videos through Android's system document picker.
 - Import a folder tree through the Storage Access Framework and scan nested video folders with live progress and cancellation.
+- Re-scan a saved source at its original folder location when permission remains available, or reselect the folder if its persisted grant was revoked.
+- A complete re-scan reconciles stale KVideo records; an incomplete/truncated scan keeps prior entries to avoid accidental data loss.
 - Manage multiple folder sources independently by SAF tree URI; identically named sources stay distinct and can be removed without deleting their phone files.
 - Persist selected folder roots, local video metadata and relative folder paths in app-private storage.
 - Inspect display name, MIME type, file size, duration and resolution off the main thread when available.
