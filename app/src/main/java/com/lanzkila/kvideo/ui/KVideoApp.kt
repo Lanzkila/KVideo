@@ -189,6 +189,7 @@ fun KVideoApp(player: ExoPlayer) {
         coroutineScope.launch {
             val inspectedVideos = withContext(Dispatchers.IO) {
                 selectedUris.map { uri ->
+                    retainReadPermission(context, uri)
                     runCatching {
                         videoInspector.inspect(uri)
                     }.getOrElse {
@@ -405,6 +406,10 @@ fun KVideoApp(player: ExoPlayer) {
     val removeVideosFromLibrary: (List<LocalVideo>) -> Unit = { videos ->
         val removedUris = videos.mapTo(HashSet(), LocalVideo::uri)
         if (removedUris.isNotEmpty()) {
+            val standaloneUris = library
+                .filter { it.uri in removedUris && it.folderTreeUri.isBlank() }
+                .map(LocalVideo::uri)
+
             library.removeAll { it.uri in removedUris }
             queue.removeAll { it.uri in removedUris }
             libraryStore.save(library.toList())
@@ -412,6 +417,15 @@ fun KVideoApp(player: ExoPlayer) {
 
             if (selectedVideo?.uri?.let { it in removedUris } == true) {
                 selectedVideo = null
+            }
+
+            standaloneUris.forEach { uri ->
+                runCatching {
+                    context.contentResolver.releasePersistableUriPermission(
+                        Uri.parse(uri),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
             }
         }
     }
@@ -441,6 +455,14 @@ fun KVideoApp(player: ExoPlayer) {
                 Uri.parse(treeUri),
                 Intent.FLAG_GRANT_READ_URI_PERMISSION,
             )
+        }
+    }
+
+    val rescanFolderSource: (String) -> Unit = { treeUri ->
+        if (folderScanJob?.isActive == true) {
+            libraryNotice = "Imbasan folder sedang berjalan."
+        } else {
+            folderPicker.launch(Uri.parse(treeUri))
         }
     }
 
@@ -501,6 +523,7 @@ fun KVideoApp(player: ExoPlayer) {
                         },
                         onCancelFolderScan = { folderScanJob?.cancel() },
                         onRemoveFolderSource = removeFolderSource,
+                        onRescanFolder = rescanFolderSource,
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onAddVideosToQueue = addVideosToQueue,
@@ -558,6 +581,7 @@ fun KVideoApp(player: ExoPlayer) {
                         },
                         onCancelFolderScan = { folderScanJob?.cancel() },
                         onRemoveFolderSource = removeFolderSource,
+                        onRescanFolder = rescanFolderSource,
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onAddVideosToQueue = addVideosToQueue,
@@ -593,6 +617,7 @@ private fun DestinationContent(
     onImportFolder: () -> Unit,
     onCancelFolderScan: () -> Unit,
     onRemoveFolderSource: (String) -> Unit,
+    onRescanFolder: (String) -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onAddVideosToQueue: (List<LocalVideo>) -> Unit,
@@ -617,6 +642,7 @@ private fun DestinationContent(
             onImportFolder = onImportFolder,
             onCancelFolderScan = onCancelFolderScan,
             onRemoveFolderSource = onRemoveFolderSource,
+            onRescanFolder = onRescanFolder,
             onPlayVideo = onPlayVideo,
             onAddToQueue = onAddToQueue,
             onAddVideosToQueue = onAddVideosToQueue,
@@ -652,6 +678,7 @@ private fun LibraryScreen(
     onImportFolder: () -> Unit,
     onCancelFolderScan: () -> Unit,
     onRemoveFolderSource: (String) -> Unit,
+    onRescanFolder: (String) -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onAddVideosToQueue: (List<LocalVideo>) -> Unit,
@@ -933,6 +960,7 @@ private fun LibraryScreen(
                         FolderRow(
                             folderPath = folderEntry,
                             onOpen = { activeFolderId = folderEntry.id },
+                            onRescan = { onRescanFolder(folderEntry.treeUri) },
                             onRemove = { folderToRemove = folderEntry },
                         )
                     }
@@ -1110,6 +1138,7 @@ private fun LibraryScreen(
 private fun FolderRow(
     folderPath: LocalFolderEntry,
     onOpen: () -> Unit,
+    onRescan: () -> Unit,
     onRemove: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -1133,6 +1162,9 @@ private fun FolderRow(
                     Text("Buka")
                 }
                 if (folderPath.isRoot) {
+                    TextButton(onClick = onRescan) {
+                        Text("Imbas")
+                    }
                     TextButton(onClick = onRemove) {
                         Text("Keluarkan")
                     }
