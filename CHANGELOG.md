@@ -17,6 +17,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - add folder-aware local media model ([6bb3680](https://github.com/Lanzkila/KVideo/commit/6bb3680))
 - add metadata filters sorting and resume progress ([3480073](https://github.com/Lanzkila/KVideo/commit/3480073))
 
+**Fixes**
+- preserve folder membership and folder navigation ([84a73ca](https://github.com/Lanzkila/KVideo/commit/84a73ca))
+
 ### 2026-12-10
 
 **Fixes**
