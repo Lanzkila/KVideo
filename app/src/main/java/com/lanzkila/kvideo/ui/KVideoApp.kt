@@ -56,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -677,7 +678,11 @@ private fun LibraryScreen(
         ?: LibrarySort.NAME
     val layout = LibraryLayout.entries.firstOrNull { it.name == layoutName }
         ?: LibraryLayout.LIST
-    val folderEntries = buildLocalFolderEntries(folders, library)
+    val folderEntries by remember(folders, library) {
+        derivedStateOf {
+            buildLocalFolderEntries(folders.toList(), library.toList())
+        }
+    }
     val activeFolder = folderEntries.firstOrNull { it.id == activeFolderId }
     val filteredVideos = if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
         library.filter { video ->
@@ -939,9 +944,6 @@ private fun LibraryScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = { activeFolderId = null }) {
-                        Text("Semua folder")
-                    }
                     EmptyLibraryState(
                         hasVideos = false,
                         filter = filter,
