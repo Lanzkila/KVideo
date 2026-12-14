@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -70,10 +71,12 @@ import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.BuildConfig
 import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
+import com.lanzkila.kvideo.data.local.LocalFolderScanner
 import com.lanzkila.kvideo.data.local.LocalVideoInspector
 import com.lanzkila.kvideo.model.LibraryFilter
 import com.lanzkila.kvideo.model.LibraryLayout
 import com.lanzkila.kvideo.model.LibrarySort
+import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.sortLocalVideos
@@ -103,6 +106,14 @@ fun KVideoApp(player: ExoPlayer) {
     val videoInspector = remember(context.applicationContext) {
         LocalVideoInspector(context.applicationContext)
     }
+    val folderScanner = remember(context.applicationContext, videoInspector) {
+        LocalFolderScanner(context.applicationContext, videoInspector)
+    }
+    val folders = remember(libraryStore) {
+        mutableStateListOf<LocalFolder>().apply {
+            addAll(libraryStore.loadFolders())
+        }
+    }
     val library = remember(libraryStore) {
         mutableStateListOf<LocalVideo>().apply {
             addAll(libraryStore.load())
@@ -124,6 +135,9 @@ fun KVideoApp(player: ExoPlayer) {
         mutableStateOf<LocalVideo?>(null)
     }
     var playbackError by remember {
+        mutableStateOf<String?>(null)
+    }
+    var libraryNotice by remember {
         mutableStateOf<String?>(null)
     }
 
@@ -166,6 +180,56 @@ fun KVideoApp(player: ExoPlayer) {
                 }
             }
             libraryStore.save(library.toList())
+        }
+    }
+
+    val folderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        if (treeUri == null) {
+            return@rememberLauncherForActivityResult
+        }
+
+        retainReadPermission(context, treeUri)
+        coroutineScope.launch {
+            val scanResult = runCatching {
+                withContext(Dispatchers.IO) {
+                    folderScanner.scan(treeUri)
+                }
+            }
+
+            scanResult.onSuccess { result ->
+                val folderIndex = folders.indexOfFirst { it.treeUri == result.folder.treeUri }
+                if (folderIndex >= 0) {
+                    folders[folderIndex] = result.folder
+                } else {
+                    folders.add(result.folder)
+                }
+                libraryStore.saveFolders(folders.toList())
+
+                result.videos.forEach { importedVideo ->
+                    val existingIndex = library.indexOfFirst { it.uri == importedVideo.uri }
+                    if (existingIndex >= 0) {
+                        val existing = library[existingIndex]
+                        library[existingIndex] = importedVideo.copy(
+                            lastPlayedAtMs = existing.lastPlayedAtMs,
+                            resumePositionMs = existing.resumePositionMs,
+                        )
+                    } else {
+                        library.add(importedVideo)
+                    }
+                }
+                libraryStore.save(library.toList())
+
+                libraryNotice = buildString {
+                    append("${result.videos.size} video ditemui dalam ${result.folder.displayName}.")
+                    if (result.wasTruncated) {
+                        append(" Imbasan dihadkan demi kestabilan; pilih subfolder untuk imbasan lebih kecil.")
+                    }
+                }
+            }.onFailure {
+                libraryNotice = "Folder tidak dapat diimbas. Semak akses folder dan cuba lagi."
+            }
         }
     }
 
@@ -325,12 +389,15 @@ fun KVideoApp(player: ExoPlayer) {
                     DestinationContent(
                         destination = destination,
                         library = library,
+                        folders = folders,
+                        libraryNotice = libraryNotice,
                         queue = queue,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
                         onSearchChange = { searchQuery = it },
                         onImportVideos = { videoPicker.launch(arrayOf("video/*")) },
+                        onImportFolder = { folderPicker.launch(null) },
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
@@ -370,12 +437,15 @@ fun KVideoApp(player: ExoPlayer) {
                     DestinationContent(
                         destination = destination,
                         library = library,
+                        folders = folders,
+                        libraryNotice = libraryNotice,
                         queue = queue,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
                         onSearchChange = { searchQuery = it },
                         onImportVideos = { videoPicker.launch(arrayOf("video/*")) },
+                        onImportFolder = { folderPicker.launch(null) },
                         onPlayVideo = playVideo,
                         onAddToQueue = addToQueue,
                         onRemoveFromLibrary = removeFromLibrary,
@@ -394,12 +464,15 @@ fun KVideoApp(player: ExoPlayer) {
 private fun DestinationContent(
     destination: AppDestination,
     library: List<LocalVideo>,
+    folders: List<LocalFolder>,
+    libraryNotice: String?,
     queue: List<LocalVideo>,
     selectedVideo: LocalVideo?,
     playbackError: String?,
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     onImportVideos: () -> Unit,
+    onImportFolder: () -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onRemoveFromLibrary: (LocalVideo) -> Unit,
@@ -410,11 +483,14 @@ private fun DestinationContent(
     when (destination) {
         AppDestination.LIBRARY -> LibraryScreen(
             library = library,
+            folders = folders,
+            libraryNotice = libraryNotice,
             selectedVideo = selectedVideo,
             playbackError = playbackError,
             searchQuery = searchQuery,
             onSearchChange = onSearchChange,
             onImportVideos = onImportVideos,
+            onImportFolder = onImportFolder,
             onPlayVideo = onPlayVideo,
             onAddToQueue = onAddToQueue,
             onRemoveFromLibrary = onRemoveFromLibrary,
@@ -435,11 +511,14 @@ private fun DestinationContent(
 @Composable
 private fun LibraryScreen(
     library: List<LocalVideo>,
+    folders: List<LocalFolder>,
+    libraryNotice: String?,
     selectedVideo: LocalVideo?,
     playbackError: String?,
     searchQuery: String,
     onSearchChange: (String) -> Unit,
     onImportVideos: () -> Unit,
+    onImportFolder: () -> Unit,
     onPlayVideo: (LocalVideo) -> Unit,
     onAddToQueue: (LocalVideo) -> Unit,
     onRemoveFromLibrary: (LocalVideo) -> Unit,
@@ -449,6 +528,7 @@ private fun LibraryScreen(
     var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
     var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var activeFolderPath by rememberSaveable { mutableStateOf<String?>(null) }
 
     val filter = LibraryFilter.entries.firstOrNull { it.name == filterName }
         ?: LibraryFilter.ALL
@@ -456,10 +536,30 @@ private fun LibraryScreen(
         ?: LibrarySort.NAME
     val layout = LibraryLayout.entries.firstOrNull { it.name == layoutName }
         ?: LibraryLayout.LIST
-    val visibleVideos = sortLocalVideos(
-        filterLocalVideos(library, searchQuery, filter),
-        sort,
-    )
+    val folderPaths = buildSet {
+        folders.forEach { add(it.displayName) }
+        library.mapNotNull { it.folderPath.takeIf(String::isNotBlank) }
+            .forEach { path ->
+                add(path)
+                val segments = path.split('/')
+                for (index in 1 until segments.size) {
+                    add(segments.take(index).joinToString("/"))
+                }
+            }
+    }.sorted()
+    val filteredVideos = if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+        library.filter { video ->
+            video.folderPath == activeFolderPath ||
+                video.folderPath.startsWith("$activeFolderPath/")
+        }.filter { video ->
+            searchQuery.isBlank() ||
+                video.displayName.contains(searchQuery.trim(), ignoreCase = true)
+        }
+    } else {
+        filterLocalVideos(library, searchQuery, filter)
+    }
+    val visibleVideos = sortLocalVideos(filteredVideos, sort)
+    val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolderPath == null
 
     Column(
         modifier = Modifier
@@ -480,8 +580,13 @@ private fun LibraryScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(onClick = onImportVideos) {
-                Text("Import")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onImportVideos) {
+                    Text("Video")
+                }
+                OutlinedButton(onClick = onImportFolder) {
+                    Text("Folder")
+                }
             }
         }
 
@@ -493,15 +598,28 @@ private fun LibraryScreen(
             singleLine = true,
         )
 
+        if (!libraryNotice.isNullOrBlank()) {
+            Text(
+                text = libraryNotice.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LibraryFilter.entries.forEach { option ->
                 FilterChip(
                     selected = filter == option,
-                    onClick = { filterName = option.name },
+                    onClick = {
+                        filterName = option.name
+                        activeFolderPath = null
+                    },
                     label = { Text(option.label) },
                 )
             }
@@ -579,12 +697,52 @@ private fun LibraryScreen(
             }
         }
 
-        if (visibleVideos.isEmpty()) {
-            EmptyLibraryState(
-                hasVideos = library.isNotEmpty(),
-                filter = filter,
-                onImportVideos = onImportVideos,
-            )
+        if (showFolderIndex) {
+            if (folderPaths.isEmpty()) {
+                EmptyFoldersState(onImportFolder = onImportFolder)
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(folderPaths, key = { it }) { folderPath ->
+                        val videoCount = library.count { video ->
+                            video.folderPath == folderPath ||
+                                video.folderPath.startsWith("$folderPath/")
+                        }
+                        FolderRow(
+                            folderPath = folderPath,
+                            videoCount = videoCount,
+                            onOpen = { activeFolderPath = folderPath },
+                        )
+                    }
+                }
+            }
+        } else if (visibleVideos.isEmpty()) {
+            if (filter == LibraryFilter.FOLDERS && activeFolderPath != null) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextButton(onClick = { activeFolderPath = null }) {
+                        Text("Semua folder")
+                    }
+                    EmptyLibraryState(
+                        hasVideos = false,
+                        filter = filter,
+                        onImportVideos = onImportVideos,
+                        onImportFolder = onImportFolder,
+                    )
+                }
+            } else {
+                EmptyLibraryState(
+                    hasVideos = library.isNotEmpty(),
+                    filter = filter,
+                    onImportVideos = onImportVideos,
+                    onImportFolder = onImportFolder,
+                )
+            }
         } else if (layout == LibraryLayout.GRID) {
             LazyVerticalGrid(
                 modifier = Modifier.weight(1f),
@@ -630,10 +788,68 @@ private fun LibraryScreen(
 }
 
 @Composable
+private fun FolderRow(
+    folderPath: String,
+    videoCount: Int,
+    onOpen: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(folderPath, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "$videoCount video",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = onOpen) {
+                Text("Buka")
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyFoldersState(onImportFolder: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Belum ada folder", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Pilih satu folder untuk menambah video secara berkumpulan.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onImportFolder) {
+                Text("Pilih folder")
+            }
+        }
+    }
+}
+
+@Composable
 private fun EmptyLibraryState(
     hasVideos: Boolean,
     filter: LibraryFilter,
     onImportVideos: () -> Unit,
+    onImportFolder: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -653,6 +869,7 @@ private fun EmptyLibraryState(
                     !hasVideos -> "Library masih kosong"
                     filter == LibraryFilter.RECENT -> "Belum ada video dimainkan"
                     filter == LibraryFilter.CONTINUE -> "Tiada video untuk disambung"
+                    filter == LibraryFilter.FOLDERS -> "Folder ini tiada video"
                     else -> "Tiada video ditemui"
                 },
                 style = MaterialTheme.typography.titleLarge,
@@ -667,8 +884,10 @@ private fun EmptyLibraryState(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (!hasVideos) {
-                Button(onClick = onImportVideos) {
-                    Text("Pilih video")
+                Button(
+                    onClick = if (filter == LibraryFilter.FOLDERS) onImportFolder else onImportVideos,
+                ) {
+                    Text(if (filter == LibraryFilter.FOLDERS) "Pilih folder" else "Pilih video")
                 }
             }
         }
