@@ -48,95 +48,63 @@ internal fun LocalVideoRow(
     onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
-    val cardShape = RoundedCornerShape(18.dp)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
-                isPlaying -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.30f)
-                else -> MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
-        border = if (isPlaying || isSelected) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.82f))
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
-        },
+    LibraryMediaCardSurface(
+        isSelected = isSelected,
+        isPlaying = isPlaying,
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val thumbnailWidth = if (maxWidth < 600.dp) 132.dp else 220.dp
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
             ) {
-                VideoThumbnail(
+                LibraryVideoThumbnail(
                     video = video,
                     loader = thumbnailLoader,
                     modifier = Modifier
-                        .width(124.dp)
-                        .height(82.dp),
+                        .width(thumbnailWidth)
+                        .aspectRatio(16f / 9f),
+                    selectionMode = selectionMode,
+                    isSelected = isSelected,
+                    onToggleSelection = onToggleSelection,
                 )
+
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = video.displayName,
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (selectionMode) {
-                            Checkbox(
-                                checked = isSelected,
-                                onCheckedChange = onToggleSelection,
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Pilih ${video.displayName}"
-                                    stateDescription = if (isSelected) "Dipilih" else "Tidak dipilih"
-                                },
-                            )
-                        } else {
-                            IconButton(
-                                onClick = onDetails,
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Maklumat ${video.displayName}"
-                                },
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_info_outline),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(21.dp),
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = video.displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
                     VideoMetadataLine(video)
+
                     if (video.folderPath.isNotBlank()) {
                         Text(
                             text = video.folderPath,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+
                     if (video.resumePositionMs > 0L) {
                         Text(
                             text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
+
                     if (isPlaying) {
                         Text(
                             text = "Sedang dimainkan",
@@ -146,35 +114,21 @@ internal fun LocalVideoRow(
                     }
                 }
             }
-            if (!selectionMode) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = onPlay,
-                    ) {
-                        Text(if (isPlaying) "Main semula" else "Main")
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onQueue,
-                    ) {
-                        Text("Queue")
-                    }
-                    VideoOverflowMenu(
-                        video = video,
-                        isFavorite = isFavorite,
-                        onToggleFavorite = onToggleFavorite,
-                        onShare = onShare,
-                        onDetails = onDetails,
-                        onRemove = onRemove,
-                        onDeletePermanently = onDeletePermanently,
-                    )
-                }
-            }
+        }
+
+        if (!selectionMode) {
+            LocalVideoActionRow(
+                isPlaying = isPlaying,
+                onPlay = onPlay,
+                onQueue = onQueue,
+                video = video,
+                isFavorite = isFavorite,
+                onToggleFavorite = onToggleFavorite,
+                onShare = onShare,
+                onDetails = onDetails,
+                onRemove = onRemove,
+                onDeletePermanently = onDeletePermanently,
+            )
         }
     }
 }
@@ -196,102 +150,255 @@ internal fun LocalVideoGridCard(
     onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
-    val cardShape = RoundedCornerShape(18.dp)
+    LibraryMediaCardSurface(
+        isSelected = isSelected,
+        isPlaying = isPlaying,
+    ) {
+        LibraryVideoThumbnail(
+            video = video,
+            loader = thumbnailLoader,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f),
+            selectionMode = selectionMode,
+            isSelected = isSelected,
+            onToggleSelection = onToggleSelection,
+        )
+
+        Text(
+            text = video.displayName,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            minLines = 2,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        VideoMetadataLine(video)
+
+        if (video.folderPath.isNotBlank()) {
+            Text(
+                text = video.folderPath,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        if (video.resumePositionMs > 0L) {
+            Text(
+                text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        if (isPlaying) {
+            Text(
+                text = "Sedang dimainkan",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        if (!selectionMode) {
+            LocalVideoActionRow(
+                isPlaying = isPlaying,
+                onPlay = onPlay,
+                onQueue = onQueue,
+                video = video,
+                isFavorite = isFavorite,
+                onToggleFavorite = onToggleFavorite,
+                onShare = onShare,
+                onDetails = onDetails,
+                onRemove = onRemove,
+                onDeletePermanently = onDeletePermanently,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun LibraryMediaCardSurface(
+    isSelected: Boolean,
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val borderColor = when {
+        isSelected -> MaterialTheme.colorScheme.primary
+        isPlaying -> MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)
+        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)
+    }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = cardShape,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
-                isPlaying -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.30f)
-                else -> MaterialTheme.colorScheme.surfaceContainerLow
+                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
+                isPlaying -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f)
+                else -> MaterialTheme.colorScheme.surfaceContainer
             },
         ),
-        border = if (isPlaying || isSelected) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.82f))
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
-        },
+        border = BorderStroke(
+            width = if (isSelected || isPlaying) 1.25.dp else 0.75.dp,
+            color = borderColor,
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun LibraryVideoThumbnail(
+    video: LocalVideo,
+    loader: LocalVideoThumbnailLoader,
+    modifier: Modifier = Modifier,
+    selectionMode: Boolean,
+    isSelected: Boolean,
+    onToggleSelection: (Boolean) -> Unit,
+) {
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)),
+    ) {
+        VideoThumbnail(
+            video = video,
+            loader = loader,
+            modifier = Modifier.fillMaxSize(),
+            showFavoriteBadge = false,
+            showDurationBadge = false,
+        )
+
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(6.dp),
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
         ) {
-            VideoThumbnail(
-                video = video,
-                loader = thumbnailLoader,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f),
+            Text(
+                text = when {
+                    video.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI -> "PERANTI"
+                    video.folderTreeUri.isNotBlank() -> "FOLDER"
+                    else -> "IMPORT"
+                },
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+        }
+
+        if (selectionMode) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(5.dp),
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             ) {
-                Text(
-                    text = video.displayName,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleSmall,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (selectionMode) {
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = onToggleSelection,
-                        modifier = Modifier.semantics {
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = onToggleSelection,
+                    modifier = Modifier
+                        .size(34.dp)
+                        .semantics {
                             contentDescription = "Pilih ${video.displayName}"
                             stateDescription = if (isSelected) "Dipilih" else "Tidak dipilih"
                         },
-                    )
-                } else {
-                    IconButton(
-                        onClick = onDetails,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Maklumat ${video.displayName}"
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_info_outline),
-                            contentDescription = null,
-                            modifier = Modifier.size(21.dp),
-                        )
-                    }
-                }
+                )
             }
-            VideoMetadataLine(video)
-            if (!selectionMode) {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onPlay,
-                ) {
-                    Text(if (isPlaying) "Main semula" else "Main")
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onQueue,
-                        contentPadding = PaddingValues(horizontal = 8.dp),
-                    ) {
-                        Text("Queue")
-                    }
-                    VideoOverflowMenu(
-                        video = video,
-                        isFavorite = isFavorite,
-                        onToggleFavorite = onToggleFavorite,
-                        onShare = onShare,
-                        onDetails = onDetails,
-                        onRemove = onRemove,
-                        onDeletePermanently = onDeletePermanently,
-                    )
-                }
+        } else if (video.isFavorite) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp),
+                color = Color.Black.copy(alpha = 0.72f),
+                contentColor = Color(0xFFFFD166),
+                shape = RoundedCornerShape(50),
+            ) {
+                Text(
+                    text = "★",
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
+
+        if (showDurationBadge && video.durationMs > 0L) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp),
+                color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.90f),
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shape = RoundedCornerShape(6.dp),
+            ) {
+                Text(
+                    text = formatDuration(video.durationMs),
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalVideoActionRow(
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onQueue: () -> Unit,
+    video: LocalVideo,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
+    onDetails: () -> Unit,
+    onRemove: () -> Unit,
+    onDeletePermanently: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(
+            modifier = Modifier.weight(1.2f),
+            onClick = onPlay,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = if (isPlaying) "Main semula" else "Main",
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
+
+        OutlinedButton(
+            modifier = Modifier.weight(1f),
+            onClick = onQueue,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        ) {
+            Text("Queue", maxLines = 1, softWrap = false)
+        }
+
+        VideoOverflowMenu(
+            video = video,
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            onShare = onShare,
+            onDetails = onDetails,
+            onRemove = onRemove,
+            onDeletePermanently = onDeletePermanently,
+        )
     }
 }
 
@@ -495,6 +602,8 @@ internal fun VideoThumbnail(
     video: LocalVideo,
     loader: LocalVideoThumbnailLoader,
     modifier: Modifier = Modifier,
+    showFavoriteBadge: Boolean = true,
+    showDurationBadge: Boolean = true,
 ) {
     val thumbnailState by produceState(
         initialValue = ThumbnailUiState(),
@@ -560,7 +669,7 @@ internal fun VideoThumbnail(
             }
         }
 
-        if (video.isFavorite) {
+        if (showFavoriteBadge && video.isFavorite) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
