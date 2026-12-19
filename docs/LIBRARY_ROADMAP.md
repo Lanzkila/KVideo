@@ -330,11 +330,11 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 ### L1 — Screen hierarchy and navigation [WIP]
 - [x] Library destination exists with header, import actions, search, filters and sort/layout controls.
 - [x] Library is split into Local Files and Online collection tabs; Online is reserved for items added from the future Network destination.
-- [ ] Verify both tabs keep their independent states and the selected tab survives main-navigation changes.
+- [x] Preserve Library tabs and destination screen state when switching primary destinations; verify on device.
 - [x] List, Grid and folder-index views exist.
-- [ ] Refine top-to-bottom hierarchy for compact phones.
-- [ ] Add correct parent/child folder breadcrumbs.
-- [ ] Preserve scroll and navigation state when entering playback and returning.
+- [x] Reflow Library header and import actions for compact phone widths.
+- [x] Navigate root and nested folders with parent breadcrumbs.
+- [x] Save Library destination state and list/grid scroll state across primary-navigation changes.
 - [ ] Verify no controls are crowded, clipped or hidden by system/navigation insets.
 
 ### L2 — Individual import and permissions [WIP]
@@ -346,6 +346,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Multi-document video picker.
 - [x] Best-effort persistable read permission.
 - [x] Metadata inspection off the main thread.
+- [x] Report partial metadata-inspection failures after batch import.
 - [ ] Test zero/single/multiple selection and provider-specific failures.
 - [ ] Harden duplicate import and permission cleanup.
 - [ ] Show actionable partial-import results.
@@ -356,29 +357,29 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Bounded traversal, progress and cancellation.
 - [x] Incomplete scans preserve previous records.
 - [ ] Test revoked grants, changed tree URI, inaccessible folders, cancellation and truncation.
-- [ ] Verify nested folder counts, paths and breadcrumb navigation.
+- [x] Aggregate nested folder counts and test immediate-child paths and breadcrumbs.
 - [ ] Audit permission release when items/sources are removed.
 
 ### L4 — Catalog and metadata [WIP]
 - [x] Local video model contains the core metadata and playback fields.
 - [x] Metadata inspector handles optional values.
+- [x] Details show source type, folder, added date, favorite status, last-played and resume position.
 - [ ] Add stale/unavailable states and a safe reinspection action.
 - [ ] Verify malformed provider results and metadata failures.
 - [ ] Confirm stable ordering for unknown/equal metadata values.
 
 ### L5 — Search, filters and sorting [WIP]
-- [x] Search by display name.
-- [x] All, Recent, Continue Watching and Folders filters.
-- [x] Name, last-played, size and duration sorting.
-- [ ] Verify exact semantics for Recent and Continue Watching.
-- [ ] Add deterministic tie-breaks.
+- [x] Search by display name, folder path and MIME/format.
+- [x] All, Recent, Continue Watching, Favorites and Folders filters.
+- [x] Name, last-played, size, duration and added-date sorting.
+- [x] Deterministic tie-break rules for equal sort values.
+- [ ] Verify exact semantics for Recent and Continue Watching on device.
 - [ ] Verify search/filter/folder combinations and no-result states.
-- [ ] Add more filters only after the core set passes acceptance.
 
 ### L6 — List, Grid and details [WIP]
 - [x] List and adaptive Grid.
 - [x] Thumbnail cards and metadata line.
-- [x] Media details dialog.
+- [x] Media details dialog includes source, added date and favorite status.
 - [ ] Polish thumbnail fallback and unavailable-media presentation.
 - [ ] Verify compact-screen card density and tablet columns.
 - [ ] Refine secondary actions so cards remain uncluttered.
@@ -389,13 +390,18 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Bulk Queue and bulk removal with confirmation.
 - [x] Individual removal with confirmation.
 - [x] Original phone files are retained.
+- [x] Favorite state is persisted and kept in sync with Queue entries.
+- [x] Restore action is available for device videos hidden from Local Files.
 - [ ] Test selection after search/filter/folder changes and after data refresh.
 - [ ] Improve action feedback and failure handling.
 - [ ] Verify Queue remains consistent after every Library removal path.
 
-### L8 — Persistence and migration [TODO]
-- [ ] Add explicit stored-data schema version and validation.
-- [ ] Add recoverable handling for malformed or partially corrupted data.
+### L8 — Persistence and migration [WIP]
+- [x] Persist Library tab, search, filter, sort, layout and active-folder preferences.
+- [x] Keep the current SharedPreferences JSON format compatible with existing installs.
+- [x] Keep a previous valid JSON backup for the Local Files catalog, Queue and folder sources; restore it when the active value is malformed.
+- [ ] Add explicit stored-data schema version and field-by-field validation.
+- [ ] Add automated tests for backup recovery and malformed records.
 - [ ] Benchmark current SharedPreferences JSON with large libraries.
 - [ ] Decide whether and when Room is justified.
 - [ ] If migrating, implement and test idempotent migration without data loss.
@@ -403,6 +409,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 
 ### L9 — Thumbnail and large-library performance [WIP]
 - [x] Bounded thumbnail decode and 16 MB LRU cache.
+- [x] Aggregate folder counts in one pass per source instead of rescanning the full catalog for every folder.
 - [ ] Add reliable in-flight request deduplication and cancellation.
 - [ ] Add cache invalidation for changed or replaced media.
 - [ ] Profile 500, 1,000 and 2,000-item libraries.
@@ -418,7 +425,8 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 
 ### L11 — Automated tests and device acceptance [WIP]
 - [x] Existing unit tests cover local-video filtering and version metadata.
-- [ ] Add unit tests for sorting, Continue Watching thresholds and folder-entry aggregation.
+- [x] Add unit tests for Favorites, metadata search, deterministic sorting, folder hierarchy, child labels and folder-count aggregation.
+- [ ] Add tests for persistence backup recovery, scanner failures and permission lifecycle.
 - [ ] Add persistence serialization, corrupted-data and migration tests.
 - [ ] Add scanner tests for duplicate URIs, depth/count limits, partial failures and cancellation.
 - [ ] Add UI tests for import entry points, filters, sorting, List/Grid, folders, selection and confirmations.
