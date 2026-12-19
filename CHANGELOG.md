@@ -30,6 +30,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- hide MediaStore items outside current permission scope ([3022a20](https://github.com/Lanzkila/KVideo/commit/3022a20))
 - disable folder actions during device media scan ([1efa545](https://github.com/Lanzkila/KVideo/commit/1efa545))
 - correct MediaStore folder separator normalization ([c656ea0](https://github.com/Lanzkila/KVideo/commit/c656ea0))
 - serialize hidden media identifiers safely ([cd75a38](https://github.com/Lanzkila/KVideo/commit/cd75a38))
