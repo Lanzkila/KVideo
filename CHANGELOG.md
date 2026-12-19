@@ -81,6 +81,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - extract Library screen module ([db4d3d3](https://github.com/Lanzkila/KVideo/commit/db4d3d3))
 
 **Tests**
+- compare MIME-filter result with updated video ([5f481ff](https://github.com/Lanzkila/KVideo/commit/5f481ff))
 - cover deterministic sorting rules ([e6d036a](https://github.com/Lanzkila/KVideo/commit/e6d036a))
 - verify folder count aggregation and child labels ([b20eb80](https://github.com/Lanzkila/KVideo/commit/b20eb80))
 - compare sorted added-date records correctly ([a361f78](https://github.com/Lanzkila/KVideo/commit/a361f78))
