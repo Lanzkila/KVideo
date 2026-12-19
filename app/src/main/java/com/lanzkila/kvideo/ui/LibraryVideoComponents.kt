@@ -203,8 +203,10 @@ internal fun LocalVideoGridCard(
                     Text(if (isPlaying) "Main semula" else "Main")
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     TextButton(onClick = onQueue) { Text("Queue") }
                     TextButton(onClick = onToggleFavorite) {
