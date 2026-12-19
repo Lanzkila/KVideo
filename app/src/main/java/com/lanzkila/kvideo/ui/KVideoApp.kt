@@ -214,6 +214,9 @@ fun KVideoApp(
     var isMediaScanInProgress by remember {
         mutableStateOf(false)
     }
+    var accessibleMediaStoreUris by remember {
+        mutableStateOf<Set<String>>(emptySet())
+    }
     var mediaScanJob by remember {
         mutableStateOf<Job?>(null)
     }
@@ -231,6 +234,7 @@ fun KVideoApp(
 
         mediaScanJob = coroutineScope.launch {
             isMediaScanInProgress = true
+            accessibleMediaStoreUris = emptySet()
             try {
                 val result = localMediaScanner.scan()
                 val hiddenUris = libraryStore.loadHiddenMediaStoreUris()
@@ -239,8 +243,9 @@ fun KVideoApp(
                     .filter { it.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI }
                     .associateBy(LocalVideo::uri)
                 val incomingUris = visibleVideos.mapTo(HashSet(), LocalVideo::uri)
+                accessibleMediaStoreUris = incomingUris
 
-                if (access == LocalMediaAccess.FULL && !result.wasTruncated) {
+                if (access != LocalMediaAccess.DENIED && !result.wasTruncated) {
                     val staleUris = currentSourceVideos.keys - incomingUris
                     if (staleUris.isNotEmpty()) {
                         library.removeAll { it.uri in staleUris }
@@ -291,6 +296,12 @@ fun KVideoApp(
                 libraryStore.saveFolders(folders.toList())
                 libraryStore.save(library.toList())
 
+                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI &&
+                    selectedVideo?.uri !in incomingUris
+                ) {
+                    selectedVideo = null
+                }
+
                 libraryNotice = buildString {
                     append("${visibleVideos.size} video boleh diakses.")
                     if (access == LocalMediaAccess.SELECTED) {
@@ -305,8 +316,16 @@ fun KVideoApp(
                 throw cancelled
             } catch (_: SecurityException) {
                 localMediaAccess = getLocalMediaAccess(context)
+                accessibleMediaStoreUris = emptySet()
+                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                    selectedVideo = null
+                }
                 libraryNotice = "Akses video telah berubah. Semak kebenaran Local Files."
             } catch (_: Exception) {
+                accessibleMediaStoreUris = emptySet()
+                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                    selectedVideo = null
+                }
                 libraryNotice = "Video peranti tidak dapat diimbas. Cuba semula selepas menyemak kebenaran."
             } finally {
                 isMediaScanInProgress = false
@@ -335,6 +354,10 @@ fun KVideoApp(
             libraryTabName == LibraryTab.LOCAL_FILES.name
         ) {
             if (currentAccess == LocalMediaAccess.DENIED) {
+                accessibleMediaStoreUris = emptySet()
+                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                    selectedVideo = null
+                }
                 if (!libraryStore.hasShownLocalMediaAccessIntro()) {
                     showLocalMediaPermissionDialog = true
                     libraryStore.markLocalMediaAccessIntroShown()
@@ -730,6 +753,15 @@ fun KVideoApp(
         libraryStore.saveQueue(emptyList())
     }
 
+    val visibleLibraryForUi = library.filter { video ->
+        video.folderTreeUri != LOCAL_MEDIA_STORE_TREE_URI ||
+            video.uri in accessibleMediaStoreUris
+    }
+    val visibleQueueForUi = queue.filter { video ->
+        video.folderTreeUri != LOCAL_MEDIA_STORE_TREE_URI ||
+            video.uri in accessibleMediaStoreUris
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavigationRail = maxWidth >= 840.dp
 
@@ -767,12 +799,12 @@ fun KVideoApp(
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
                         onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
-                        library = library,
+                        library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
                         folderScanProgress = folderScanProgress,
                         isFolderScanning = folderScanJob?.isActive == true,
-                        queue = queue,
+                        queue = visibleQueueForUi,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
@@ -831,12 +863,12 @@ fun KVideoApp(
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
                         onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
-                        library = library,
+                        library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
                         folderScanProgress = folderScanProgress,
                         isFolderScanning = folderScanJob?.isActive == true,
-                        queue = queue,
+                        queue = visibleQueueForUi,
                         selectedVideo = selectedVideo,
                         playbackError = playbackError,
                         searchQuery = searchQuery,
