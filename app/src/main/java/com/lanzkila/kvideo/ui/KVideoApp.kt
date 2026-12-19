@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
@@ -102,6 +103,7 @@ import com.lanzkila.kvideo.model.LocalFolderEntry
 import com.lanzkila.kvideo.model.buildLocalFolderEntries
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.filterLocalVideos
+import com.lanzkila.kvideo.model.findVisibleLocalFolders
 import com.lanzkila.kvideo.model.sortLocalVideos
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -811,14 +813,22 @@ private fun LibraryScreen(
         }
     }
     val activeFolder = folderEntries.firstOrNull { it.id == activeFolderId }
-    val filteredVideos = if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
-        library.filter { video ->
-            video.folderTreeUri == activeFolder.treeUri &&
-                (video.folderPath == activeFolder.folderPath ||
-                    video.folderPath.startsWith("${activeFolder.folderPath}/"))
-        }.filter { video ->
-            searchQuery.isBlank() ||
-                video.displayName.contains(searchQuery.trim(), ignoreCase = true)
+    val visibleFolders = if (filter == LibraryFilter.FOLDERS) {
+        findVisibleLocalFolders(folderEntries, activeFolder)
+    } else {
+        emptyList()
+    }
+    val filteredVideos = if (filter == LibraryFilter.FOLDERS) {
+        if (activeFolder == null) {
+            emptyList()
+        } else {
+            library.filter { video ->
+                video.folderTreeUri == activeFolder.treeUri &&
+                    video.folderPath == activeFolder.folderPath
+            }.filter { video ->
+                searchQuery.isBlank() ||
+                    video.displayName.contains(searchQuery.trim(), ignoreCase = true)
+            }
         }
     } else {
         filterLocalVideos(library, searchQuery, filter)
@@ -1072,52 +1082,181 @@ private fun LibraryScreen(
         }
 
         if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
-            TextButton(onClick = { activeFolderId = null }) {
-                Text("Semua folder")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { activeFolderId = null }) {
+                    Text("All folders")
+                }
+                val pathSegments = activeFolder.folderPath
+                    .split('/')
+                    .filter(String::isNotBlank)
+                pathSegments.forEachIndexed { index, segment ->
+                    Text(
+                        text = "›",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val breadcrumbPath = pathSegments
+                        .take(index + 1)
+                        .joinToString("/")
+                    val breadcrumbFolder = folderEntries.firstOrNull { entry ->
+                        entry.treeUri == activeFolder.treeUri &&
+                            entry.folderPath == breadcrumbPath
+                    }
+                    TextButton(
+                        onClick = { activeFolderId = breadcrumbFolder?.id },
+                    ) {
+                        Text(segment)
+                    }
+                }
             }
         }
 
-        if (showFolderIndex) {
-            if (folderEntries.isEmpty()) {
-                EmptyFoldersState(onImportFolder = onImportFolder)
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(folderEntries, key = LocalFolderEntry::id) { folderEntry ->
-                        FolderRow(
-                            folderPath = folderEntry,
-                            onOpen = { activeFolderId = folderEntry.id },
-                            onRescan = { onRescanFolder(folderEntry.treeUri) },
-                            onRemove = { folderToRemove = folderEntry },
-                            isScanning = isFolderScanning,
-                        )
+        if (filter == LibraryFilter.FOLDERS) {
+            when {
+                showFolderIndex && visibleFolders.isEmpty() -> {
+                    EmptyFoldersState(onImportFolder = onImportFolder)
+                }
+
+                activeFolder != null &&
+                    visibleFolders.isEmpty() &&
+                    visibleVideos.isEmpty() -> {
+                    EmptyFolderContentsState(
+                        folderName = activeFolder.displayName.substringAfterLast('/'),
+                    )
+                }
+
+                layout == LibraryLayout.GRID -> {
+                    LazyVerticalGrid(
+                        modifier = Modifier.weight(1f),
+                        columns = GridCells.Adaptive(minSize = 164.dp),
+                        contentPadding = PaddingValues(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (visibleFolders.isNotEmpty()) {
+                            item(
+                                key = "library-folder-heading",
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                Text(
+                                    text = if (activeFolder == null) "Folder sumber" else "Subfolder",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                            items(
+                                items = visibleFolders,
+                                key = LocalFolderEntry::id,
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) { folderEntry ->
+                                FolderRow(
+                                    folderPath = folderEntry,
+                                    onOpen = { activeFolderId = folderEntry.id },
+                                    onRescan = { onRescanFolder(folderEntry.treeUri) },
+                                    onRemove = { folderToRemove = folderEntry },
+                                    isScanning = isFolderScanning,
+                                )
+                            }
+                        }
+                        if (visibleVideos.isNotEmpty()) {
+                            item(
+                                key = "library-folder-videos-heading",
+                                span = { GridItemSpan(maxLineSpan) },
+                            ) {
+                                Text(
+                                    text = "Video",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                            items(
+                                items = visibleVideos,
+                                key = LocalVideo::uri,
+                            ) { video ->
+                                LocalVideoGridCard(
+                                    video = video,
+                                    isPlaying = selectedVideo?.uri == video.uri,
+                                    onPlay = { onPlayVideo(video) },
+                                    onQueue = { onAddToQueue(video) },
+                                    onRemove = { videoToRemove = video },
+                                    onDetails = { detailsVideo = video },
+                                    selectionMode = selectionMode,
+                                    isSelected = video.uri in selectedUris,
+                                    onToggleSelection = { selected ->
+                                        setSelection(video.uri, selected)
+                                    },
+                                    thumbnailLoader = thumbnailLoader,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (visibleFolders.isNotEmpty()) {
+                            item(key = "library-folder-heading") {
+                                Text(
+                                    text = if (activeFolder == null) "Folder sumber" else "Subfolder",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                            items(
+                                items = visibleFolders,
+                                key = LocalFolderEntry::id,
+                            ) { folderEntry ->
+                                FolderRow(
+                                    folderPath = folderEntry,
+                                    onOpen = { activeFolderId = folderEntry.id },
+                                    onRescan = { onRescanFolder(folderEntry.treeUri) },
+                                    onRemove = { folderToRemove = folderEntry },
+                                    isScanning = isFolderScanning,
+                                )
+                            }
+                        }
+                        if (visibleVideos.isNotEmpty()) {
+                            item(key = "library-folder-videos-heading") {
+                                Text(
+                                    text = "Video",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                            items(
+                                items = visibleVideos,
+                                key = LocalVideo::uri,
+                            ) { video ->
+                                LocalVideoRow(
+                                    video = video,
+                                    isPlaying = selectedVideo?.uri == video.uri,
+                                    onPlay = { onPlayVideo(video) },
+                                    onQueue = { onAddToQueue(video) },
+                                    onRemove = { videoToRemove = video },
+                                    onDetails = { detailsVideo = video },
+                                    selectionMode = selectionMode,
+                                    isSelected = video.uri in selectedUris,
+                                    onToggleSelection = { selected ->
+                                        setSelection(video.uri, selected)
+                                    },
+                                    thumbnailLoader = thumbnailLoader,
+                                )
+                            }
+                        }
                     }
                 }
             }
         } else if (visibleVideos.isEmpty()) {
-            if (filter == LibraryFilter.FOLDERS && activeFolder != null) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    EmptyLibraryState(
-                        hasVideos = false,
-                        filter = filter,
-                        onImportVideos = onImportVideos,
-                        onImportFolder = onImportFolder,
-                    )
-                }
-            } else {
-                EmptyLibraryState(
-                    hasVideos = library.isNotEmpty(),
-                    filter = filter,
-                    onImportVideos = onImportVideos,
-                    onImportFolder = onImportFolder,
-                )
-            }
+            EmptyLibraryState(
+                hasVideos = library.isNotEmpty(),
+                filter = filter,
+                onImportVideos = onImportVideos,
+                onImportFolder = onImportFolder,
+            )
         } else if (layout == LibraryLayout.GRID) {
             LazyVerticalGrid(
                 modifier = Modifier.weight(1f),
@@ -1262,6 +1401,29 @@ private fun LibraryScreen(
                     Text("Batal")
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun EmptyFolderContentsState(
+    folderName: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = folderName,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = "Folder ini tiada video atau subfolder yang disokong.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
