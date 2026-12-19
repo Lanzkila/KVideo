@@ -1,5 +1,6 @@
 package com.lanzkila.kvideo.ui
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -662,6 +663,45 @@ fun KVideoApp(
     val addToQueue: (LocalVideo) -> Unit = { video ->
         addVideosToQueue(listOf(video))
     }
+    val shareVideos: (List<LocalVideo>) -> Unit = { videos ->
+        val uniqueVideos = videos.distinctBy(LocalVideo::uri)
+        val shareUris = uniqueVideos.mapNotNull { video ->
+            runCatching { Uri.parse(video.uri) }.getOrNull()
+        }
+        if (shareUris.isEmpty()) {
+            libraryNotice = "Tiada video yang boleh dikongsi."
+        } else {
+            val mimeTypes = uniqueVideos.mapNotNull(LocalVideo::mimeType).distinct()
+            val shareIntent = if (shareUris.size == 1) {
+                Intent(Intent.ACTION_SEND)
+            } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE)
+            }.apply {
+                type = mimeTypes.singleOrNull() ?: "video/*"
+                if (shareUris.size == 1) {
+                    putExtra(Intent.EXTRA_STREAM, shareUris.first())
+                } else {
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(shareUris))
+                }
+                clipData = ClipData.newUri(
+                    context.contentResolver,
+                    uniqueVideos.first().displayName,
+                    shareUris.first(),
+                ).apply {
+                    shareUris.drop(1).forEach { uri ->
+                        addItem(ClipData.Item(uri))
+                    }
+                }
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+
+            runCatching {
+                context.startActivity(Intent.createChooser(shareIntent, "Kongsi video"))
+            }.onFailure {
+                libraryNotice = "Tiada aplikasi yang tersedia untuk berkongsi video."
+            }
+        }
+    }
     val toggleFavorite: (LocalVideo) -> Unit = { video ->
         val updatedIndex = library.indexOfFirst { it.uri == video.uri }
         if (updatedIndex >= 0) {
@@ -839,6 +879,7 @@ fun KVideoApp(
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
                         onToggleFavorite = toggleFavorite,
+                        onShareVideos = shareVideos,
                         library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -909,6 +950,7 @@ fun KVideoApp(
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
                         onToggleFavorite = toggleFavorite,
+                        onShareVideos = shareVideos,
                         library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -984,6 +1026,7 @@ private fun DestinationContent(
     hiddenMediaCount: Int,
     onRestoreHiddenVideos: () -> Unit,
     onToggleFavorite: (LocalVideo) -> Unit,
+    onShareVideos: (List<LocalVideo>) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -1021,6 +1064,7 @@ private fun DestinationContent(
             hiddenMediaCount = hiddenMediaCount,
             onRestoreHiddenVideos = onRestoreHiddenVideos,
             onToggleFavorite = onToggleFavorite,
+            onShareVideos = onShareVideos,
             library = library,
             folders = folders,
             libraryNotice = libraryNotice,
