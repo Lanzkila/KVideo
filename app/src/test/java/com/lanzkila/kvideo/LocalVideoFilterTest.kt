@@ -249,7 +249,7 @@ class LocalVideoFilterTest {
             videos[2].copy(addedAtMs = 200L),
         )
         assertEquals(
-            listOf(videos[2], videos[1], videos[0]),
+            listOf(entries[2], entries[1], entries[0]),
             sortLocalVideos(entries, LibrarySort.ADDED),
         )
     }
