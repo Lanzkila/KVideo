@@ -334,6 +334,7 @@ fun KVideoApp(
 
     LaunchedEffect(permissionRefreshKey) {
         val currentAccess = getLocalMediaAccess(context)
+        val accessChanged = currentAccess != localMediaAccess
         localMediaAccess = currentAccess
 
         if (currentAccess == LocalMediaAccess.DENIED) {
@@ -342,12 +343,20 @@ fun KVideoApp(
             if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
                 selectedVideo = null
             }
-        } else if (
-            destinationName == AppDestination.LIBRARY.name &&
-            libraryTabName == LibraryTab.LOCAL_FILES.name ||
-            destinationName == AppDestination.QUEUE.name
-        ) {
-            refreshLocalMedia(currentAccess)
+        } else {
+            if (accessChanged) {
+                accessibleMediaStoreUris = emptySet()
+                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                    selectedVideo = null
+                }
+            }
+            if (
+                destinationName == AppDestination.LIBRARY.name &&
+                libraryTabName == LibraryTab.LOCAL_FILES.name ||
+                destinationName == AppDestination.QUEUE.name
+            ) {
+                refreshLocalMedia(currentAccess)
+            }
         }
     }
 
