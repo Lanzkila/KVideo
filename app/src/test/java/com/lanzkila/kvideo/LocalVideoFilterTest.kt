@@ -214,6 +214,75 @@ class LocalVideoFilterTest {
     }
 
     @Test
+    fun visibleFolderNamesUseOnlyTheirCurrentLevelName() {
+        val root = com.lanzkila.kvideo.model.LocalFolderEntry(
+            id = "tree::Movies",
+            treeUri = "tree",
+            folderPath = "Movies",
+            displayName = "Movies",
+            videoCount = 5,
+            isRoot = true,
+        )
+        val children = listOf(
+            root,
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree::Movies/Series",
+                treeUri = "tree",
+                folderPath = "Movies/Series",
+                displayName = "Movies/Series",
+                videoCount = 3,
+                isRoot = false,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree::Movies/Series/Season 1",
+                treeUri = "tree",
+                folderPath = "Movies/Series/Season 1",
+                displayName = "Movies/Series/Season 1",
+                videoCount = 2,
+                isRoot = false,
+            ),
+        )
+
+        assertEquals(
+            listOf("Series"),
+            findVisibleLocalFolders(children, root).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun folderEntryCountsAreAggregatedOncePerParentPath() {
+        val folder = LocalFolder("tree", "Movies")
+        val entries = buildLocalFolderEntries(
+            folders = listOf(folder),
+            videos = listOf(
+                LocalVideo(
+                    uri = "video-1",
+                    displayName = "Episode 1",
+                    folderPath = "Movies/Series/Season 1",
+                    folderTreeUri = "tree",
+                ),
+                LocalVideo(
+                    uri = "video-2",
+                    displayName = "Episode 2",
+                    folderPath = "Movies/Series/Season 1",
+                    folderTreeUri = "tree",
+                ),
+                LocalVideo(
+                    uri = "video-3",
+                    displayName = "Trailer",
+                    folderPath = "Movies/Trailers",
+                    folderTreeUri = "tree",
+                ),
+            ),
+        )
+
+        assertEquals(3, entries.single { it.isRoot }.videoCount)
+        assertEquals(2, entries.single { it.folderPath == "Movies/Series" }.videoCount)
+        assertEquals(2, entries.single { it.folderPath == "Movies/Series/Season 1" }.videoCount)
+        assertEquals(1, entries.single { it.folderPath == "Movies/Trailers" }.videoCount)
+    }
+
+    @Test
     fun queryMatchesFolderPathAndMimeType() {
         assertEquals(
             listOf(videos[1]),
