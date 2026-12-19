@@ -3,7 +3,10 @@ package com.lanzkila.kvideo.ui
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
@@ -198,17 +203,39 @@ internal fun LibraryScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column {
-                Text("Library", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    text = if (libraryTab == LibraryTab.LOCAL_FILES) {
-                        "${displayedVideoCount} video dipaparkan"
-                    } else {
-                        "Koleksi video daripada Network"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text("Library", style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        text = if (libraryTab == LibraryTab.LOCAL_FILES) {
+                            "${library.size} video dalam koleksi"
+                        } else {
+                            "Koleksi video daripada Network"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (libraryTab == LibraryTab.LOCAL_FILES) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        shape = CircleShape,
+                    ) {
+                        Text(
+                            text = displayedVideoCount.toString(),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
             }
             if (libraryTab == LibraryTab.LOCAL_FILES) {
                 Row(
@@ -264,43 +291,79 @@ internal fun LibraryScreen(
         if (libraryTab == LibraryTab.LOCAL_FILES) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    containerColor = if (localMediaAccess == LocalMediaAccess.DENIED) {
+                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.48f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
                 ),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = when (localMediaAccess) {
-                            LocalMediaAccess.FULL -> "Akses semua video diaktifkan"
-                            LocalMediaAccess.SELECTED -> "Akses video terpilih"
-                            LocalMediaAccess.DENIED -> "Akses video belum diberi"
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = when (localMediaAccess) {
-                            LocalMediaAccess.FULL ->
-                                "KVideo boleh memaparkan video yang dikesan pada peranti."
-                            LocalMediaAccess.SELECTED ->
-                                "Hanya video yang dipilih melalui dialog Android akan dipaparkan. Kau boleh pilih semula akses bila-bila masa."
-                            LocalMediaAccess.DENIED ->
-                                "Benarkan akses video untuk mengimbas koleksi peranti. Import manual melalui pemilih Android masih tersedia."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_info_outline),
+                            contentDescription = null,
+                            tint = if (localMediaAccess == LocalMediaAccess.DENIED) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = when (localMediaAccess) {
+                                    LocalMediaAccess.FULL -> "Akses semua video aktif"
+                                    LocalMediaAccess.SELECTED -> "Akses video terpilih"
+                                    LocalMediaAccess.DENIED -> "Akses video belum diberi"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                text = when (localMediaAccess) {
+                                    LocalMediaAccess.FULL ->
+                                        "Video peranti akan disegerakkan ke Local Files."
+                                    LocalMediaAccess.SELECTED ->
+                                        "Hanya video yang dibenarkan Android akan dipaparkan."
+                                    LocalMediaAccess.DENIED ->
+                                        "Import manual masih boleh digunakan tanpa akses MediaStore."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+
                     if (isMediaScanInProgress) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(
-                            text = "Mengimbas video pada peranti…",
+                            text = "Mengimbas video peranti…",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         if (localMediaAccess == LocalMediaAccess.DENIED) {
                             Button(onClick = onRequestLocalMediaAccess) {
                                 Text("Benarkan akses")
@@ -337,13 +400,13 @@ internal fun LibraryScreen(
                                 Text("Imbas semula")
                             }
                         }
-                    }
-                    if (hiddenMediaCount > 0) {
-                        TextButton(
-                            onClick = onRestoreHiddenVideos,
-                            enabled = !isMediaScanInProgress,
-                        ) {
-                            Text("Pulihkan $hiddenMediaCount video tersembunyi")
+                        if (hiddenMediaCount > 0) {
+                            TextButton(
+                                onClick = onRestoreHiddenVideos,
+                                enabled = !isMediaScanInProgress,
+                            ) {
+                                Text("Pulihkan $hiddenMediaCount video")
+                            }
                         }
                     }
                 }
@@ -359,15 +422,22 @@ internal fun LibraryScreen(
             modifier = Modifier.fillMaxWidth(),
             value = searchQuery,
             onValueChange = onSearchChange,
-            label = { Text("Cari nama, folder atau format") },
+            label = { Text("Cari video") },
+            placeholder = { Text("Nama, folder atau format") },
             trailingIcon = {
                 if (searchQuery.isNotBlank()) {
-                    TextButton(onClick = { onSearchChange("") }) {
+                    TextButton(
+                        onClick = { onSearchChange("") },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Kosongkan carian"
+                        },
+                    ) {
                         Text("Padam")
                     }
                 }
             },
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
         )
 
         if (isFolderScanning) {
@@ -388,11 +458,18 @@ internal fun LibraryScreen(
         }
 
         if (!libraryNotice.isNullOrBlank()) {
-            Text(
-                text = libraryNotice.orEmpty(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ) {
+                Text(
+                    text = libraryNotice.orEmpty(),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
 
         Row(
@@ -469,7 +546,12 @@ internal fun LibraryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Box {
-                TextButton(onClick = { sortMenuExpanded = true }) {
+                TextButton(
+                    onClick = { sortMenuExpanded = true },
+                    modifier = Modifier.semantics {
+                        contentDescription = "Susun video, pilihan semasa ${sort.label}"
+                    },
+                ) {
                     Text("Susun: ${sort.label}")
                 }
                 DropdownMenu(
@@ -493,6 +575,13 @@ internal fun LibraryScreen(
                         LibraryLayout.GRID.name
                     } else {
                         LibraryLayout.LIST.name
+                    }
+                },
+                modifier = Modifier.semantics {
+                    contentDescription = if (layout == LibraryLayout.LIST) {
+                        "Tukar kepada paparan grid"
+                    } else {
+                        "Tukar kepada paparan senarai"
                     }
                 },
             ) {
@@ -572,13 +661,17 @@ internal fun LibraryScreen(
         if (filter == LibraryFilter.FOLDERS) {
             when {
                 showFolderIndex && visibleFolders.isEmpty() -> {
-                    EmptyFoldersState(onImportFolder = onImportFolder)
+                    EmptyFoldersState(
+                        modifier = Modifier.weight(1f),
+                        onImportFolder = onImportFolder,
+                    )
                 }
 
                 activeFolder != null &&
                     visibleFolders.isEmpty() &&
                     visibleVideos.isEmpty() -> {
                     EmptyFolderContentsState(
+                        modifier = Modifier.weight(1f),
                         folderName = activeFolder.displayName.substringAfterLast('/'),
                     )
                 }
@@ -714,10 +807,16 @@ internal fun LibraryScreen(
             }
         } else if (visibleVideos.isEmpty()) {
             EmptyLibraryState(
+                modifier = Modifier.weight(1f),
                 hasVideos = library.isNotEmpty(),
                 filter = filter,
                 onImportVideos = onImportVideos,
                 onImportFolder = onImportFolder,
+                onResetView = {
+                    filterName = LibraryFilter.ALL.name
+                    activeFolderId = null
+                    onSearchChange("")
+                },
             )
         } else if (layout == LibraryLayout.GRID) {
             LazyVerticalGrid(
@@ -877,21 +976,28 @@ internal fun LibraryScreen(
 
 @Composable
 private fun EmptyFolderContentsState(
+    modifier: Modifier = Modifier,
     folderName: String,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_video_thumbnail_placeholder),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
         Text(
             text = folderName,
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "Folder ini tiada video atau subfolder yang disokong.",
+            text = "Folder ini belum mempunyai video atau subfolder yang disokong.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -902,31 +1008,38 @@ private fun EmptyFolderContentsState(
 private fun OnlineLibraryEmptyState(
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_nav_online),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
-        )
-        Text(
-            text = "Belum ada video online",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = "Video yang disimpan daripada tab Network akan dikumpulkan di sini.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_nav_online),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(48.dp),
+            )
+            Text(
+                text = "Belum ada video online",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = "Video yang disimpan daripada Network akan muncul di sini. Sumber online akan ditambah dalam fasa Network.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
-
 @Composable
 private fun FolderRow(
     folderPath: LocalFolderEntry,
@@ -943,11 +1056,18 @@ private fun FolderRow(
         hasPersistedReadPermission(context, folderPath.treeUri)
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -1002,23 +1122,33 @@ private fun FolderRow(
 }
 
 @Composable
-private fun EmptyFoldersState(onImportFolder: () -> Unit) {
+private fun EmptyFoldersState(
+    modifier: Modifier = Modifier,
+    onImportFolder: () -> Unit,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(22.dp),
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_info_outline),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(44.dp),
+            )
             Text("Belum ada folder", style = MaterialTheme.typography.titleLarge)
             Text(
-                "Pilih satu folder untuk menambah video secara berkumpulan.",
+                "Pilih folder untuk mengumpulkan video dan subfolder daripada satu lokasi.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1031,24 +1161,33 @@ private fun EmptyFoldersState(onImportFolder: () -> Unit) {
 
 @Composable
 private fun EmptyLibraryState(
+    modifier: Modifier = Modifier,
     hasVideos: Boolean,
     filter: LibraryFilter,
     onImportVideos: () -> Unit,
     onImportFolder: () -> Unit,
+    onResetView: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(22.dp),
+                .padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_video_thumbnail_placeholder),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(52.dp),
+            )
             Text(
                 text = when {
                     !hasVideos -> "Library masih kosong"
@@ -1062,22 +1201,31 @@ private fun EmptyLibraryState(
             )
             Text(
                 text = if (!hasVideos) {
-                    "Benarkan akses untuk mengimbas video pada peranti, atau import video dan folder tertentu secara manual."
+                    "Import video atau folder, atau benarkan akses MediaStore untuk mengimbas koleksi peranti."
                 } else {
-                    "Cuba tukar kategori atau kata carian."
+                    "Cuba kata carian lain atau pulihkan paparan kepada semua video."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             if (!hasVideos) {
-                Button(
-                    onClick = if (filter == LibraryFilter.FOLDERS) onImportFolder else onImportVideos,
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(if (filter == LibraryFilter.FOLDERS) "Pilih folder" else "Pilih video")
+                    Button(onClick = onImportVideos) {
+                        Text("Tambah video")
+                    }
+                    OutlinedButton(onClick = onImportFolder) {
+                        Text("Tambah folder")
+                    }
+                }
+            } else {
+                OutlinedButton(onClick = onResetView) {
+                    Text("Papar semua video")
                 }
             }
         }
     }
 }
-
-

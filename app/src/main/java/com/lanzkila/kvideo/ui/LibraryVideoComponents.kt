@@ -2,6 +2,7 @@ package com.lanzkila.kvideo.ui
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kvideo.R
@@ -27,6 +30,7 @@ import com.lanzkila.kvideo.model.LOCAL_MEDIA_STORE_TREE_URI
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 
 @Composable
 internal fun LocalVideoRow(
@@ -44,26 +48,42 @@ internal fun LocalVideoRow(
     onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val cardShape = RoundedCornerShape(18.dp)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                isPlaying -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.30f)
+                else -> MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+        border = if (isPlaying || isSelected) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.82f))
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
+        },
+    ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 VideoThumbnail(
                     video = video,
                     loader = thumbnailLoader,
                     modifier = Modifier
-                        .width(116.dp)
-                        .height(76.dp),
+                        .width(124.dp)
+                        .height(82.dp),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -82,19 +102,34 @@ internal fun LocalVideoRow(
                                 onCheckedChange = onToggleSelection,
                                 modifier = Modifier.semantics {
                                     contentDescription = "Pilih ${video.displayName}"
+                                    stateDescription = if (isSelected) "Dipilih" else "Tidak dipilih"
                                 },
                             )
                         } else {
-                            IconButton(onClick = onDetails) {
+                            IconButton(
+                                onClick = onDetails,
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Maklumat ${video.displayName}"
+                                },
+                            ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_info_outline),
-                                    contentDescription = "Maklumat media",
-                                    modifier = Modifier.size(22.dp),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(21.dp),
                                 )
                             }
                         }
                     }
                     VideoMetadataLine(video)
+                    if (video.folderPath.isNotBlank()) {
+                        Text(
+                            text = video.folderPath,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (video.resumePositionMs > 0L) {
                         Text(
                             text = "Sambung dari ${formatDuration(video.resumePositionMs)}",
@@ -117,6 +152,7 @@ internal fun LocalVideoRow(
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Button(onClick = onPlay) {
                         Text(if (isPlaying) "Main semula" else "Main")
@@ -124,13 +160,33 @@ internal fun LocalVideoRow(
                     OutlinedButton(onClick = onQueue) {
                         Text("Queue")
                     }
-                    TextButton(onClick = onToggleFavorite) {
+                    TextButton(
+                        onClick = onToggleFavorite,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isFavorite) {
+                                "Buang ${video.displayName} daripada kegemaran"
+                            } else {
+                                "Simpan ${video.displayName} dalam kegemaran"
+                            }
+                            stateDescription = if (isFavorite) "Disimpan" else "Belum disimpan"
+                        },
+                    ) {
                         Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
                     }
-                    TextButton(onClick = onShare) {
+                    TextButton(
+                        onClick = onShare,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Kongsi ${video.displayName}"
+                        },
+                    ) {
                         Text("Kongsi")
                     }
-                    TextButton(onClick = onRemove) {
+                    TextButton(
+                        onClick = onRemove,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Keluarkan ${video.displayName} daripada Library"
+                        },
+                    ) {
                         Text("Buang")
                     }
                 }
@@ -155,10 +211,26 @@ internal fun LocalVideoGridCard(
     onToggleSelection: (Boolean) -> Unit,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val cardShape = RoundedCornerShape(18.dp)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = cardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f)
+                isPlaying -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.30f)
+                else -> MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+        border = if (isPlaying || isSelected) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.82f))
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f))
+        },
+    ) {
         Column(
             modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             VideoThumbnail(
                 video = video,
@@ -185,14 +257,20 @@ internal fun LocalVideoGridCard(
                         onCheckedChange = onToggleSelection,
                         modifier = Modifier.semantics {
                             contentDescription = "Pilih ${video.displayName}"
+                            stateDescription = if (isSelected) "Dipilih" else "Tidak dipilih"
                         },
                     )
                 } else {
-                    IconButton(onClick = onDetails) {
+                    IconButton(
+                        onClick = onDetails,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Maklumat ${video.displayName}"
+                        },
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_info_outline),
-                            contentDescription = "Maklumat media",
-                            modifier = Modifier.size(22.dp),
+                            contentDescription = null,
+                            modifier = Modifier.size(21.dp),
                         )
                     }
                 }
@@ -210,13 +288,34 @@ internal fun LocalVideoGridCard(
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = onQueue) { Text("Queue") }
-                    TextButton(onClick = onToggleFavorite) {
-                        Text(if (isFavorite) "★" else "☆")
+                    TextButton(
+                        onClick = onToggleFavorite,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isFavorite) {
+                                "Buang ${video.displayName} daripada kegemaran"
+                            } else {
+                                "Simpan ${video.displayName} dalam kegemaran"
+                            }
+                            stateDescription = if (isFavorite) "Disimpan" else "Belum disimpan"
+                        },
+                    ) {
+                        Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
                     }
-                    TextButton(onClick = onShare) { Text("Kongsi") }
-                    TextButton(onClick = onRemove) { Text("Buang") }
+                    TextButton(
+                        onClick = onShare,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Kongsi ${video.displayName}"
+                        },
+                    ) { Text("Kongsi") }
+                    TextButton(
+                        onClick = onRemove,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Keluarkan ${video.displayName} daripada Library"
+                        },
+                    ) { Text("Buang") }
                 }
             }
         }
@@ -332,37 +431,113 @@ private fun formatDateTime(timestampMs: Long): String {
     ).format(Date(timestampMs))
 }
 
+private data class ThumbnailUiState(
+    val bitmap: Bitmap? = null,
+    val isLoading: Boolean = true,
+)
+
 @Composable
 internal fun VideoThumbnail(
     video: LocalVideo,
     loader: LocalVideoThumbnailLoader,
     modifier: Modifier = Modifier,
 ) {
-    val bitmap by produceState<Bitmap?>(null, video.uri, loader) {
-        value = loader.load(video.uri)
+    val thumbnailState by produceState(
+        initialValue = ThumbnailUiState(),
+        key1 = video.uri,
+        key2 = loader,
+    ) {
+        value = try {
+            ThumbnailUiState(bitmap = loader.load(video.uri), isLoading = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            ThumbnailUiState(isLoading = false)
+        }
     }
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        val image = bitmap
-        if (image != null) {
-            Image(
-                bitmap = image.asImageBitmap(),
-                contentDescription = video.displayName,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Icon(
-                painter = painterResource(R.drawable.ic_video_thumbnail_placeholder),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(36.dp),
-            )
+        val image = thumbnailState.bitmap
+        when {
+            image != null -> {
+                Image(
+                    bitmap = image.asImageBitmap(),
+                    contentDescription = buildString {
+                        append("Pratonton video ${video.displayName}")
+                        if (video.durationMs > 0L) {
+                            append(", durasi ${formatDuration(video.durationMs)}")
+                        }
+                    },
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            thumbnailState.isLoading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            else -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_video_thumbnail_placeholder),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(34.dp),
+                    )
+                    Text(
+                        text = "Pratonton tiada",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        if (video.isFavorite) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp),
+                color = Color.Black.copy(alpha = 0.72f),
+                contentColor = Color(0xFFFFD166),
+                shape = RoundedCornerShape(7.dp),
+            ) {
+                Text(
+                    text = "★",
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+
+        if (video.durationMs > 0L) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp),
+                color = Color.Black.copy(alpha = 0.76f),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(6.dp),
+            ) {
+                Text(
+                    text = formatDuration(video.durationMs),
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
         }
     }
 }

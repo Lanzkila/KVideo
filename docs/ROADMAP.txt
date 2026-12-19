@@ -59,7 +59,8 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Folder scans show indeterminate progress with directory/video counts, support cancellation, check coroutine cancellation between entries, and report inaccessible directories or safety limits.
 - Folder source entries are keyed by persisted SAF tree URI, so identically named roots remain separate; removing a source after confirmation removes only its KVideo/Queue records and releases the persisted URI grant, never the source files.
 - Individual Library removal asks for confirmation and explicitly states that the original file is retained.
-- Remaining G2 work: thumbnail failure-state polish, a complete TalkBack/focus audit, responsive layout review and the deferred phone acceptance pass.
+- Implemented Library polish: distinct thumbnail loading/failure states, duration/favorite overlays, selected/playing card highlights, consistent theme/surfaces, actionable empty states, and TalkBack descriptions for item and view actions.
+- Remaining G2 work: complete TalkBack/focus audit, responsive review on compact/landscape/tablet layouts, scanner/provider edge-case acceptance and deferred phone test.
 - Network remains an explicitly labelled placeholder until the G4 source/resolver phase begins; the Library > Online tab currently shows an empty state and will receive saved items from Network later.
 - More remains a placeholder for history/settings/downloads until their backing modules exist.
 

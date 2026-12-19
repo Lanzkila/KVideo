@@ -1,7 +1,7 @@
 # KVideo Library — Dedicated Roadmap
 
 **Scope:** Android local-media Library only  
-**Current status:** L1–L7 and L9–L11 are [WIP]; L8 and L12 are [TODO]  
+**Current status:** L1–L11 are [WIP]; L12 is [TODO]  
 **Rule:** This document owns the Library work breakdown. The master roadmap tracks the overall project; this file tracks Library details.
 
 ---
@@ -380,10 +380,13 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] List and adaptive Grid.
 - [x] Thumbnail cards and metadata line.
 - [x] Media details dialog includes source, added date and favorite status.
-- [ ] Polish thumbnail fallback and unavailable-media presentation.
-- [ ] Verify compact-screen card density and tablet columns.
-- [ ] Refine secondary actions so cards remain uncluttered.
-- [ ] Persist user display preferences.
+- [x] Distinguish thumbnail loading from unavailable-media fallback; show duration and favorite overlays.
+- [x] Highlight playing/selected cards and unify List/Grid card surfaces, spacing and action styling.
+- [x] Provide separate empty, no-result, empty-folder and Online collection states with useful next actions.
+- [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
+- [x] Add TalkBack descriptions/state to details, selection, favorite, share, remove, search, sort and layout actions.
+- [x] Persist user display preferences.
+- [ ] Verify compact-screen card density and tablet columns on physical devices.
 
 ### L7 — Selection and Library actions [WIP]
 - [x] Multi-select visible videos.
@@ -418,7 +421,8 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [ ] Confirm memory remains bounded during rapid scrolling and navigation.
 
 ### L10 — Accessibility and responsive layout [WIP]
-- [x] Some item actions already have content descriptions.
+- [x] Add item-specific TalkBack descriptions and selected/favorite state for Library item actions.
+- [x] Add semantic descriptions for search clearing, sort selection and List/Grid switching.
 - [ ] Audit every interactive control with TalkBack.
 - [ ] Verify 48 dp targets, focus order and font scaling.
 - [ ] Test portrait, landscape, compact width and tablet width.

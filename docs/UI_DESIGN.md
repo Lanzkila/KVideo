@@ -34,8 +34,9 @@ The navigation bar may hide while immersive playback is active and return predic
 ### Library
 - Top app bar: title, search, sort/filter and import action.
 - Filters: All, Recent, Continue Watching, Favorites and hierarchical Folders.
-- Grid/list toggle with title, duration, resolution (when known), file size and playback status.
-- Empty states distinguish an empty library from an empty filter/search result.
+- Grid/list toggle with a consistent selected/playing state, title, duration badge, resolution (when known), file size and playback status.
+- Thumbnail loading, ready and unavailable states are visually distinct; favorite and duration overlays remain legible on both themes.
+- Empty states distinguish an empty library from an empty filter/search result and provide a clear next action.
 - Multi-select actions: add to queue, share, and remove Library entries only with confirmation; per-item details and share are available in List/Grid. Never delete the underlying user file.
 - Permission-denied or revoked document URI states must explain the Android system limitation; users can reselect the folder to restore a missing grant. Never silently replace a saved folder source when Android returns a different tree URI.
 
@@ -80,8 +81,8 @@ The navigation bar may hide while immersive playback is active and return predic
 - About: app version, engine versions, licenses, changelog and diagnostics export.
 
 ## Visual system
-- Material 3 foundation with restrained surfaces and clear hierarchy.
-- Dark theme optimized for video viewing; light theme remains supported.
+- Material 3 foundation with a restrained blue-cyan media palette, consistent rounded shapes and clear hierarchy.
+- Dark theme optimized for video viewing; light theme remains supported with matched contrast and surface roles.
 - Use consistent spacing, typography, iconography and motion.
 - Avoid oversized cards and unnecessary dashboard decoration.
 - Loading states use skeletons only for content lists; playback uses a compact progress/buffering indicator.

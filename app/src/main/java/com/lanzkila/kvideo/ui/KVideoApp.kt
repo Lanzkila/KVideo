@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -1102,6 +1103,7 @@ private fun DestinationContent(
             onPlayVideo = onPlayVideo,
             onRemoveFromQueue = onRemoveFromQueue,
             onClearQueue = onClearQueue,
+            thumbnailLoader = thumbnailLoader,
         )
         AppDestination.MORE -> MoreScreen()
     }
@@ -1144,7 +1146,10 @@ private fun QueueScreen(
     onPlayVideo: (LocalVideo) -> Unit,
     onRemoveFromQueue: (LocalVideo) -> Unit,
     onClearQueue: () -> Unit,
+    thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
+    var showClearConfirmation by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1157,15 +1162,15 @@ private fun QueueScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Queue", style = MaterialTheme.typography.headlineMedium)
+                Text("Queue", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "${queue.size} item",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "${queue.size} video menunggu",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (queue.isNotEmpty()) {
-                TextButton(onClick = onClearQueue) {
+                TextButton(onClick = { showClearConfirmation = true }) {
                     Text("Kosongkan")
                 }
             }
@@ -1177,16 +1182,33 @@ private fun QueueScreen(
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 12.dp),
             ) {
                 items(queue, key = LocalVideo::uri) { video ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            VideoThumbnail(
+                                video = video,
+                                loader = thumbnailLoader,
+                                modifier = Modifier
+                                    .size(width = 104.dp, height = 70.dp),
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
                                 Text(
                                     text = video.displayName,
                                     style = MaterialTheme.typography.titleSmall,
@@ -1194,12 +1216,17 @@ private fun QueueScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 VideoMetadataLine(video)
-                            }
-                            TextButton(onClick = { onPlayVideo(video) }) {
-                                Text("Main")
-                            }
-                            TextButton(onClick = { onRemoveFromQueue(video) }) {
-                                Text("Buang")
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    TextButton(onClick = { onPlayVideo(video) }) {
+                                        Text("Main")
+                                    }
+                                    TextButton(onClick = { onRemoveFromQueue(video) }) {
+                                        Text("Buang")
+                                    }
+                                }
                             }
                         }
                     }
@@ -1207,22 +1234,62 @@ private fun QueueScreen(
             }
         }
     }
+
+    if (showClearConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirmation = false },
+            title = { Text("Kosongkan Queue?") },
+            text = {
+                Text("Semua ${queue.size} item akan dikeluarkan daripada Queue. Fail dalam Library tidak akan dipadam.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearQueue()
+                        showClearConfirmation = false
+                    },
+                ) {
+                    Text("Kosongkan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirmation = false }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
 }
 
 @Composable
 private fun EmptyQueueState() {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
-        Text(
-            text = "Queue kosong. Tambah video daripada Library menggunakan butang Queue.",
-            modifier = Modifier.padding(20.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_nav_queue),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(44.dp),
+            )
+            Text("Queue masih kosong", style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = "Tambah video daripada Local Files menggunakan tindakan Queue.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
