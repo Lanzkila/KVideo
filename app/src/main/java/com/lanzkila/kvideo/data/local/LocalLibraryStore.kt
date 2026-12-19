@@ -24,6 +24,40 @@ class LocalLibraryStore(context: Context) {
         saveVideos(KEY_QUEUE_VIDEOS, videos)
     }
 
+    fun loadHiddenMediaStoreUris(): Set<String> {
+        val encodedUris = preferences.getString(KEY_HIDDEN_MEDIA_URIS, null)
+            ?: return emptySet()
+
+        return runCatching {
+            val array = JSONArray(encodedUris)
+            buildSet {
+                for (index in 0 until array.length()) {
+                    array.optString(index)
+                        .takeIf(String::isNotBlank)
+                        ?.let(::add)
+                }
+            }
+        }.getOrDefault(emptySet())
+    }
+
+    fun saveHiddenMediaStoreUris(uris: Set<String>) {
+        val array = JSONArray()
+        uris.forEach(array::put)
+        preferences.edit()
+            .putString(KEY_HIDDEN_MEDIA_URIS, array.toString())
+            .apply()
+    }
+
+    fun hasShownLocalMediaAccessIntro(): Boolean {
+        return preferences.getBoolean(KEY_MEDIA_ACCESS_INTRO_SHOWN, false)
+    }
+
+    fun markLocalMediaAccessIntroShown() {
+        preferences.edit()
+            .putBoolean(KEY_MEDIA_ACCESS_INTRO_SHOWN, true)
+            .apply()
+    }
+
     fun loadFolders(): List<LocalFolder> {
         val encodedFolders = preferences.getString(KEY_LOCAL_FOLDERS, null)
             ?: return emptyList()
@@ -140,6 +174,8 @@ class LocalLibraryStore(context: Context) {
         const val KEY_LOCAL_VIDEOS = "local_videos"
         const val KEY_QUEUE_VIDEOS = "queue_videos"
         const val KEY_LOCAL_FOLDERS = "local_folders"
+        const val KEY_HIDDEN_MEDIA_URIS = "hidden_media_store_uris"
+        const val KEY_MEDIA_ACCESS_INTRO_SHOWN = "media_access_intro_shown"
         const val FIELD_URI = "uri"
         const val FIELD_TREE_URI = "tree_uri"
         const val FIELD_DISPLAY_NAME = "display_name"
