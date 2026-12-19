@@ -91,6 +91,10 @@ import androidx.media3.ui.PlayerView
 import com.lanzkila.kvideo.BuildConfig
 import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalLibraryStore
+import com.lanzkila.kvideo.data.local.LocalMediaAccess
+import com.lanzkila.kvideo.data.local.LocalMediaStoreScanner
+import com.lanzkila.kvideo.data.local.getLocalMediaAccess
+import com.lanzkila.kvideo.data.local.localMediaPermissionRequest
 import com.lanzkila.kvideo.data.local.FolderScanProgress
 import com.lanzkila.kvideo.data.local.LocalFolderScanner
 import com.lanzkila.kvideo.data.local.LocalVideoInspector
@@ -102,6 +106,8 @@ import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalFolderEntry
 import com.lanzkila.kvideo.model.buildLocalFolderEntries
 import com.lanzkila.kvideo.model.LocalVideo
+import com.lanzkila.kvideo.model.LOCAL_MEDIA_STORE_ROOT
+import com.lanzkila.kvideo.model.LOCAL_MEDIA_STORE_TREE_URI
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.findVisibleLocalFolders
 import com.lanzkila.kvideo.model.sortLocalVideos
@@ -131,7 +137,10 @@ private enum class AppDestination(
 
 @UnstableApi
 @Composable
-fun KVideoApp(player: ExoPlayer) {
+fun KVideoApp(
+    player: ExoPlayer,
+    permissionRefreshKey: Int,
+) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val libraryStore = remember(context.applicationContext) {
@@ -145,6 +154,9 @@ fun KVideoApp(player: ExoPlayer) {
     }
     val folderScanner = remember(context.applicationContext, videoInspector) {
         LocalFolderScanner(context.applicationContext, videoInspector)
+    }
+    val localMediaScanner = remember(context.applicationContext) {
+        LocalMediaStoreScanner(context.applicationContext)
     }
     val folders = remember(libraryStore) {
         mutableStateListOf<LocalFolder>().apply {
@@ -192,10 +204,145 @@ fun KVideoApp(player: ExoPlayer) {
     var pendingFolderRescanSource by remember {
         mutableStateOf<String?>(null)
     }
+    var localMediaAccess by remember {
+        mutableStateOf(getLocalMediaAccess(context))
+    }
+    var showLocalMediaPermissionDialog by rememberSaveable {
+        mutableStateOf(false)
+    }
+    var isMediaScanInProgress by remember {
+        mutableStateOf(false)
+    }
+    var mediaScanJob by remember {
+        mutableStateOf<Job?>(null)
+    }
 
     val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
     } ?: AppDestination.LIBRARY
+
+    fun refreshLocalMedia(access: LocalMediaAccess) {
+        if (access == LocalMediaAccess.DENIED) {
+            libraryNotice = "Benarkan akses video untuk mengimbas video pada peranti."
+            return
+        }
+        if (mediaScanJob?.isActive == true) return
+
+        mediaScanJob = coroutineScope.launch {
+            isMediaScanInProgress = true
+            try {
+                val result = localMediaScanner.scan()
+                val hiddenUris = libraryStore.loadHiddenMediaStoreUris()
+                val visibleVideos = result.videos.filterNot { it.uri in hiddenUris }
+                val currentSourceVideos = library
+                    .filter { it.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI }
+                    .associateBy(LocalVideo::uri)
+                val incomingUris = visibleVideos.mapTo(HashSet(), LocalVideo::uri)
+
+                if (access == LocalMediaAccess.FULL && !result.wasTruncated) {
+                    val staleUris = currentSourceVideos.keys - incomingUris
+                    if (staleUris.isNotEmpty()) {
+                        library.removeAll { it.uri in staleUris }
+                        queue.removeAll { it.uri in staleUris }
+                        if (selectedVideo?.uri?.let { it in staleUris } == true) {
+                            selectedVideo = null
+                        }
+                        libraryStore.saveQueue(queue.toList())
+                    }
+                }
+
+                visibleVideos.forEach { importedVideo ->
+                    val existingIndex = library.indexOfFirst {
+                        it.uri == importedVideo.uri
+                    }
+                    val previous = library.getOrNull(existingIndex)
+                        ?: currentSourceVideos[importedVideo.uri]
+                    val mergedVideo = importedVideo.copy(
+                        lastPlayedAtMs = previous?.lastPlayedAtMs
+                            ?: importedVideo.lastPlayedAtMs,
+                        resumePositionMs = previous?.resumePositionMs
+                            ?: importedVideo.resumePositionMs,
+                    )
+
+                    if (existingIndex >= 0) {
+                        library[existingIndex] = mergedVideo
+                    } else {
+                        library.add(mergedVideo)
+                    }
+                }
+
+                val deviceRoot = LocalFolder(
+                    treeUri = LOCAL_MEDIA_STORE_TREE_URI,
+                    displayName = LOCAL_MEDIA_STORE_ROOT,
+                    addedAtMs = folders.firstOrNull {
+                        it.treeUri == LOCAL_MEDIA_STORE_TREE_URI
+                    }?.addedAtMs ?: System.currentTimeMillis(),
+                )
+                val rootIndex = folders.indexOfFirst {
+                    it.treeUri == LOCAL_MEDIA_STORE_TREE_URI
+                }
+                if (rootIndex >= 0) {
+                    folders[rootIndex] = deviceRoot
+                } else {
+                    folders.add(deviceRoot)
+                }
+
+                libraryStore.saveFolders(folders.toList())
+                libraryStore.save(library.toList())
+
+                libraryNotice = buildString {
+                    append("${visibleVideos.size} video boleh diakses.")
+                    if (access == LocalMediaAccess.SELECTED) {
+                        append(" Android hanya memberi akses kepada video yang dipilih.")
+                    }
+                    if (result.wasTruncated) {
+                        append(" Imbasan mencapai had keselamatan; rekod lama dikekalkan.")
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                libraryNotice = "Imbasan video peranti dibatalkan."
+                throw cancelled
+            } catch (_: SecurityException) {
+                localMediaAccess = getLocalMediaAccess(context)
+                libraryNotice = "Akses video telah berubah. Semak kebenaran Local Files."
+            } catch (_: Exception) {
+                libraryNotice = "Video peranti tidak dapat diimbas. Cuba semula selepas menyemak kebenaran."
+            } finally {
+                isMediaScanInProgress = false
+                mediaScanJob = null
+            }
+        }
+    }
+
+    val mediaPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        val updatedAccess = getLocalMediaAccess(context)
+        localMediaAccess = updatedAccess
+        if (updatedAccess == LocalMediaAccess.DENIED) {
+            libraryNotice = "Akses video belum diberi. Import video atau folder secara manual masih boleh digunakan."
+        } else {
+            refreshLocalMedia(updatedAccess)
+        }
+    }
+
+    LaunchedEffect(permissionRefreshKey, destinationName, libraryTabName) {
+        val currentAccess = getLocalMediaAccess(context)
+        localMediaAccess = currentAccess
+
+        if (destinationName == AppDestination.LIBRARY.name &&
+            libraryTabName == LibraryTab.LOCAL_FILES.name
+        ) {
+            if (currentAccess == LocalMediaAccess.DENIED) {
+                if (!libraryStore.hasShownLocalMediaAccessIntro()) {
+                    showLocalMediaPermissionDialog = true
+                    libraryStore.markLocalMediaAccessIntroShown()
+                }
+            } else {
+                refreshLocalMedia(currentAccess)
+            }
+        }
+    }
 
     val videoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenMultipleDocuments(),
@@ -483,6 +630,13 @@ fun KVideoApp(player: ExoPlayer) {
             val standaloneUris = library
                 .filter { it.uri in removedUris && it.folderTreeUri.isBlank() }
                 .map(LocalVideo::uri)
+            val hiddenDeviceUris = library
+                .filter {
+                    it.uri in removedUris &&
+                        it.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI
+                }
+                .mapTo(libraryStore.loadHiddenMediaStoreUris().toMutableSet(), LocalVideo::uri)
+            libraryStore.saveHiddenMediaStoreUris(hiddenDeviceUris)
 
             library.removeAll { it.uri in removedUris }
             queue.removeAll { it.uri in removedUris }
@@ -502,7 +656,8 @@ fun KVideoApp(player: ExoPlayer) {
         removeVideosFromLibrary(listOf(video))
     }
 
-    val removeFolderSource: (String) -> Unit = { treeUri ->
+    val removeFolderSource: (String) -> Unit = removeFolderSource@{ treeUri ->
+        if (treeUri == LOCAL_MEDIA_STORE_TREE_URI) return@removeFolderSource
         val removedUris = library
             .filter { it.folderTreeUri == treeUri }
             .mapTo(HashSet(), LocalVideo::uri)
@@ -531,7 +686,15 @@ fun KVideoApp(player: ExoPlayer) {
     }
 
     val rescanFolderSource: (String) -> Unit = { treeUri ->
-        if (folderScanJob?.isActive == true) {
+        if (treeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+            val currentAccess = getLocalMediaAccess(context)
+            localMediaAccess = currentAccess
+            if (currentAccess == LocalMediaAccess.DENIED) {
+                showLocalMediaPermissionDialog = true
+            } else {
+                refreshLocalMedia(currentAccess)
+            }
+        } else if (folderScanJob?.isActive == true) {
             libraryNotice = "Imbasan folder sedang berjalan."
         } else {
             val hasGrant = hasPersistedReadPermission(context, treeUri)
@@ -599,6 +762,10 @@ fun KVideoApp(player: ExoPlayer) {
                         destination = destination,
                         libraryTabName = libraryTabName,
                         onLibraryTabChange = { libraryTabName = it },
+                        localMediaAccess = localMediaAccess,
+                        isMediaScanInProgress = isMediaScanInProgress,
+                        onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
+                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -659,6 +826,10 @@ fun KVideoApp(player: ExoPlayer) {
                         destination = destination,
                         libraryTabName = libraryTabName,
                         onLibraryTabChange = { libraryTabName = it },
+                        localMediaAccess = localMediaAccess,
+                        isMediaScanInProgress = isMediaScanInProgress,
+                        onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
+                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -690,6 +861,33 @@ fun KVideoApp(player: ExoPlayer) {
             }
         }
     }
+    if (showLocalMediaPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showLocalMediaPermissionDialog = false },
+            title = { Text("Akses video pada peranti") },
+            text = {
+                Text(
+                    "KVideo memerlukan kebenaran membaca video supaya koleksi Local Files boleh diimbas dan dipaparkan. KVideo hanya meminta akses video, bukan foto atau dokumen lain, dan tidak akan memadam atau mengubah fail asal. Android mungkin menawarkan akses kepada semua video atau video yang kau pilih sahaja.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLocalMediaPermissionDialog = false
+                        mediaPermissionLauncher.launch(localMediaPermissionRequest())
+                    },
+                ) {
+                    Text("Teruskan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLocalMediaPermissionDialog = false }) {
+                    Text("Nanti")
+                }
+            },
+        )
+    }
+
 }
 
 @UnstableApi
@@ -698,6 +896,10 @@ private fun DestinationContent(
     destination: AppDestination,
     libraryTabName: String,
     onLibraryTabChange: (String) -> Unit,
+    localMediaAccess: LocalMediaAccess,
+    isMediaScanInProgress: Boolean,
+    onRequestLocalMediaAccess: () -> Unit,
+    onRefreshLocalMedia: () -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -727,6 +929,10 @@ private fun DestinationContent(
         AppDestination.LIBRARY -> LibraryScreen(
             libraryTabName = libraryTabName,
             onLibraryTabChange = onLibraryTabChange,
+            localMediaAccess = localMediaAccess,
+            isMediaScanInProgress = isMediaScanInProgress,
+            onRequestLocalMediaAccess = onRequestLocalMediaAccess,
+            onRefreshLocalMedia = onRefreshLocalMedia,
             library = library,
             folders = folders,
             libraryNotice = libraryNotice,
@@ -765,6 +971,10 @@ private fun DestinationContent(
 private fun LibraryScreen(
     libraryTabName: String,
     onLibraryTabChange: (String) -> Unit,
+    localMediaAccess: LocalMediaAccess,
+    isMediaScanInProgress: Boolean,
+    onRequestLocalMediaAccess: () -> Unit,
+    onRefreshLocalMedia: () -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -913,6 +1123,75 @@ private fun LibraryScreen(
                     },
                     text = { Text(tab.label) },
                 )
+            }
+        }
+
+        if (libraryTab == LibraryTab.LOCAL_FILES) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = when (localMediaAccess) {
+                            LocalMediaAccess.FULL -> "Akses semua video diaktifkan"
+                            LocalMediaAccess.SELECTED -> "Akses video terpilih"
+                            LocalMediaAccess.DENIED -> "Akses video belum diberi"
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = when (localMediaAccess) {
+                            LocalMediaAccess.FULL ->
+                                "KVideo boleh memaparkan video yang dikesan pada peranti."
+                            LocalMediaAccess.SELECTED ->
+                                "Hanya video yang dipilih melalui dialog Android akan dipaparkan. Kau boleh pilih semula akses bila-bila masa."
+                            LocalMediaAccess.DENIED ->
+                                "Benarkan akses video untuk mengimbas koleksi peranti. Import manual melalui pemilih Android masih tersedia."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (isMediaScanInProgress) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text(
+                            text = "Mengimbas video pada peranti…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (localMediaAccess == LocalMediaAccess.DENIED) {
+                            Button(onClick = onRequestLocalMediaAccess) {
+                                Text("Benarkan akses")
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = onRequestLocalMediaAccess,
+                                enabled = !isMediaScanInProgress,
+                            ) {
+                                Text(
+                                    if (localMediaAccess == LocalMediaAccess.SELECTED) {
+                                        "Urus video terpilih"
+                                    } else {
+                                        "Urus akses"
+                                    },
+                                )
+                            }
+                            TextButton(
+                                onClick = onRefreshLocalMedia,
+                                enabled = !isMediaScanInProgress,
+                            ) {
+                                Text("Imbas semula")
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -1466,7 +1745,12 @@ private fun FolderRow(
     isScanning: Boolean,
 ) {
     val context = LocalContext.current
-    val hasPersistedAccess = hasPersistedReadPermission(context, folderPath.treeUri)
+    val isDeviceMediaSource = folderPath.treeUri == LOCAL_MEDIA_STORE_TREE_URI
+    val hasPersistedAccess = if (isDeviceMediaSource) {
+        getLocalMediaAccess(context) != LocalMediaAccess.DENIED
+    } else {
+        hasPersistedReadPermission(context, folderPath.treeUri)
+    }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -1485,7 +1769,11 @@ private fun FolderRow(
                 )
                 if (folderPath.isRoot && !hasPersistedAccess) {
                     Text(
-                        text = "Akses perlu diberi semula",
+                        text = if (isDeviceMediaSource) {
+                            "Akses video perlu diberi semula"
+                        } else {
+                            "Akses perlu diberi semula"
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -1500,13 +1788,21 @@ private fun FolderRow(
                         onClick = onRescan,
                         enabled = !isScanning,
                     ) {
-                        Text(if (hasPersistedAccess) "Imbas" else "Pilih semula")
+                        Text(
+                            when {
+                                isDeviceMediaSource -> "Refresh"
+                                hasPersistedAccess -> "Imbas"
+                                else -> "Pilih semula"
+                            },
+                        )
                     }
-                    TextButton(
-                        onClick = onRemove,
-                        enabled = !isScanning,
-                    ) {
-                        Text("Keluarkan")
+                    if (!isDeviceMediaSource) {
+                        TextButton(
+                            onClick = onRemove,
+                            enabled = !isScanning,
+                        ) {
+                            Text("Keluarkan")
+                        }
                     }
                 }
             }
