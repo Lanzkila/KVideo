@@ -7,6 +7,8 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- track Online card UI preview in Library roadmap \[skip ci\] ([4ac9dbc](https://github.com/Lanzkila/KVideo/commit/4ac9dbc))
+- clarify Online card preview and pending download backend \[skip ci\] ([b2c9797](https://github.com/Lanzkila/KVideo/commit/b2c9797))
 - record Kirin Search Library card UI as WIP \[skip ci\] ([3ffe0bb](https://github.com/Lanzkila/KVideo/commit/3ffe0bb))
 - include share actions in Library completion plan ([76b9b42](https://github.com/Lanzkila/KVideo/commit/76b9b42))
 - include share actions in Library completion plan ([e0501a2](https://github.com/Lanzkila/KVideo/commit/e0501a2))
@@ -104,6 +106,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Allow Online cards to display provider thumbnail artwork ([2509bd6](https://github.com/Lanzkila/KVideo/commit/2509bd6))
 - Show Online Library card design preview with Download action ([ff95144](https://github.com/Lanzkila/KVideo/commit/ff95144))
 - Add Kirin Search-style Online Library video card with Download action ([06ce165](https://github.com/Lanzkila/KVideo/commit/06ce165))
 - Add Material download icon for Online video cards ([a8dcc00](https://github.com/Lanzkila/KVideo/commit/a8dcc00))
