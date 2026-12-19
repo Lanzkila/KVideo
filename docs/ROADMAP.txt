@@ -54,7 +54,7 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Folder browsing lists immediate child directories and current-folder videos with breadcrumbs; folder counts are aggregated in one pass per source.
 - Local thumbnails are generated from user-selected video URIs, displayed in list/grid cards, cached in a 16 MB LRU and decoded one at a time.
 - Media details dialog shows source type, folder, format, size, duration, resolution, added date, favorite state, last-played time and resume position.
-- Multi-select mode supports selecting visible videos, queueing them in one persisted operation, and removing Library/Queue records after confirmation; original phone files are never deleted.
+- Multi-select mode supports selecting visible videos, queueing them in one persisted operation, sharing through Android Sharesheet and removing Library/Queue records after confirmation; original phone files are never deleted.
 - Selection checkboxes and per-item details actions have TalkBack descriptions.
 - Folder scans show indeterminate progress with directory/video counts, support cancellation, check coroutine cancellation between entries, and report inaccessible directories or safety limits.
 - Folder source entries are keyed by persisted SAF tree URI, so identically named roots remain separate; removing a source after confirmation removes only its KVideo/Queue records and releases the persisted URI grant, never the source files.
