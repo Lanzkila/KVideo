@@ -24,6 +24,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- move actions to header and simplify video cards ([4a54fb0](https://github.com/Lanzkila/KVideo/commit/4a54fb0))
 - polish local media browsing and queue UI ([0517746](https://github.com/Lanzkila/KVideo/commit/0517746))
 - expose share action on video cards ([6021408](https://github.com/Lanzkila/KVideo/commit/6021408))
 - add single and bulk video sharing actions ([1c78537](https://github.com/Lanzkila/KVideo/commit/1c78537))
