@@ -333,7 +333,7 @@ private fun LibraryVideoThumbnail(
             }
         }
 
-        if (showDurationBadge && video.durationMs > 0L) {
+        if (video.durationMs > 0L) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -632,7 +632,7 @@ internal fun VideoThumbnail(
                     bitmap = image.asImageBitmap(),
                     contentDescription = buildString {
                         append("Pratonton video ${video.displayName}")
-                        if (video.durationMs > 0L) {
+                        if (showDurationBadge && video.durationMs > 0L) {
                             append(", durasi ${formatDuration(video.durationMs)}")
                         }
                     },
