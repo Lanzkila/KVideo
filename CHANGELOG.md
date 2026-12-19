@@ -17,6 +17,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- add settings recovery for video access ([d48d914](https://github.com/Lanzkila/KVideo/commit/d48d914))
 - add file-manager style video access prompt ([23bebc9](https://github.com/Lanzkila/KVideo/commit/23bebc9))
 - refresh media access state on app resume ([c651dd6](https://github.com/Lanzkila/KVideo/commit/c651dd6))
 - persist hidden media and permission intro state ([f6daf09](https://github.com/Lanzkila/KVideo/commit/f6daf09))
