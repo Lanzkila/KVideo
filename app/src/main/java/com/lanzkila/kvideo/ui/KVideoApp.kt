@@ -255,7 +255,7 @@ fun KVideoApp(
                 val incomingUris = visibleVideos.mapTo(HashSet(), LocalVideo::uri)
                 accessibleMediaStoreUris = incomingUris
 
-                if (effectiveAccess != LocalMediaAccess.DENIED && !result.wasTruncated) {
+                if (effectiveAccess == LocalMediaAccess.FULL && !result.wasTruncated) {
                     val staleUris = currentSourceVideos.keys - incomingUris
                     if (staleUris.isNotEmpty()) {
                         library.removeAll { it.uri in staleUris }
