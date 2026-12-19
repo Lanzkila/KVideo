@@ -4,6 +4,13 @@ This file is generated from Git history. Release notes remain manually curated u
 
 <!-- KVIDEO-AUTO-CHANGELOG:START -->
 
+### 2026-12-20
+
+**Other**
+- Add VidKirin player style foundation ([06a14ac](https://github.com/Lanzkila/KVideo/commit/06a14ac))
+- Add VidKirin player style foundation ([f5ca790](https://github.com/Lanzkila/KVideo/commit/f5ca790))
+- Add VidKirin player style foundation ([da3f7a0](https://github.com/Lanzkila/KVideo/commit/da3f7a0))
+
 ### 2026-12-19
 
 **Documentation**
