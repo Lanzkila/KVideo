@@ -1436,7 +1436,7 @@ private fun LibraryScreen(
                                     onOpen = { activeFolderId = folderEntry.id },
                                     onRescan = { onRescanFolder(folderEntry.treeUri) },
                                     onRemove = { folderToRemove = folderEntry },
-                                    isScanning = isFolderScanning,
+                                    isScanning = isFolderScanning || isMediaScanInProgress,
                                 )
                             }
                         }
@@ -1495,7 +1495,7 @@ private fun LibraryScreen(
                                     onOpen = { activeFolderId = folderEntry.id },
                                     onRescan = { onRescanFolder(folderEntry.treeUri) },
                                     onRemove = { folderToRemove = folderEntry },
-                                    isScanning = isFolderScanning,
+                                    isScanning = isFolderScanning || isMediaScanInProgress,
                                 )
                             }
                         }
