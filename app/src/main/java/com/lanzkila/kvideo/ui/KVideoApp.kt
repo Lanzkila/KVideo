@@ -237,6 +237,16 @@ fun KVideoApp(
             accessibleMediaStoreUris = emptySet()
             try {
                 val result = localMediaScanner.scan()
+                val effectiveAccess = getLocalMediaAccess(context)
+                localMediaAccess = effectiveAccess
+                if (effectiveAccess == LocalMediaAccess.DENIED) {
+                    accessibleMediaStoreUris = emptySet()
+                    if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                        selectedVideo = null
+                    }
+                    return@launch
+                }
+
                 val hiddenUris = libraryStore.loadHiddenMediaStoreUris()
                 val visibleVideos = result.videos.filterNot { it.uri in hiddenUris }
                 val currentSourceVideos = library
@@ -245,7 +255,7 @@ fun KVideoApp(
                 val incomingUris = visibleVideos.mapTo(HashSet(), LocalVideo::uri)
                 accessibleMediaStoreUris = incomingUris
 
-                if (access != LocalMediaAccess.DENIED && !result.wasTruncated) {
+                if (effectiveAccess != LocalMediaAccess.DENIED && !result.wasTruncated) {
                     val staleUris = currentSourceVideos.keys - incomingUris
                     if (staleUris.isNotEmpty()) {
                         library.removeAll { it.uri in staleUris }
@@ -304,7 +314,7 @@ fun KVideoApp(
 
                 libraryNotice = buildString {
                     append("${visibleVideos.size} video boleh diakses.")
-                    if (access == LocalMediaAccess.SELECTED) {
+                    if (effectiveAccess == LocalMediaAccess.SELECTED) {
                         append(" Android hanya memberi akses kepada video yang dipilih.")
                     }
                     if (result.wasTruncated) {
@@ -352,6 +362,7 @@ fun KVideoApp(
         accessibleMediaStoreUris = emptySet()
 
         if (currentAccess == LocalMediaAccess.DENIED) {
+            mediaScanJob?.cancel()
             if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
                 selectedVideo = null
             }
