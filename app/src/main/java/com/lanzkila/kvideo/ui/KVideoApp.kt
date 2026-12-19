@@ -68,6 +68,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -145,6 +146,7 @@ fun KVideoApp(
     val savedLibraryPreferences = remember(libraryStore) {
         libraryStore.loadPreferences()
     }
+    val destinationStateHolder = rememberSaveableStateHolder()
     val videoInspector = remember(context.applicationContext) {
         LocalVideoInspector(context.applicationContext)
     }
@@ -863,7 +865,8 @@ fun KVideoApp(
                         .weight(1f)
                         .fillMaxHeight(),
                 ) {
-                    DestinationContent(
+                    destinationStateHolder.SaveableStateProvider(destination.name) {
+                        DestinationContent(
                         destination = destination,
                         libraryTabName = libraryTabName,
                         onLibraryTabChange = { libraryTabName = it },
@@ -901,7 +904,8 @@ fun KVideoApp(
                         onClearQueue = clearQueue,
                         player = player,
                         thumbnailLoader = thumbnailLoader,
-                    )
+                        )
+                    }
                 }
             }
         } else {
@@ -931,7 +935,8 @@ fun KVideoApp(
                         .fillMaxSize()
                         .padding(contentPadding),
                 ) {
-                    DestinationContent(
+                    destinationStateHolder.SaveableStateProvider(destination.name) {
+                        DestinationContent(
                         destination = destination,
                         libraryTabName = libraryTabName,
                         onLibraryTabChange = { libraryTabName = it },
@@ -969,7 +974,8 @@ fun KVideoApp(
                         onClearQueue = clearQueue,
                         player = player,
                         thumbnailLoader = thumbnailLoader,
-                    )
+                        )
+                    }
                 }
             }
         }
