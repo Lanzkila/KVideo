@@ -127,6 +127,46 @@ class LocalVideoFilterTest {
     }
 
     @Test
+    fun recentSortPutsMostRecentlyPlayedFirst() {
+        val entries = listOf(
+            videos[0].copy(lastPlayedAtMs = 100L),
+            videos[1].copy(lastPlayedAtMs = 300L),
+            videos[2].copy(lastPlayedAtMs = 200L),
+        )
+
+        assertEquals(
+            listOf(entries[1], entries[2], entries[0]),
+            sortLocalVideos(entries, LibrarySort.RECENT),
+        )
+    }
+
+    @Test
+    fun nameSortUsesUriAsDeterministicTieBreaker() {
+        val entries = listOf(
+            LocalVideo(uri = "content://video/z", displayName = "Same title"),
+            LocalVideo(uri = "content://video/a", displayName = "Same title"),
+        )
+
+        assertEquals(
+            listOf(entries[1], entries[0]),
+            sortLocalVideos(entries, LibrarySort.NAME),
+        )
+    }
+
+    @Test
+    fun sizeSortUsesNameAsDeterministicTieBreaker() {
+        val entries = listOf(
+            LocalVideo(uri = "video-1", displayName = "Zulu", sizeBytes = 500L),
+            LocalVideo(uri = "video-2", displayName = "Alpha", sizeBytes = 500L),
+        )
+
+        assertEquals(
+            listOf(entries[1], entries[0]),
+            sortLocalVideos(entries, LibrarySort.SIZE),
+        )
+    }
+
+    @Test
     fun folderIndexShowsOnlyRootSources() {
         val entries = listOf(
             com.lanzkila.kvideo.model.LocalFolderEntry(
