@@ -7,6 +7,9 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- clarify Library phase status ([42ed42a](https://github.com/Lanzkila/KVideo/commit/42ed42a))
+- reference dedicated Library roadmap ([03e0d4c](https://github.com/Lanzkila/KVideo/commit/03e0d4c))
+- link Library roadmap and refresh project status ([313551c](https://github.com/Lanzkila/KVideo/commit/313551c))
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 ### 2026-12-15
