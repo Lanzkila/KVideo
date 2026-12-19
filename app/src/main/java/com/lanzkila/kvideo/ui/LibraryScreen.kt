@@ -201,7 +201,11 @@ internal fun LibraryScreen(
             ) {
                 Text("Library", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "${library.size} video dalam koleksi",
+                    text = if (libraryTab == LibraryTab.LOCAL_FILES) {
+                        "${library.size} video dalam koleksi"
+                    } else {
+                        "Koleksi video daripada Network"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
