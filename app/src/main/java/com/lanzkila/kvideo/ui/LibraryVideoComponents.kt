@@ -35,6 +35,7 @@ internal fun LocalVideoRow(
     onDetails: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
     onToggleSelection: (Boolean) -> Unit,
@@ -123,6 +124,9 @@ internal fun LocalVideoRow(
                     TextButton(onClick = onToggleFavorite) {
                         Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
                     }
+                    TextButton(onClick = onShare) {
+                        Text("Kongsi")
+                    }
                     TextButton(onClick = onRemove) {
                         Text("Buang")
                     }
@@ -142,6 +146,7 @@ internal fun LocalVideoGridCard(
     onDetails: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
     onToggleSelection: (Boolean) -> Unit,
@@ -205,6 +210,7 @@ internal fun LocalVideoGridCard(
                     TextButton(onClick = onToggleFavorite) {
                         Text(if (isFavorite) "★" else "☆")
                     }
+                    TextButton(onClick = onShare) { Text("Kongsi") }
                     TextButton(onClick = onRemove) { Text("Buang") }
                 }
             }
