@@ -561,7 +561,7 @@ private fun LocalVideoActionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
-                modifier = Modifier.weight(1.2f),
+                modifier = Modifier.weight(1f),
                 onClick = onPlay,
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
             ) {
