@@ -23,7 +23,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -101,7 +100,6 @@ internal fun LibraryScreen(
     var addMenuExpanded by remember { mutableStateOf(false) }
     var searchPopupExpanded by rememberSaveable { mutableStateOf(false) }
     val searchFocusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
     var activeFolderId by rememberSaveable { mutableStateOf(savedViewPreferences.activeFolderId) }
     var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
     var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
@@ -164,7 +162,6 @@ internal fun LibraryScreen(
         if (searchPopupExpanded) {
             withFrameNanos { }
             searchFocusRequester.requestFocus()
-            keyboardController?.show()
         }
     }
 
@@ -336,7 +333,6 @@ internal fun LibraryScreen(
             Dialog(
                 onDismissRequest = {
                     searchPopupExpanded = false
-                    keyboardController?.hide()
                 },
             ) {
                 Surface(
@@ -361,8 +357,7 @@ internal fun LibraryScreen(
                             IconButton(
                                 onClick = {
                                     searchPopupExpanded = false
-                                    keyboardController?.hide()
-                                },
+                                                },
                                 modifier = Modifier.semantics {
                                     contentDescription = "Tutup carian"
                                 },
@@ -418,8 +413,7 @@ internal fun LibraryScreen(
                             sortMenuExpanded = false
                             addMenuExpanded = false
                             searchPopupExpanded = false
-                            keyboardController?.hide()
-                        }
+                                }
                     },
                     text = { Text(tab.label) },
                 )
