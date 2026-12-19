@@ -4,6 +4,11 @@ This file is generated from Git history. Release notes remain manually curated u
 
 <!-- KVIDEO-AUTO-CHANGELOG:START -->
 
+### 2026-12-19
+
+**Documentation**
+- add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
+
 ### 2026-12-15
 
 **Build**
