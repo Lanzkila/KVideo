@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- record scoped media permission flow ([7a0f634](https://github.com/Lanzkila/KVideo/commit/7a0f634))
 - define Library Local Files and Online tab ownership ([5947f15](https://github.com/Lanzkila/KVideo/commit/5947f15))
 - define Library Local Files and Online tab ownership ([9665504](https://github.com/Lanzkila/KVideo/commit/9665504))
 - define Library Local Files and Online tab ownership ([9508334](https://github.com/Lanzkila/KVideo/commit/9508334))
@@ -27,7 +28,12 @@ This file is generated from Git history. Release notes remain manually curated u
 - add hierarchical folder navigation model ([65ad887](https://github.com/Lanzkila/KVideo/commit/65ad887))
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
+**Fixes**
+- serialize hidden media identifiers safely ([cd75a38](https://github.com/Lanzkila/KVideo/commit/cd75a38))
+- bound MediaStore scan iteration and normalize folders ([fb6dc0c](https://github.com/Lanzkila/KVideo/commit/fb6dc0c))
+
 **Tests**
+- cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 ### 2026-12-15
