@@ -40,6 +40,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - serialize hidden media identifiers safely ([cd75a38](https://github.com/Lanzkila/KVideo/commit/cd75a38))
 - bound MediaStore scan iteration and normalize folders ([fb6dc0c](https://github.com/Lanzkila/KVideo/commit/fb6dc0c))
 
+**Performance**
+- scope MediaStore refresh to Library and Queue ([9082172](https://github.com/Lanzkila/KVideo/commit/9082172))
+
 **Tests**
 - verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
 - cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
