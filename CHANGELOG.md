@@ -57,6 +57,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - remove unused UI imports ([4564af5](https://github.com/Lanzkila/KVideo/commit/4564af5))
 
 **Performance**
+- index folder counts in one pass ([57e9746](https://github.com/Lanzkila/KVideo/commit/57e9746))
 - scope MediaStore refresh to Library and Queue ([9082172](https://github.com/Lanzkila/KVideo/commit/9082172))
 
 **Refactoring**
@@ -65,6 +66,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - extract Library screen module ([db4d3d3](https://github.com/Lanzkila/KVideo/commit/db4d3d3))
 
 **Tests**
+- verify folder count aggregation and child labels ([b20eb80](https://github.com/Lanzkila/KVideo/commit/b20eb80))
 - compare sorted added-date records correctly ([a361f78](https://github.com/Lanzkila/KVideo/commit/a361f78))
 - cover favorites, metadata search and added sorting ([533fe3f](https://github.com/Lanzkila/KVideo/commit/533fe3f))
 - verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
