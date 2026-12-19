@@ -4,9 +4,9 @@
 
 KVideo is a native Android video player project for local files, direct online media, and supported live streams from multiple websites. Playback remains the core product. Downloading is an optional, separately isolated feature and is never required for playback.
 
-> **Project status: G1 — Android Project Foundation (WIP)**
+> **Project status: G2 — Library Browsing + G3 — Local Playback (WIP)**
 >
-> The Android Gradle project, version wiring and minimal Jetpack Compose launcher shell are now in place. The app is not a usable video player yet: playback engines, source integrations, library navigation and download features remain later roadmap phases. See [Master Roadmap](docs/ROADMAP.txt).
+> The Android app now includes a functional local Library foundation and local Media3 playback. Library acceptance, UI polish and broader playback capabilities remain in progress; online/live sources and optional downloads are later phases. See [Master Roadmap](docs/ROADMAP.txt).
 
 ## Project status
 
@@ -14,8 +14,9 @@ KVideo is a native Android video player project for local files, direct online m
 - [x] Version.kt, Fastlane metadata validation and release-note template
 - [x] Android Gradle project and wrapper bootstrap
 - [x] Initial Compose + Material 3 application shell
-- [ ] G1: clean debug build, unit tests, lint and device smoke test
-- [ ] G2+: full UI, player, online/live sources and optional downloads
+- [WIP] G2: Library browsing, import, folder management and UI acceptance
+- [WIP] G3: local Media3 playback and playback acceptance
+- [ ] G4+: online/live sources and optional downloads
 
 See [Android Foundation](docs/ANDROID_FOUNDATION.md) for the current toolchain and build steps.
 
@@ -25,6 +26,7 @@ See [Android Foundation](docs/ANDROID_FOUNDATION.md) for the current toolchain a
 
 - [Master Roadmap](docs/ROADMAP.txt)
 - [UI / UX Design Roadmap](docs/UI_DESIGN.md)
+- [Dedicated Library Roadmap](docs/LIBRARY_ROADMAP.md)
 - [Playback Engine Roadmap](docs/ENGINE_ROADMAP.md)
 - [Workflow, Release and QA Plan](docs/WORKFLOW_AND_QA.md)
 - [Engine Decision Log](docs/ENGINE_DECISIONS.md)
