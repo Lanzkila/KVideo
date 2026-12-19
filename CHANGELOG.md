@@ -7,6 +7,9 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- define Library Local Files and Online tab ownership ([5947f15](https://github.com/Lanzkila/KVideo/commit/5947f15))
+- define Library Local Files and Online tab ownership ([9665504](https://github.com/Lanzkila/KVideo/commit/9665504))
+- define Library Local Files and Online tab ownership ([9508334](https://github.com/Lanzkila/KVideo/commit/9508334))
 - clarify Library phase status ([42ed42a](https://github.com/Lanzkila/KVideo/commit/42ed42a))
 - reference dedicated Library roadmap ([03e0d4c](https://github.com/Lanzkila/KVideo/commit/03e0d4c))
 - link Library roadmap and refresh project status ([313551c](https://github.com/Lanzkila/KVideo/commit/313551c))
