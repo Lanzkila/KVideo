@@ -31,6 +31,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- preserve unselected media records in partial access mode ([82d3923](https://github.com/Lanzkila/KVideo/commit/82d3923))
 - revalidate media permission before committing scan results ([9d4f61e](https://github.com/Lanzkila/KVideo/commit/9d4f61e))
 - keep authorized MediaStore queue entries available on resume ([7256452](https://github.com/Lanzkila/KVideo/commit/7256452))
 - refresh permission scope safely on resume ([ee0abe6](https://github.com/Lanzkila/KVideo/commit/ee0abe6))
