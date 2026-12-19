@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -997,6 +998,7 @@ private fun LibraryScreen(
     player: ExoPlayer,
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
+    val context = LocalContext.current
     var filterName by rememberSaveable { mutableStateOf(LibraryFilter.ALL.name) }
     var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
     var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
@@ -1169,6 +1171,18 @@ private fun LibraryScreen(
                         if (localMediaAccess == LocalMediaAccess.DENIED) {
                             Button(onClick = onRequestLocalMediaAccess) {
                                 Text("Benarkan akses")
+                            }
+                            TextButton(
+                                onClick = {
+                                    val settingsIntent = Intent(
+                                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    ).apply {
+                                        data = Uri.fromParts("package", context.packageName, null)
+                                    }
+                                    runCatching { context.startActivity(settingsIntent) }
+                                },
+                            ) {
+                                Text("Tetapan")
                             }
                         } else {
                             OutlinedButton(
