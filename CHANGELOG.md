@@ -16,6 +16,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- refresh media access state on app resume ([c651dd6](https://github.com/Lanzkila/KVideo/commit/c651dd6))
+- persist hidden media and permission intro state ([f6daf09](https://github.com/Lanzkila/KVideo/commit/f6daf09))
 - declare scoped video library permissions ([763b4c3](https://github.com/Lanzkila/KVideo/commit/763b4c3))
 - define local MediaStore source identity ([1994faf](https://github.com/Lanzkila/KVideo/commit/1994faf))
 - scan accessible videos from MediaStore ([f1a5d79](https://github.com/Lanzkila/KVideo/commit/f1a5d79))
