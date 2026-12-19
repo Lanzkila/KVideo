@@ -58,7 +58,6 @@ internal fun LibraryScreen(
     localMediaAccess: LocalMediaAccess,
     isMediaScanInProgress: Boolean,
     onRequestLocalMediaAccess: () -> Unit,
-    onRefreshLocalMedia: () -> Unit,
     libraryStore: LocalLibraryStore,
     hiddenMediaCount: Int,
     onRestoreHiddenVideos: () -> Unit,
@@ -240,20 +239,6 @@ internal fun LibraryScreen(
                         )
                     }
                     IconButton(
-                        onClick = onRefreshLocalMedia,
-                        enabled = localMediaAccess != LocalMediaAccess.DENIED &&
-                            !isMediaScanInProgress,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Imbas semula video peranti"
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    IconButton(
                         onClick = {
                             selectionMode = !selectionMode
                             selectedUris = emptySet()
@@ -298,7 +283,7 @@ internal fun LibraryScreen(
             }
         }
 
-        if (libraryTab == LibraryTab.LOCAL_FILES) {
+        if (libraryTab == LibraryTab.LOCAL_FILES && localMediaAccess == LocalMediaAccess.DENIED) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
