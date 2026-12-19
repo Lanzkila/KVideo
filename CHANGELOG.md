@@ -104,6 +104,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Show Online Library card design preview with Download action ([ff95144](https://github.com/Lanzkila/KVideo/commit/ff95144))
 - Add Kirin Search-style Online Library video card with Download action ([06ce165](https://github.com/Lanzkila/KVideo/commit/06ce165))
 - Add Material download icon for Online video cards ([a8dcc00](https://github.com/Lanzkila/KVideo/commit/a8dcc00))
 - Respect hidden thumbnail overlays in card preview ([3767996](https://github.com/Lanzkila/KVideo/commit/3767996))
