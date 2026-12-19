@@ -184,16 +184,15 @@ internal fun LibraryScreen(
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column {
                 Text("Library", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     text = if (libraryTab == LibraryTab.LOCAL_FILES) {
-                        "${if (filter == LibraryFilter.FOLDERS) visibleFolders.sumOf { it.videoCount } else visibleVideos.size} video"
+                        "${if (filter == LibraryFilter.FOLDERS) visibleFolders.sumOf { it.videoCount } else visibleVideos.size} video dipaparkan"
                     } else {
                         "Koleksi video daripada Network"
                     },
@@ -202,15 +201,23 @@ internal fun LibraryScreen(
                 )
             }
             if (libraryTab == LibraryTab.LOCAL_FILES) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onImportVideos) {
-                        Text("Video")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = onImportVideos,
+                    ) {
+                        Text("Tambah video")
                     }
                     OutlinedButton(
+                        modifier = Modifier.weight(1f),
                         onClick = onImportFolder,
-                        enabled = !isFolderScanning,
+                        enabled = !isFolderScanning && !isMediaScanInProgress,
                     ) {
-                        Text("Folder")
+                        Text("Tambah folder")
                     }
                     TextButton(
                         enabled = !showFolderIndex,
