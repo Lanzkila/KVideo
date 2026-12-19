@@ -52,6 +52,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- restrict permanent deletion to local storage providers ([b9ea5c6](https://github.com/Lanzkila/KVideo/commit/b9ea5c6))
 - pass permanent-delete callback by reference ([4f23e66](https://github.com/Lanzkila/KVideo/commit/4f23e66))
 - clear pending delete state and clarify storage permission ([df58856](https://github.com/Lanzkila/KVideo/commit/df58856))
 - interpolate filename in delete confirmation ([cbad4c4](https://github.com/Lanzkila/KVideo/commit/cbad4c4))
