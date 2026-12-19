@@ -139,22 +139,6 @@ class LocalLibraryStore(context: Context) {
         saveJsonWithBackup(KEY_LOCAL_FOLDERS, KEY_LOCAL_FOLDERS_BACKUP, array.toString())
     }
 
-    fun saveFolders(folders: List<LocalFolder>) {
-        val array = JSONArray()
-        folders.distinctBy(LocalFolder::treeUri).forEach { folder ->
-            array.put(
-                JSONObject()
-                    .put(FIELD_TREE_URI, folder.treeUri)
-                    .put(FIELD_DISPLAY_NAME, folder.displayName)
-                    .put(FIELD_ADDED_AT_MS, folder.addedAtMs),
-            )
-        }
-
-        preferences.edit()
-            .putString(KEY_LOCAL_FOLDERS, array.toString())
-            .apply()
-    }
-
     private fun loadVideos(key: String): List<LocalVideo> {
         val backupKey = if (key == KEY_LOCAL_VIDEOS) {
             KEY_LOCAL_VIDEOS_BACKUP
