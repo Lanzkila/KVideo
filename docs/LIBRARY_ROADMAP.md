@@ -16,6 +16,11 @@ The Library is the first complete product area to finish. Online sources, site e
 
 - Never delete or modify an original phone file when removing an item or folder source from KVideo.
 - Ask Android for access through the Storage Access Framework (SAF). Do not request broad storage access for ordinary Library use.
+- For automatic device-video discovery, show an in-app explanation before requesting Android's video-only runtime permission. Never request `MANAGE_EXTERNAL_STORAGE` for the video Library.
+- Use `READ_EXTERNAL_STORAGE` on Android 12L and older, `READ_MEDIA_VIDEO` on Android 13, and `READ_MEDIA_VIDEO` plus `READ_MEDIA_VISUAL_USER_SELECTED` on Android 14 and newer.
+- Support full, selected-video and denied access as distinct states. Re-check the actual grant when the app resumes; do not persist permission state as an application preference.
+- Import and folder selection through SAF remain available when runtime media permission is denied.
+- Scan MediaStore off the main thread, preserve user playback progress, bound the scan, and never purge stale records after a partial/limited or truncated result.
 - Treat each document URI and each SAF tree URI as the identity of a selected source. A folder display name is not a unique identifier.
 - Explain missing, revoked or temporary permissions. Never silently replace an existing source when Android returns a different tree URI.
 - Never remove old Library records after an incomplete, truncated or partially inaccessible folder scan.
@@ -333,6 +338,11 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [ ] Verify no controls are crowded, clipped or hidden by system/navigation insets.
 
 ### L2 — Individual import and permissions [WIP]
+- [x] In-app Local Files permission explanation before the Android system prompt.
+- [x] Video-only runtime permission declarations for Android 7–12L, Android 13, and Android 14+ selected-video access.
+- [x] Full, selected-video and denied access states are rechecked when the app resumes.
+- [x] MediaStore video scan populates the device Library and virtual device-folder hierarchy.
+- [x] SAF video/folder import remains available without runtime media permission.
 - [x] Multi-document video picker.
 - [x] Best-effort persistable read permission.
 - [x] Metadata inspection off the main thread.
