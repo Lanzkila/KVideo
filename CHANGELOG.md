@@ -18,6 +18,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- complete media detail source and added date fields ([0572e23](https://github.com/Lanzkila/KVideo/commit/0572e23))
 - preserve list/grid scroll and improve search controls ([88c18b2](https://github.com/Lanzkila/KVideo/commit/88c18b2))
 - preserve screen state across navigation ([cc2185c](https://github.com/Lanzkila/KVideo/commit/cc2185c))
 - add favorites actions and full metadata search ([d429f32](https://github.com/Lanzkila/KVideo/commit/d429f32))
