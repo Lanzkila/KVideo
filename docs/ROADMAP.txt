@@ -38,6 +38,7 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - User confirmed installation and basic offline local playback on the first functional player build.
 
 [WIP] 3. UI / UX (G2)
+- Detailed Library sequence, screen blueprint, implementation phases and acceptance criteria: docs/LIBRARY_ROADMAP.md.
 - Four primary destinations are implemented: Library, Online, Queue and More.
 - Responsive navigation uses a bottom bar on compact screens and a navigation rail on expanded screens.
 - Navigation uses local Material-style vector drawables; no large icon dependency is required.
