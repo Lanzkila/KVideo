@@ -87,6 +87,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- ui(library): prevent grid actions overflowing compact cards ([bb2cb8b](https://github.com/Lanzkila/KVideo/commit/bb2cb8b))
 - ui(library): improve compact phone header layout ([259e6d2](https://github.com/Lanzkila/KVideo/commit/259e6d2))
 
 ### 2026-12-15
