@@ -49,6 +49,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- resolve local library Kotlin compilation errors ([bbbd0d5](https://github.com/Lanzkila/KVideo/commit/bbbd0d5))
 - restore valid catalog when primary store is missing ([5bf71cf](https://github.com/Lanzkila/KVideo/commit/5bf71cf))
 - hide stale MediaStore URIs when access scope changes ([a80a090](https://github.com/Lanzkila/KVideo/commit/a80a090))
 - include current-folder videos in summary count ([c5d7eea](https://github.com/Lanzkila/KVideo/commit/c5d7eea))
