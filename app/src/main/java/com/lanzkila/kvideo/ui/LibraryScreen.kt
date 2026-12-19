@@ -865,8 +865,7 @@ internal fun LibraryScreen(
                 modifier = Modifier.weight(1f),
                 hasVideos = library.isNotEmpty(),
                 filter = filter,
-                onImportVideos = onImportVideos,
-                onImportFolder = onImportFolder,
+                onOpenAddMenu = { addMenuExpanded = true },
                 onResetView = {
                     filterName = LibraryFilter.ALL.name
                     activeFolderId = null
@@ -1248,8 +1247,7 @@ private fun EmptyLibraryState(
     modifier: Modifier = Modifier,
     hasVideos: Boolean,
     filter: LibraryFilter,
-    onImportVideos: () -> Unit,
-    onImportFolder: () -> Unit,
+    onOpenAddMenu: () -> Unit,
     onResetView: () -> Unit,
 ) {
     Card(
@@ -1294,16 +1292,8 @@ private fun EmptyLibraryState(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
             if (!hasVideos) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(onClick = onImportVideos) {
-                        Text("Tambah video")
-                    }
-                    OutlinedButton(onClick = onImportFolder) {
-                        Text("Tambah folder")
-                    }
+                Button(onClick = onOpenAddMenu) {
+                    Text("Tambah media")
                 }
             } else {
                 OutlinedButton(onClick = onResetView) {
