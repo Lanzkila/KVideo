@@ -1023,6 +1023,7 @@ private fun EmptyLibraryState(
                     !hasVideos -> "Library masih kosong"
                     filter == LibraryFilter.RECENT -> "Belum ada video dimainkan"
                     filter == LibraryFilter.CONTINUE -> "Tiada video untuk disambung"
+                    filter == LibraryFilter.FAVORITES -> "Belum ada video disimpan"
                     filter == LibraryFilter.FOLDERS -> "Folder ini tiada video"
                     else -> "Tiada video ditemui"
                 },
