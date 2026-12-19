@@ -51,6 +51,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- scan immediately after media permission approval ([a14a191](https://github.com/Lanzkila/KVideo/commit/a14a191))
+- hide access controls after permission approval ([058d12c](https://github.com/Lanzkila/KVideo/commit/058d12c))
 - show correct subtitle for online collection tab ([813a9cc](https://github.com/Lanzkila/KVideo/commit/813a9cc))
 - import queue content padding ([ea53481](https://github.com/Lanzkila/KVideo/commit/ea53481))
 - resolve local library Kotlin compilation errors ([bbbd0d5](https://github.com/Lanzkila/KVideo/commit/bbbd0d5))
