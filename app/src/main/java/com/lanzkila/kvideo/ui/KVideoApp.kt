@@ -355,10 +355,7 @@ fun KVideoApp(
             if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
                 selectedVideo = null
             }
-        } else if (
-            destinationName == AppDestination.LIBRARY.name &&
-            libraryTabName == LibraryTab.LOCAL_FILES.name
-        ) {
+        } else {
             refreshLocalMedia(currentAccess)
         }
     }
