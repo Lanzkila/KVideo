@@ -7,6 +7,9 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- include share actions in Library completion plan ([76b9b42](https://github.com/Lanzkila/KVideo/commit/76b9b42))
+- include share actions in Library completion plan ([e0501a2](https://github.com/Lanzkila/KVideo/commit/e0501a2))
+- include share actions in Library completion plan ([7fbb902](https://github.com/Lanzkila/KVideo/commit/7fbb902))
 - update full Local Files feature roadmap ([baa207c](https://github.com/Lanzkila/KVideo/commit/baa207c))
 - update full Local Files feature roadmap ([ddbdb5b](https://github.com/Lanzkila/KVideo/commit/ddbdb5b))
 - update full Local Files feature roadmap ([f14e537](https://github.com/Lanzkila/KVideo/commit/f14e537))
