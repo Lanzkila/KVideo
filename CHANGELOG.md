@@ -52,6 +52,10 @@ This file is generated from Git history. Release notes remain manually curated u
 - serialize hidden media identifiers safely ([cd75a38](https://github.com/Lanzkila/KVideo/commit/cd75a38))
 - bound MediaStore scan iteration and normalize folders ([fb6dc0c](https://github.com/Lanzkila/KVideo/commit/fb6dc0c))
 
+**Maintenance**
+- remove unused UI imports ([b02e38b](https://github.com/Lanzkila/KVideo/commit/b02e38b))
+- remove unused UI imports ([4564af5](https://github.com/Lanzkila/KVideo/commit/4564af5))
+
 **Performance**
 - scope MediaStore refresh to Library and Queue ([9082172](https://github.com/Lanzkila/KVideo/commit/9082172))
 
