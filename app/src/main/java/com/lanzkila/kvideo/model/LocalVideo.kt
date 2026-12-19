@@ -63,68 +63,73 @@ fun buildLocalFolderEntries(
     folders: List<LocalFolder>,
     videos: List<LocalVideo>,
 ): List<LocalFolderEntry> {
-    val entries = LinkedHashMap<String, LocalFolderEntry>()
+    if (folders.isEmpty()) return emptyList()
 
+    val videosByTree = videos
+        .asSequence()
+        .filter { it.folderTreeUri.isNotBlank() }
+        .groupBy(LocalVideo::folderTreeUri)
     val distinctFolders = folders.distinctBy(LocalFolder::treeUri)
     val duplicateNameCounts = distinctFolders.groupingBy(LocalFolder::displayName).eachCount()
     val duplicateNameIndexes = HashMap<String, Int>()
+    val entries = ArrayList<LocalFolderEntry>()
 
     distinctFolders.forEach { folder ->
-        val sourceVideos = videos.filter { it.folderTreeUri == folder.treeUri }
         val rootPath = folder.displayName
-        val duplicateNameIndex = (duplicateNameIndexes[rootPath] ?: 0) + 1
-        duplicateNameIndexes[rootPath] = duplicateNameIndex
+        val sourceVideos = videosByTree[folder.treeUri].orEmpty()
+        val videoCountsByPath = HashMap<String, Int>()
+
+        sourceVideos.forEach { video ->
+            val segments = video.folderPath
+                .split('/')
+                .filter(String::isNotBlank)
+            for (segmentCount in 1..segments.size) {
+                val folderPath = segments.take(segmentCount).joinToString("/")
+                videoCountsByPath[folderPath] =
+                    (videoCountsByPath[folderPath] ?: 0) + 1
+            }
+        }
+
+        val duplicateIndex = (duplicateNameIndexes[rootPath] ?: 0) + 1
+        duplicateNameIndexes[rootPath] = duplicateIndex
         val rootLabel = if ((duplicateNameCounts[rootPath] ?: 0) > 1) {
-            "$rootPath ($duplicateNameIndex)"
+            "$rootPath ($duplicateIndex)"
         } else {
             rootPath
         }
-        val rootId = "${folder.treeUri}::$rootPath"
 
-        entries[rootId] = LocalFolderEntry(
-            id = rootId,
+        entries += LocalFolderEntry(
+            id = "${folder.treeUri}::$rootPath",
             treeUri = folder.treeUri,
             folderPath = rootPath,
             displayName = rootLabel,
-            videoCount = sourceVideos.count { video ->
-                video.folderPath == rootPath || video.folderPath.startsWith("$rootPath/")
-            },
+            videoCount = videoCountsByPath[rootPath] ?: 0,
             isRoot = true,
         )
 
-        sourceVideos.map { it.folderPath }
-            .filter(String::isNotBlank)
-            .distinct()
-            .forEach { path ->
-                val segments = path.split('/').filter(String::isNotBlank)
-                for (segmentCount in 1..segments.size) {
-                    val folderPath = segments.take(segmentCount).joinToString("/")
-                    if (folderPath == rootPath) continue
+        val rootPrefix = "$rootPath/"
+        videoCountsByPath.forEach { (folderPath, videoCount) ->
+            if (!folderPath.startsWith(rootPrefix)) return@forEach
 
-                    val id = "${folder.treeUri}::$folderPath"
-                    entries.putIfAbsent(
-                        id,
-                        LocalFolderEntry(
-                            id = id,
-                            treeUri = folder.treeUri,
-                            folderPath = folderPath,
-                            displayName = if (rootLabel == rootPath) {
-                                folderPath
-                            } else {
-                                "$rootLabel/${folderPath.removePrefix("$rootPath/")}"
-                            },
-                            videoCount = sourceVideos.count { video ->
-                                video.folderPath == folderPath ||
-                                    video.folderPath.startsWith("$folderPath/")
-                            },
-                            isRoot = false,
-                        ),
-                    )
-                }
-            }
+            val nestedPath = folderPath.removePrefix(rootPrefix)
+            if (nestedPath.isBlank()) return@forEach
+
+            entries += LocalFolderEntry(
+                id = "${folder.treeUri}::$folderPath",
+                treeUri = folder.treeUri,
+                folderPath = folderPath,
+                displayName = if (rootLabel == rootPath) {
+                    folderPath
+                } else {
+                    "$rootLabel/$nestedPath"
+                },
+                videoCount = videoCount,
+                isRoot = false,
+            )
+        }
     }
 
-    return entries.values.sortedWith(
+    return entries.sortedWith(
         compareBy<LocalFolderEntry> { it.displayName.lowercase() }
             .thenByDescending { it.isRoot },
     )
@@ -149,12 +154,13 @@ fun findVisibleLocalFolders(
                 entry.folderPath.startsWith(childPrefix)
         }
         .filter { entry ->
-            entry.folderPath
-                .removePrefix(childPrefix)
-                .isNotBlank() &&
-                '/' !in entry.folderPath.removePrefix(childPrefix)
+            val relativePath = entry.folderPath.removePrefix(childPrefix)
+            relativePath.isNotBlank() && '/' !in relativePath
         }
-        .sortedBy { it.displayName.substringAfterLast('/').lowercase() }
+        .map { entry ->
+            entry.copy(displayName = entry.folderPath.substringAfterLast('/'))
+        }
+        .sortedBy { it.displayName.lowercase() }
         .toList()
 }
 
