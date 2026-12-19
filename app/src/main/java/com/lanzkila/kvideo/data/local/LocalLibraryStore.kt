@@ -212,8 +212,10 @@ class LocalLibraryStore(context: Context) {
         key: String,
         backupKey: String,
     ): JSONArray? {
-        val current = preferences.getString(key, null) ?: return null
-        val primary = runCatching { JSONArray(current) }.getOrNull()
+        val current = preferences.getString(key, null)
+        val primary = current?.let { encoded ->
+            runCatching { JSONArray(encoded) }.getOrNull()
+        }
         if (primary != null) return primary
 
         val backup = preferences.getString(backupKey, null) ?: return null
