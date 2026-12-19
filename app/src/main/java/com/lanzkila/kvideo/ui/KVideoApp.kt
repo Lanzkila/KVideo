@@ -876,6 +876,10 @@ fun KVideoApp(
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
                         onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
+                        libraryStore = libraryStore,
+                        hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
+                        onRestoreHiddenVideos = restoreHiddenLocalVideos,
+                        onToggleFavorite = toggleFavorite,
                         library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -940,6 +944,10 @@ fun KVideoApp(
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
                         onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
+                        libraryStore = libraryStore,
+                        hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
+                        onRestoreHiddenVideos = restoreHiddenLocalVideos,
+                        onToggleFavorite = toggleFavorite,
                         library = visibleLibraryForUi,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -1010,6 +1018,10 @@ private fun DestinationContent(
     isMediaScanInProgress: Boolean,
     onRequestLocalMediaAccess: () -> Unit,
     onRefreshLocalMedia: () -> Unit,
+    libraryStore: LocalLibraryStore,
+    hiddenMediaCount: Int,
+    onRestoreHiddenVideos: () -> Unit,
+    onToggleFavorite: (LocalVideo) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -1043,6 +1055,10 @@ private fun DestinationContent(
             isMediaScanInProgress = isMediaScanInProgress,
             onRequestLocalMediaAccess = onRequestLocalMediaAccess,
             onRefreshLocalMedia = onRefreshLocalMedia,
+            libraryStore = libraryStore,
+            hiddenMediaCount = hiddenMediaCount,
+            onRestoreHiddenVideos = onRestoreHiddenVideos,
+            onToggleFavorite = onToggleFavorite,
             library = library,
             folders = folders,
             libraryNotice = libraryNotice,
@@ -1085,6 +1101,10 @@ private fun LibraryScreen(
     isMediaScanInProgress: Boolean,
     onRequestLocalMediaAccess: () -> Unit,
     onRefreshLocalMedia: () -> Unit,
+    libraryStore: LocalLibraryStore,
+    hiddenMediaCount: Int,
+    onRestoreHiddenVideos: () -> Unit,
+    onToggleFavorite: (LocalVideo) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -1108,11 +1128,12 @@ private fun LibraryScreen(
     thumbnailLoader: LocalVideoThumbnailLoader,
 ) {
     val context = LocalContext.current
-    var filterName by rememberSaveable { mutableStateOf(LibraryFilter.ALL.name) }
-    var sortName by rememberSaveable { mutableStateOf(LibrarySort.NAME.name) }
-    var layoutName by rememberSaveable { mutableStateOf(LibraryLayout.LIST.name) }
+    val savedViewPreferences = remember(libraryStore) { libraryStore.loadPreferences() }
+    var filterName by rememberSaveable { mutableStateOf(savedViewPreferences.filterName) }
+    var sortName by rememberSaveable { mutableStateOf(savedViewPreferences.sortName) }
+    var layoutName by rememberSaveable { mutableStateOf(savedViewPreferences.layoutName) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
-    var activeFolderId by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeFolderId by rememberSaveable { mutableStateOf(savedViewPreferences.activeFolderId) }
     var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
     var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
     var selectionMode by rememberSaveable { mutableStateOf(false) }
@@ -1154,13 +1175,29 @@ private fun LibraryScreen(
     } else {
         filterLocalVideos(library, searchQuery, filter)
     }
-    val visibleVideos = sortLocalVideos(filteredVideos, sort)
+    val effectiveSort = if (
+        (filter == LibraryFilter.RECENT || filter == LibraryFilter.CONTINUE) &&
+        sort == LibrarySort.NAME
+    ) LibrarySort.RECENT else sort
+    val visibleVideos = sortLocalVideos(filteredVideos, effectiveSort)
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
 
     LaunchedEffect(searchQuery, filterName, activeFolderId) {
         selectedUris = emptySet()
         selectionMode = false
+    }
+
+    LaunchedEffect(filterName, sortName, layoutName, activeFolderId) {
+        val preferences = libraryStore.loadPreferences()
+        libraryStore.savePreferences(
+            preferences.copy(
+                filterName = filterName,
+                sortName = sortName,
+                layoutName = layoutName,
+                activeFolderId = activeFolderId,
+            ),
+        )
     }
 
     fun setSelection(uri: String, selected: Boolean) {
@@ -1314,6 +1351,14 @@ private fun LibraryScreen(
                             }
                         }
                     }
+                    if (hiddenMediaCount > 0) {
+                        TextButton(
+                            onClick = onRestoreHiddenVideos,
+                            enabled = !isMediaScanInProgress,
+                        ) {
+                            Text("Pulihkan $hiddenMediaCount video tersembunyi")
+                        }
+                    }
                 }
             }
         }
@@ -1369,6 +1414,9 @@ private fun LibraryScreen(
                     onClick = {
                         filterName = option.name
                         activeFolderId = null
+                        if (option == LibraryFilter.RECENT || option == LibraryFilter.CONTINUE) {
+                            sortName = LibrarySort.RECENT.name
+                        }
                     },
                     label = { Text(option.label) },
                 )
@@ -1584,6 +1632,8 @@ private fun LibraryScreen(
                                     onQueue = { onAddToQueue(video) },
                                     onRemove = { videoToRemove = video },
                                     onDetails = { detailsVideo = video },
+                                    isFavorite = video.isFavorite,
+                                    onToggleFavorite = { onToggleFavorite(video) },
                                     selectionMode = selectionMode,
                                     isSelected = video.uri in selectedUris,
                                     onToggleSelection = { selected ->
@@ -1640,6 +1690,8 @@ private fun LibraryScreen(
                                     onQueue = { onAddToQueue(video) },
                                     onRemove = { videoToRemove = video },
                                     onDetails = { detailsVideo = video },
+                                    isFavorite = video.isFavorite,
+                                    onToggleFavorite = { onToggleFavorite(video) },
                                     selectionMode = selectionMode,
                                     isSelected = video.uri in selectedUris,
                                     onToggleSelection = { selected ->
@@ -1678,6 +1730,8 @@ private fun LibraryScreen(
                         onQueue = { onAddToQueue(video) },
                         onRemove = { videoToRemove = video },
                         onDetails = { detailsVideo = video },
+                        isFavorite = video.isFavorite,
+                        onToggleFavorite = { onToggleFavorite(video) },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
                         onToggleSelection = { selected -> setSelection(video.uri, selected) },
@@ -1702,6 +1756,8 @@ private fun LibraryScreen(
                         onQueue = { onAddToQueue(video) },
                         onRemove = { videoToRemove = video },
                         onDetails = { detailsVideo = video },
+                        isFavorite = video.isFavorite,
+                        onToggleFavorite = { onToggleFavorite(video) },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
                         onToggleSelection = { selected -> setSelection(video.uri, selected) },
