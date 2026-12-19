@@ -66,6 +66,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
+**Other**
+- ui(library): improve compact phone header layout ([259e6d2](https://github.com/Lanzkila/KVideo/commit/259e6d2))
+
 ### 2026-12-15
 
 **Build**
