@@ -320,7 +320,8 @@ fun KVideoApp(
         if (updatedAccess == LocalMediaAccess.DENIED) {
             libraryNotice = "Akses video belum diberi. Import video atau folder secara manual masih boleh digunakan."
         } else {
-            libraryNotice = "Akses video diterima. Mengemas kini Local Files…"
+            libraryNotice = "Akses video diterima. Mengimbas Local Files…"
+            refreshLocalMedia(updatedAccess)
         }
     }
 
@@ -885,7 +886,6 @@ fun KVideoApp(
                         localMediaAccess = localMediaAccess,
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
-                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
                         libraryStore = libraryStore,
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
@@ -956,7 +956,6 @@ fun KVideoApp(
                         localMediaAccess = localMediaAccess,
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
-                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
                         libraryStore = libraryStore,
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
