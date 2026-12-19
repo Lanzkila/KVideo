@@ -103,6 +103,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Respect hidden thumbnail overlays in card preview ([3767996](https://github.com/Lanzkila/KVideo/commit/3767996))
 - Keep polished video actions responsive in grid cards ([23eb355](https://github.com/Lanzkila/KVideo/commit/23eb355))
 - Fix optional thumbnail overlay visibility ([327e388](https://github.com/Lanzkila/KVideo/commit/327e388))
 - Polish Library video cards using Kirin Search layout ([3679242](https://github.com/Lanzkila/KVideo/commit/3679242))
