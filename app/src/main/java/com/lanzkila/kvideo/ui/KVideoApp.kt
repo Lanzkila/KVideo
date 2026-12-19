@@ -393,6 +393,16 @@ fun KVideoApp(
         val isMediaStoreVideo = video.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI ||
             uri.authority == "media"
 
+        val isLocalDocument = uri.authority in setOf(
+            "com.android.externalstorage.documents",
+            "com.android.providers.media.documents",
+            "com.android.providers.downloads.documents",
+        )
+        if (!isMediaStoreVideo && !isLocalDocument) {
+            libraryNotice = "Pemadaman kekal hanya disokong untuk fail storan peranti, bukan sumber awan."
+            return
+        }
+
         if (
             isMediaStoreVideo &&
             Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
