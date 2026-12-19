@@ -106,6 +106,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Import Compose Dialog for Library search popup ([604946b](https://github.com/Lanzkila/KVideo/commit/604946b))
 - Update Library roadmap for combined import and search popup ([6a3cdd2](https://github.com/Lanzkila/KVideo/commit/6a3cdd2))
 - Document Library header and search popup update ([8055f35](https://github.com/Lanzkila/KVideo/commit/8055f35))
 - Add combined video and folder import icon ([b1a0c11](https://github.com/Lanzkila/KVideo/commit/b1a0c11))
