@@ -16,7 +16,11 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- add hierarchical folder navigation model ([65ad887](https://github.com/Lanzkila/KVideo/commit/65ad887))
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
+
+**Tests**
+- cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 ### 2026-12-15
 
