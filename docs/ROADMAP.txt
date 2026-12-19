@@ -44,16 +44,16 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Responsive navigation uses a bottom bar on compact screens and a navigation rail on expanded screens.
 - Navigation uses local Material-style vector drawables; no large icon dependency is required.
 - Local media import accepts multiple user-selected video documents and inspects available file metadata off the main thread.
-- Library supports search, All/Recent/Continue Watching filters, sorting by name/recent/size/duration and list/grid layouts.
-- Local library metadata and queue entries persist in app-private storage.
+- Library supports search by name/folder/format, All/Recent/Continue Watching/Favorites/Folder filters, sorting by name/recent/size/duration/added date, adaptive List/Grid and saved view state.
+- Local library metadata, favorites, queue entries and Library view preferences persist in app-private storage; current JSON catalogs retain a previous valid backup for recovery.
 - Playback resume position is stored on pause, seek, screen disposal and completion; continue-watching is derived from persisted progress.
 - Re-scanning a source reopens the Android folder picker at the saved URI when its persisted grant remains available; revoked grants fall back to folder selection. If Android returns a different tree URI, the previous source is retained and the newly selected source is added separately.
 - Only a complete scan for the same tree URI reconciles stale KVideo/Queue entries; truncated or inaccessible scans preserve prior entries.
 - A complete scan removes stale KVideo/Queue records that no longer exist in the source; truncated or inaccessible scans preserve existing entries.
 - Folder import uses the Android Storage Access Framework and a bounded recursive scanner (depth 16, 500 directories, 2,000 videos per scan); folder roots and relative paths persist locally.
-- Folder browsing lists scanned directory groups and can open a folder to view its videos.
+- Folder browsing lists immediate child directories and current-folder videos with breadcrumbs; folder counts are aggregated in one pass per source.
 - Local thumbnails are generated from user-selected video URIs, displayed in list/grid cards, cached in a 16 MB LRU and decoded one at a time.
-- Media details dialog shows format, size, duration, resolution, source folder, last-played time and resume position.
+- Media details dialog shows source type, folder, format, size, duration, resolution, added date, favorite state, last-played time and resume position.
 - Multi-select mode supports selecting visible videos, queueing them in one persisted operation, and removing Library/Queue records after confirmation; original phone files are never deleted.
 - Selection checkboxes and per-item details actions have TalkBack descriptions.
 - Folder scans show indeterminate progress with directory/video counts, support cancellation, check coroutine cancellation between entries, and report inaccessible directories or safety limits.
