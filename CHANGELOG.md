@@ -106,6 +106,10 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Update Library roadmap for combined import and search popup ([6a3cdd2](https://github.com/Lanzkila/KVideo/commit/6a3cdd2))
+- Document Library header and search popup update ([8055f35](https://github.com/Lanzkila/KVideo/commit/8055f35))
+- Add combined video and folder import icon ([b1a0c11](https://github.com/Lanzkila/KVideo/commit/b1a0c11))
+- Move Library search into header popup and combine media import action ([7d6b1b3](https://github.com/Lanzkila/KVideo/commit/7d6b1b3))
 - Fix missing Compose verticalScroll import ([9209b56](https://github.com/Lanzkila/KVideo/commit/9209b56))
 - Allow Online cards to display provider thumbnail artwork ([2509bd6](https://github.com/Lanzkila/KVideo/commit/2509bd6))
 - Show Online Library card design preview with Download action ([ff95144](https://github.com/Lanzkila/KVideo/commit/ff95144))
