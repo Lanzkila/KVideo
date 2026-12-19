@@ -362,6 +362,7 @@ internal fun LibraryScreen(
                             selectionMode = false
                             selectedUris = emptySet()
                             sortMenuExpanded = false
+                            addMenuExpanded = false
                         }
                     },
                     text = { Text(tab.label) },
