@@ -9,12 +9,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -47,12 +50,14 @@ import com.lanzkila.kvideo.model.buildLocalFolderEntries
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.findVisibleLocalFolders
 import com.lanzkila.kvideo.model.sortLocalVideos
+import kotlinx.coroutines.launch
 
 internal enum class LibraryTab(val label: String) {
     LOCAL_FILES("Local Files"),
     ONLINE("Online"),
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
 @Composable
 internal fun LibraryScreen(
@@ -110,6 +115,8 @@ internal fun LibraryScreen(
     var onlineCardNotice by remember { mutableStateOf<String?>(null) }
     val localListState = rememberLazyListState()
     val localGridState = rememberLazyGridState()
+    val canPullRefresh = localMediaAccess != LocalMediaAccess.DENIED &&
+        !isMediaScanInProgress && !isFolderScanning
 
     val libraryTab = LibraryTab.entries.firstOrNull { it.name == libraryTabName }
         ?: LibraryTab.LOCAL_FILES
@@ -280,20 +287,7 @@ internal fun LibraryScreen(
                             )
                         }
                     }
-                    IconButton(
-                        onClick = onRefreshLocalMedia,
-                        enabled = localMediaAccess != LocalMediaAccess.DENIED &&
-                            !isMediaScanInProgress,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Imbas semula video peranti"
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+
                     IconButton(
                         onClick = { searchPopupExpanded = true },
                         modifier = Modifier.semantics {
@@ -625,54 +619,18 @@ internal fun LibraryScreen(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box {
-                TextButton(
-                    onClick = { sortMenuExpanded = true },
-                    modifier = Modifier.semantics {
-                        contentDescription = "Susun video, pilihan semasa ${sort.label}"
-                    },
-                ) {
-                    Text("Susun: ${sort.label}")
-                }
-                DropdownMenu(
-                    expanded = sortMenuExpanded,
-                    onDismissRequest = { sortMenuExpanded = false },
-                ) {
-                    LibrarySort.entries.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option.label) },
-                            onClick = {
-                                sortName = option.name
-                                sortMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
-            TextButton(
-                onClick = {
-                    layoutName = if (layout == LibraryLayout.LIST) {
-                        LibraryLayout.GRID.name
-                    } else {
-                        LibraryLayout.LIST.name
-                    }
-                },
-                modifier = Modifier.semantics {
-                    contentDescription = if (layout == LibraryLayout.LIST) {
-                        "Tukar kepada paparan grid"
-                    } else {
-                        "Tukar kepada paparan senarai"
-                    }
-                },
-            ) {
-                Text(if (layout == LibraryLayout.LIST) "Grid" else "Senarai")
-            }
-        }
+        LocalFilesViewControls(
+            sort = sort,
+            layout = layout,
+            sortMenuExpanded = sortMenuExpanded,
+            onOpenSortMenu = { sortMenuExpanded = true },
+            onDismissSortMenu = { sortMenuExpanded = false },
+            onSortSelected = {
+                sortName = it.name
+                sortMenuExpanded = false
+            },
+            onLayoutSelected = { layoutName = it.name },
+        )
 
         if (selectedVideo != null) {
             Card(
@@ -762,13 +720,12 @@ internal fun LibraryScreen(
                 }
 
                 layout == LibraryLayout.GRID -> {
-                    LazyVerticalGrid(
+                    LocalFilesGridViewport(
                         state = localGridState,
                         modifier = Modifier.weight(1f),
-                        columns = GridCells.Adaptive(minSize = 164.dp),
-                        contentPadding = PaddingValues(bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        isRefreshing = isMediaScanInProgress,
+                        refreshEnabled = canPullRefresh,
+                        onRefresh = onRefreshLocalMedia,
                     ) {
                         if (visibleFolders.isNotEmpty()) {
                             item(
@@ -832,11 +789,12 @@ internal fun LibraryScreen(
                 }
 
                 else -> {
-                    LazyColumn(
+                    LocalFilesListViewport(
                         state = localListState,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        isRefreshing = isMediaScanInProgress,
+                        refreshEnabled = canPullRefresh,
+                        onRefresh = onRefreshLocalMedia,
                     ) {
                         if (visibleFolders.isNotEmpty()) {
                             item(key = "library-folder-heading") {
@@ -893,25 +851,34 @@ internal fun LibraryScreen(
                 }
             }
         } else if (visibleVideos.isEmpty()) {
-            EmptyLibraryState(
+            LocalFilesListViewport(
+                state = localListState,
                 modifier = Modifier.weight(1f),
-                hasVideos = library.isNotEmpty(),
-                filter = filter,
-                onOpenAddMenu = { addMenuExpanded = true },
-                onResetView = {
-                    filterName = LibraryFilter.ALL.name
-                    activeFolderId = null
-                    onSearchChange("")
-                },
-            )
+                isRefreshing = isMediaScanInProgress,
+                refreshEnabled = canPullRefresh,
+                onRefresh = onRefreshLocalMedia,
+            ) {
+                item(key = "library-empty-state") {
+                    EmptyLibraryState(
+                        modifier = Modifier.fillMaxWidth(),
+                        hasVideos = library.isNotEmpty(),
+                        filter = filter,
+                        onOpenAddMenu = { addMenuExpanded = true },
+                        onResetView = {
+                            filterName = LibraryFilter.ALL.name
+                            activeFolderId = null
+                            onSearchChange("")
+                        },
+                    )
+                }
+            }
         } else if (layout == LibraryLayout.GRID) {
-            LazyVerticalGrid(
+            LocalFilesGridViewport(
                 state = localGridState,
                 modifier = Modifier.weight(1f),
-                columns = GridCells.Adaptive(minSize = 164.dp),
-                contentPadding = PaddingValues(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                isRefreshing = isMediaScanInProgress,
+                refreshEnabled = canPullRefresh,
+                onRefresh = onRefreshLocalMedia,
             ) {
                 items(
                     items = visibleVideos,
@@ -936,11 +903,12 @@ internal fun LibraryScreen(
                 }
             }
         } else {
-            LazyColumn(
+            LocalFilesListViewport(
                 state = localListState,
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                isRefreshing = isMediaScanInProgress,
+                refreshEnabled = canPullRefresh,
+                onRefresh = onRefreshLocalMedia,
             ) {
                 items(
                     items = visibleVideos,
@@ -1116,6 +1084,98 @@ private fun EmptyFolderContentsState(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun LocalFilesViewControls(
+    sort: LibrarySort,
+    layout: LibraryLayout,
+    sortMenuExpanded: Boolean,
+    onOpenSortMenu: () -> Unit,
+    onDismissSortMenu: () -> Unit,
+    onSortSelected: (LibrarySort) -> Unit,
+    onLayoutSelected: (LibraryLayout) -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box {
+            IconButton(onClick = onOpenSortMenu, modifier = Modifier.semantics { contentDescription = "Susun video mengikut ${sort.label}" }) {
+                Icon(painter = painterResource(R.drawable.ic_library_sort), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
+            DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = onDismissSortMenu) {
+                LibrarySort.entries.forEach { option ->
+                    DropdownMenuItem(text = { Text(option.label) }, onClick = { onSortSelected(option) })
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (layout == LibraryLayout.GRID) {
+            FilledTonalIconButton(onClick = { onLayoutSelected(LibraryLayout.GRID) }, modifier = Modifier.semantics { contentDescription = "Paparan grid dipilih" }) {
+                Icon(painterResource(R.drawable.ic_library_grid), contentDescription = null)
+            }
+        } else {
+            IconButton(onClick = { onLayoutSelected(LibraryLayout.GRID) }, modifier = Modifier.semantics { contentDescription = "Tukar kepada paparan grid" }) {
+                Icon(painterResource(R.drawable.ic_library_grid), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (layout == LibraryLayout.LIST) {
+            FilledTonalIconButton(onClick = { onLayoutSelected(LibraryLayout.LIST) }, modifier = Modifier.semantics { contentDescription = "Paparan senarai dipilih" }) {
+                Icon(painterResource(R.drawable.ic_library_list), contentDescription = null)
+            }
+        } else {
+            IconButton(onClick = { onLayoutSelected(LibraryLayout.LIST) }, modifier = Modifier.semantics { contentDescription = "Tukar kepada paparan senarai" }) {
+                Icon(painterResource(R.drawable.ic_library_list), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalFilesBackToTopFab(visible: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    if (visible) {
+        FloatingActionButton(onClick = onClick, modifier = modifier.semantics { contentDescription = "Kembali ke atas" }) {
+            Icon(painter = painterResource(R.drawable.ic_back_to_top), contentDescription = null)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LocalFilesListViewport(
+    state: LazyListState,
+    modifier: Modifier = Modifier,
+    isRefreshing: Boolean,
+    refreshEnabled: Boolean,
+    onRefresh: () -> Unit,
+    content: LazyListScope.() -> Unit,
+) {
+    val showBackToTop by remember(state) { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 240 } }
+    val scope = rememberCoroutineScope()
+    Box(modifier = modifier) {
+        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, enabled = refreshEnabled, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        }
+        LocalFilesBackToTopFab(visible = showBackToTop, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp), onClick = { scope.launch { state.animateScrollToItem(0) } })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LocalFilesGridViewport(
+    state: LazyGridState,
+    modifier: Modifier = Modifier,
+    isRefreshing: Boolean,
+    refreshEnabled: Boolean,
+    onRefresh: () -> Unit,
+    content: LazyGridScope.() -> Unit,
+) {
+    val showBackToTop by remember(state) { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 240 } }
+    val scope = rememberCoroutineScope()
+    Box(modifier = modifier) {
+        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, enabled = refreshEnabled, modifier = Modifier.fillMaxSize()) {
+            LazyVerticalGrid(state = state, modifier = Modifier.fillMaxSize(), columns = GridCells.Adaptive(minSize = 164.dp), contentPadding = PaddingValues(bottom = 88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        }
+        LocalFilesBackToTopFab(visible = showBackToTop, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp), onClick = { scope.launch { state.animateScrollToItem(0) } })
     }
 }
 
