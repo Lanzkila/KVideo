@@ -18,6 +18,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- add favorites actions and full metadata search ([d429f32](https://github.com/Lanzkila/KVideo/commit/d429f32))
+- connect persisted preferences, favorites and hidden media recovery ([d325822](https://github.com/Lanzkila/KVideo/commit/d325822))
 - persist collection state and recover local media items ([98a3859](https://github.com/Lanzkila/KVideo/commit/98a3859))
 - persist favorites and library view preferences ([1aa833f](https://github.com/Lanzkila/KVideo/commit/1aa833f))
 - add favorites and complete local search/sorting ([e15aac0](https://github.com/Lanzkila/KVideo/commit/e15aac0))
