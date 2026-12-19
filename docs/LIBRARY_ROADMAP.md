@@ -391,6 +391,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Individual removal with confirmation.
 - [x] Original phone files are retained.
 - [x] Favorite state is persisted and kept in sync with Queue entries.
+- [x] Share one or multiple Local Files videos through Android Sharesheet with read-only URI grants.
 - [x] Restore action is available for device videos hidden from Local Files.
 - [ ] Test selection after search/filter/folder changes and after data refresh.
 - [ ] Improve action feedback and failure handling.
