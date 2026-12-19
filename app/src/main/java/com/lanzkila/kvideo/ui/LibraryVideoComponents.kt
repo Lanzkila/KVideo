@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.lanzkila.kvideo.R
 import com.lanzkila.kvideo.data.local.LocalVideoThumbnailLoader
 import com.lanzkila.kvideo.model.LocalVideo
+import com.lanzkila.kvideo.model.LOCAL_MEDIA_STORE_TREE_URI
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -245,8 +246,28 @@ private fun MediaDetailsDialog(
                     },
                 )
                 MediaDetailRow(
+                    "Sumber",
+                    when {
+                        video.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI -> "Fail peranti"
+                        video.folderTreeUri.isNotBlank() -> "Folder pilihan"
+                        else -> "Import individu"
+                    },
+                )
+                MediaDetailRow(
                     "Folder",
-                    video.folderPath.ifBlank { "Import secara berasingan" },
+                    video.folderPath.ifBlank { "Tidak diketahui" },
+                )
+                MediaDetailRow(
+                    "Tarikh ditambah",
+                    if (video.addedAtMs > 0L) {
+                        formatDateTime(video.addedAtMs)
+                    } else {
+                        "Tidak diketahui"
+                    },
+                )
+                MediaDetailRow(
+                    "Kegemaran",
+                    if (video.isFavorite) "Disimpan" else "Belum disimpan",
                 )
                 MediaDetailRow(
                     "Terakhir dimainkan",
