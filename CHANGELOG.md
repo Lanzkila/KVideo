@@ -40,6 +40,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - bound MediaStore scan iteration and normalize folders ([fb6dc0c](https://github.com/Lanzkila/KVideo/commit/fb6dc0c))
 
 **Tests**
+- verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
 - cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
