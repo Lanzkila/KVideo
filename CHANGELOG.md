@@ -49,6 +49,11 @@ This file is generated from Git history. Release notes remain manually curated u
 **Performance**
 - scope MediaStore refresh to Library and Queue ([9082172](https://github.com/Lanzkila/KVideo/commit/9082172))
 
+**Refactoring**
+- move screen and reusable cards into dedicated files ([1705677](https://github.com/Lanzkila/KVideo/commit/1705677))
+- extract reusable video cards and media details ([17b1d77](https://github.com/Lanzkila/KVideo/commit/17b1d77))
+- extract Library screen module ([db4d3d3](https://github.com/Lanzkila/KVideo/commit/db4d3d3))
+
 **Tests**
 - cover favorites, metadata search and added sorting ([533fe3f](https://github.com/Lanzkila/KVideo/commit/533fe3f))
 - verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
