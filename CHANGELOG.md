@@ -49,6 +49,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- hide stale MediaStore URIs when access scope changes ([a80a090](https://github.com/Lanzkila/KVideo/commit/a80a090))
 - include current-folder videos in summary count ([c5d7eea](https://github.com/Lanzkila/KVideo/commit/c5d7eea))
 - keep current videos visible during refresh ([0f53ce5](https://github.com/Lanzkila/KVideo/commit/0f53ce5))
 - make folder index filter flow explicit ([c7a0ca0](https://github.com/Lanzkila/KVideo/commit/c7a0ca0))
