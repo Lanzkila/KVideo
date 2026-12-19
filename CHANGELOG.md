@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- clarify local media access empty state ([d34c9bc](https://github.com/Lanzkila/KVideo/commit/d34c9bc))
 - record scoped media permission flow ([7a0f634](https://github.com/Lanzkila/KVideo/commit/7a0f634))
 - define Library Local Files and Online tab ownership ([5947f15](https://github.com/Lanzkila/KVideo/commit/5947f15))
 - define Library Local Files and Online tab ownership ([9665504](https://github.com/Lanzkila/KVideo/commit/9665504))
