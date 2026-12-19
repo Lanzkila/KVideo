@@ -106,6 +106,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Remove unused LazyRow import after hiding filters ([e1e4db0](https://github.com/Lanzkila/KVideo/commit/e1e4db0))
 - Record temporary Library filter-chip removal ([310d057](https://github.com/Lanzkila/KVideo/commit/310d057))
 - Record temporary Library filter-chip removal ([7bc2f3f](https://github.com/Lanzkila/KVideo/commit/7bc2f3f))
 - Temporarily hide Library filters for APK review ([30f2e0e](https://github.com/Lanzkila/KVideo/commit/30f2e0e))
