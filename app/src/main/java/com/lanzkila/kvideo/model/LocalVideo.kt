@@ -109,23 +109,21 @@ fun buildLocalFolderEntries(
 
         val rootPrefix = "$rootPath/"
         videoCountsByPath.forEach { (folderPath, videoCount) ->
-            if (!folderPath.startsWith(rootPrefix)) return@forEach
-
             val nestedPath = folderPath.removePrefix(rootPrefix)
-            if (nestedPath.isBlank()) return@forEach
-
-            entries += LocalFolderEntry(
-                id = "${folder.treeUri}::$folderPath",
-                treeUri = folder.treeUri,
-                folderPath = folderPath,
-                displayName = if (rootLabel == rootPath) {
-                    folderPath
-                } else {
-                    "$rootLabel/$nestedPath"
-                },
-                videoCount = videoCount,
-                isRoot = false,
-            )
+            if (folderPath.startsWith(rootPrefix) && nestedPath.isNotBlank()) {
+                entries += LocalFolderEntry(
+                    id = "${folder.treeUri}::$folderPath",
+                    treeUri = folder.treeUri,
+                    folderPath = folderPath,
+                    displayName = if (rootLabel == rootPath) {
+                        folderPath
+                    } else {
+                        "$rootLabel/$nestedPath"
+                    },
+                    videoCount = videoCount,
+                    isRoot = false,
+                )
+            }
         }
     }
 
