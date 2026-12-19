@@ -61,6 +61,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - extract Library screen module ([db4d3d3](https://github.com/Lanzkila/KVideo/commit/db4d3d3))
 
 **Tests**
+- compare sorted added-date records correctly ([a361f78](https://github.com/Lanzkila/KVideo/commit/a361f78))
 - cover favorites, metadata search and added sorting ([533fe3f](https://github.com/Lanzkila/KVideo/commit/533fe3f))
 - verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
 - cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
