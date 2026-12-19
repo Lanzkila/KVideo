@@ -214,6 +214,47 @@ class LocalVideoFilterTest {
     }
 
     @Test
+    fun queryMatchesFolderPathAndMimeType() {
+        assertEquals(
+            listOf(videos[1]),
+            filterLocalVideos(videos, "Series"),
+        )
+        assertEquals(
+            listOf(videos[0]),
+            filterLocalVideos(
+                videos.mapIndexed { index, video ->
+                    if (index == 0) video.copy(mimeType = "video/mp4") else video
+                },
+                "VIDEO/MP4",
+            ),
+        )
+    }
+
+    @Test
+    fun favoritesFilterReturnsOnlySavedVideos() {
+        val saved = videos.mapIndexed { index, video ->
+            if (index == 1) video.copy(isFavorite = true) else video
+        }
+        assertEquals(
+            listOf(videos[1].copy(isFavorite = true)),
+            filterLocalVideos(saved, "", LibraryFilter.FAVORITES),
+        )
+    }
+
+    @Test
+    fun addedDateSortReturnsNewestFirstAndStableNames() {
+        val entries = listOf(
+            videos[0].copy(addedAtMs = 100L),
+            videos[1].copy(addedAtMs = 200L),
+            videos[2].copy(addedAtMs = 200L),
+        )
+        assertEquals(
+            listOf(videos[2], videos[1], videos[0]),
+            sortLocalVideos(entries, LibrarySort.ADDED),
+        )
+    }
+
+    @Test
     fun unmatchedQueryReturnsEmptyList() {
         assertEquals(emptyList<LocalVideo>(), filterLocalVideos(videos, "missing"))
     }
