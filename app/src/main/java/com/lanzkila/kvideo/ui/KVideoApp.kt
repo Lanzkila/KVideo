@@ -196,7 +196,6 @@ fun KVideoApp(
 
         mediaScanJob = coroutineScope.launch {
             isMediaScanInProgress = true
-            accessibleMediaStoreUris = emptySet()
             try {
                 val result = localMediaScanner.scan()
                 val effectiveAccess = getLocalMediaAccess(context)
