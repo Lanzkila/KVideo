@@ -704,19 +704,39 @@ internal fun LibraryScreen(
         if (filter == LibraryFilter.FOLDERS) {
             when {
                 showFolderIndex && visibleFolders.isEmpty() -> {
-                    EmptyFoldersState(
+                    LocalFilesListViewport(
+                        state = localListState,
                         modifier = Modifier.weight(1f),
-                        onImportFolder = onImportFolder,
-                    )
+                        isRefreshing = isMediaScanInProgress,
+                        refreshEnabled = canPullRefresh,
+                        onRefresh = onRefreshLocalMedia,
+                    ) {
+                        item(key = "empty-folder-index") {
+                            EmptyFoldersState(
+                                modifier = Modifier.fillMaxWidth(),
+                                onImportFolder = onImportFolder,
+                            )
+                        }
+                    }
                 }
 
                 activeFolder != null &&
                     visibleFolders.isEmpty() &&
                     visibleVideos.isEmpty() -> {
-                    EmptyFolderContentsState(
+                    LocalFilesListViewport(
+                        state = localListState,
                         modifier = Modifier.weight(1f),
-                        folderName = activeFolder.displayName.substringAfterLast('/'),
-                    )
+                        isRefreshing = isMediaScanInProgress,
+                        refreshEnabled = canPullRefresh,
+                        onRefresh = onRefreshLocalMedia,
+                    ) {
+                        item(key = "empty-folder-contents") {
+                            EmptyFolderContentsState(
+                                modifier = Modifier.fillMaxWidth(),
+                                folderName = activeFolder.displayName.substringAfterLast('/'),
+                            )
+                        }
+                    }
                 }
 
                 layout == LibraryLayout.GRID -> {
