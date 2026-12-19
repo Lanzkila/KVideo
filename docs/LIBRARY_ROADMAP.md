@@ -95,7 +95,9 @@ The finished Library screen should follow this visual and interaction order. Con
 
 ### 3.3 Main filters
 
-Keep the core filters visible and understandable:
+The core filters remain implemented in the model and filtering logic, but their visible chip row is temporarily hidden in the current APK review build. Reintroduce and rearrange the controls after the user reviews the test APK.
+
+When restored, keep the core filters visible and understandable:
 
 1. **All** — every valid item currently registered in KVideo.
 2. **Recent** — recently played items, ordered by last-played time. Do not label newly imported items as recently played.
@@ -371,7 +373,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 
 ### L5 — Search, filters and sorting [WIP]
 - [x] Search by display name, folder path and MIME/format.
-- [x] All, Recent, Continue Watching, Favorites and Folders filters.
+- [WIP] All, Recent, Continue Watching, Favorites and Folders filter logic remains implemented; the visible chip row is temporarily removed pending phone APK review and the user's next layout direction.
 - [x] Name, last-played, size, duration and added-date sorting.
 - [x] Deterministic tie-break rules for equal sort values.
 - [ ] Verify exact semantics for Recent and Continue Watching on device.
@@ -388,7 +390,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
 - [x] Combine Add video and Add folder under one Material-style Add media header icon and one popup; keep MediaStore refresh and selection as separate header actions; remove the count badge.
 - [x] Keep the permission panel focused on access status and permission management; refresh is a dedicated header action.
-- [x] Open the Local Files search prompt from a header icon in a focused popup; retain the lazy horizontal filter strip.
+- [x] Open the Local Files search prompt from a header icon in a focused popup.
 - [x] Keep Main and Queue visible on video cards; move favorite, share, details and remove into a three-dot overflow menu.
 - [x] Add TalkBack descriptions/state to details, selection, favorite, share, remove, search, sort and layout actions.
 - [x] Persist user display preferences.
