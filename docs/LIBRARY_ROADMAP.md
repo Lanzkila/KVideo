@@ -388,7 +388,12 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Provide separate empty, no-result, empty-folder and Online collection states with useful next actions.
 - [x] Add a clearly labelled Online card design preview in Library > Online with Main, Queue and Download actions; actual online items and download execution remain deferred until Network is implemented.
 - [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
-- [x] Combine Add video and Add folder under one Material-style Add media header icon and one popup; keep MediaStore refresh and selection as separate header actions; remove the count badge.
+- [x] Combine Add video and Add folder under one Material-style Add media header icon and one popup; keep selection as a header action and remove the count badge.
+- [WIP] Replace the header refresh action with Material 3 pull-to-refresh in Local Files List/Grid and empty results.
+- [WIP] Add an icon-only Back to top FAB after scrolling in Local Files List/Grid.
+- [WIP] Use icon-only Sort, Grid and List controls in one row in Local Files.
+- [WIP] Make Local Files List Main and Queue buttons use equal widths.
+- [TODO] After Local Files phone layout approval, copy its List/Grid layout to Online and add Download only to Online.
 - [x] Keep the permission panel focused on access status and permission management; refresh is a dedicated header action.
 - [x] Open the Local Files search prompt from a header icon in a focused popup.
 - [x] Keep Main and Queue visible on video cards; move favorite, share, details and remove into a three-dot overflow menu.
