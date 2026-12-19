@@ -2,7 +2,6 @@ package com.lanzkila.kvideo.data.local
 
 import android.content.ContentUris
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.lanzkila.kvideo.model.LOCAL_MEDIA_STORE_ROOT
@@ -12,12 +11,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 data class LocalMediaScanResult(
     val videos: List<LocalVideo>,
     val wasTruncated: Boolean,
 )
+
+
+internal fun buildLocalMediaFolderPath(relativePath: String): String {
+    val normalized = relativePath
+        .replace('\\\\', '/')
+        .trim('/')
+        .split('/')
+        .filter(String::isNotBlank)
+        .joinToString("/")
+
+    return if (normalized.isBlank()) {
+        LOCAL_MEDIA_STORE_ROOT
+    } else {
+        "$LOCAL_MEDIA_STORE_ROOT/$normalized"
+    }
+}
 
 class LocalMediaStoreScanner(context: Context) {
     private val resolver = context.applicationContext.contentResolver
@@ -77,14 +91,15 @@ class LocalMediaStoreScanner(context: Context) {
             }
 
             val wasTruncated = result.count > MAX_ITEMS
-            val videos = ArrayList<LocalVideo>(minOf(result.count, MAX_ITEMS))
+            val videos = ArrayList<LocalVideo>(result.count.coerceIn(0, MAX_ITEMS))
             val coroutineContext = currentCoroutineContext()
-            var scanned = 0
+            var scannedRows = 0
 
-            while (result.moveToNext() && scanned < MAX_ITEMS) {
-                if (scanned % CANCELLATION_CHECK_INTERVAL == 0) {
+            while (result.moveToNext() && scannedRows < MAX_ITEMS) {
+                if (scannedRows % CANCELLATION_CHECK_INTERVAL == 0) {
                     coroutineContext.ensureActive()
                 }
+                scannedRows++
 
                 val mediaId = result.getLong(idColumn)
                 if (mediaId <= 0L) continue
@@ -99,7 +114,7 @@ class LocalMediaStoreScanner(context: Context) {
                 } else {
                     ""
                 }
-                val folderPath = buildDeviceFolderPath(relativePath)
+                val folderPath = buildLocalMediaFolderPath(relativePath)
 
                 videos += LocalVideo(
                     uri = ContentUris.withAppendedId(collection, mediaId).toString(),
@@ -115,7 +130,6 @@ class LocalMediaStoreScanner(context: Context) {
                     folderPath = folderPath,
                     folderTreeUri = LOCAL_MEDIA_STORE_TREE_URI,
                 )
-                scanned++
             }
 
             LocalMediaScanResult(
