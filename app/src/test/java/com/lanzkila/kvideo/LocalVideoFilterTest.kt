@@ -5,6 +5,7 @@ import com.lanzkila.kvideo.model.LibrarySort
 import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
 import com.lanzkila.kvideo.model.buildLocalFolderEntries
+import com.lanzkila.kvideo.model.findVisibleLocalFolders
 import com.lanzkila.kvideo.model.filterLocalVideos
 import com.lanzkila.kvideo.model.sortLocalVideos
 import org.junit.Assert.assertEquals
@@ -122,6 +123,93 @@ class LocalVideoFilterTest {
         assertEquals(
             setOf("content://tree/one", "content://tree/two"),
             entries.filter { it.isRoot }.map { it.treeUri }.toSet(),
+        )
+    }
+
+    @Test
+    fun folderIndexShowsOnlyRootSources() {
+        val entries = listOf(
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-a::Movies",
+                treeUri = "tree-a",
+                folderPath = "Movies",
+                displayName = "Movies",
+                videoCount = 3,
+                isRoot = true,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-a::Movies/Series",
+                treeUri = "tree-a",
+                folderPath = "Movies/Series",
+                displayName = "Movies/Series",
+                videoCount = 2,
+                isRoot = false,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-b::Pictures",
+                treeUri = "tree-b",
+                folderPath = "Pictures",
+                displayName = "Pictures",
+                videoCount = 0,
+                isRoot = true,
+            ),
+        )
+
+        assertEquals(
+            listOf("Movies", "Pictures"),
+            findVisibleLocalFolders(entries, null).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun nestedFolderShowsOnlyImmediateChildrenFromSameSource() {
+        val root = com.lanzkila.kvideo.model.LocalFolderEntry(
+            id = "tree-a::Movies",
+            treeUri = "tree-a",
+            folderPath = "Movies",
+            displayName = "Movies",
+            videoCount = 4,
+            isRoot = true,
+        )
+        val entries = listOf(
+            root,
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-a::Movies/Series",
+                treeUri = "tree-a",
+                folderPath = "Movies/Series",
+                displayName = "Movies/Series",
+                videoCount = 3,
+                isRoot = false,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-a::Movies/Series/Season 1",
+                treeUri = "tree-a",
+                folderPath = "Movies/Series/Season 1",
+                displayName = "Movies/Series/Season 1",
+                videoCount = 2,
+                isRoot = false,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-a::Movies/Trailers",
+                treeUri = "tree-a",
+                folderPath = "Movies/Trailers",
+                displayName = "Movies/Trailers",
+                videoCount = 1,
+                isRoot = false,
+            ),
+            com.lanzkila.kvideo.model.LocalFolderEntry(
+                id = "tree-b::Movies/Series",
+                treeUri = "tree-b",
+                folderPath = "Movies/Series",
+                displayName = "Movies/Series",
+                videoCount = 9,
+                isRoot = false,
+            ),
+        )
+
+        assertEquals(
+            setOf("Movies/Series", "Movies/Trailers"),
+            findVisibleLocalFolders(entries, root).map { it.folderPath }.toSet(),
         )
     }
 
