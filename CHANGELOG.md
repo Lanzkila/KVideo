@@ -40,6 +40,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- make folder index filter flow explicit ([c7a0ca0](https://github.com/Lanzkila/KVideo/commit/c7a0ca0))
 - remove obsolete duplicate folder store writer ([3228074](https://github.com/Lanzkila/KVideo/commit/3228074))
 - recover local catalog from last valid backup ([49fd87c](https://github.com/Lanzkila/KVideo/commit/49fd87c))
 - preserve unselected media records in partial access mode ([82d3923](https://github.com/Lanzkila/KVideo/commit/82d3923))
@@ -66,6 +67,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - extract Library screen module ([db4d3d3](https://github.com/Lanzkila/KVideo/commit/db4d3d3))
 
 **Tests**
+- cover deterministic sorting rules ([e6d036a](https://github.com/Lanzkila/KVideo/commit/e6d036a))
 - verify folder count aggregation and child labels ([b20eb80](https://github.com/Lanzkila/KVideo/commit/b20eb80))
 - compare sorted added-date records correctly ([a361f78](https://github.com/Lanzkila/KVideo/commit/a361f78))
 - cover favorites, metadata search and added sorting ([533fe3f](https://github.com/Lanzkila/KVideo/commit/533fe3f))
