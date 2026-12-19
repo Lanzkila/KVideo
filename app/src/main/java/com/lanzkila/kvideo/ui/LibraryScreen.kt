@@ -93,6 +93,8 @@ internal fun LibraryScreen(
     var sortName by rememberSaveable { mutableStateOf(savedViewPreferences.sortName) }
     var layoutName by rememberSaveable { mutableStateOf(savedViewPreferences.layoutName) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var addMenuExpanded by remember { mutableStateOf(false) }
+    var searchExpanded by rememberSaveable { mutableStateOf(searchQuery.isNotBlank()) }
     var activeFolderId by rememberSaveable { mutableStateOf(savedViewPreferences.activeFolderId) }
     var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
     var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
@@ -216,30 +218,51 @@ internal fun LibraryScreen(
             }
             if (libraryTab == LibraryTab.LOCAL_FILES) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onImportVideos,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Tambah video"
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_add_video),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    IconButton(
-                        onClick = onImportFolder,
-                        enabled = !isFolderScanning && !isMediaScanInProgress,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Tambah folder"
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_create_new_folder),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+                    Box {
+                        IconButton(
+                            onClick = { addMenuExpanded = true },
+                            modifier = Modifier.semantics {
+                                contentDescription = "Tambah video atau folder"
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_add),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = addMenuExpanded,
+                            onDismissRequest = { addMenuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Tambah video") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_add_video),
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    addMenuExpanded = false
+                                    onImportVideos()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Tambah folder") },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_create_new_folder),
+                                        contentDescription = null,
+                                    )
+                                },
+                                enabled = !isFolderScanning && !isMediaScanInProgress,
+                                onClick = {
+                                    addMenuExpanded = false
+                                    onImportFolder()
+                                },
+                            )
+                        }
                     }
                     IconButton(
                         onClick = onRefreshLocalMedia,
@@ -251,6 +274,25 @@ internal fun LibraryScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_refresh),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            if (searchExpanded) {
+                                onSearchChange("")
+                                searchExpanded = false
+                            } else {
+                                searchExpanded = true
+                            }
+                        },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Cari video"
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -279,6 +321,33 @@ internal fun LibraryScreen(
                     }
                 }
             }
+        }
+
+        if (libraryTab == LibraryTab.LOCAL_FILES && searchExpanded) {
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = searchQuery,
+                onValueChange = onSearchChange,
+                label = null,
+                placeholder = { Text("Cari video") },
+                trailingIcon = {
+                    if (searchQuery.isNotBlank()) {
+                        IconButton(
+                            onClick = { onSearchChange("") },
+                            modifier = Modifier.semantics {
+                                contentDescription = "Kosongkan carian"
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = null,
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+            )
         }
 
         TabRow(
@@ -422,28 +491,6 @@ internal fun LibraryScreen(
                 modifier = Modifier.weight(1f),
             )
         } else {
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = searchQuery,
-            onValueChange = onSearchChange,
-            label = null,
-            placeholder = { Text("Cari video") },
-            trailingIcon = {
-                if (searchQuery.isNotBlank()) {
-                    TextButton(
-                        onClick = { onSearchChange("") },
-                        modifier = Modifier.semantics {
-                            contentDescription = "Kosongkan carian"
-                        },
-                    ) {
-                        Text("Padam")
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-        )
-
         if (isFolderScanning) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
