@@ -359,32 +359,42 @@ fun KVideoApp(
     LaunchedEffect(permissionRefreshKey) {
         val currentAccess = getLocalMediaAccess(context)
         localMediaAccess = currentAccess
-        accessibleMediaStoreUris = emptySet()
 
         if (currentAccess == LocalMediaAccess.DENIED) {
+            accessibleMediaStoreUris = emptySet()
             mediaScanJob?.cancel()
             if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
                 selectedVideo = null
             }
-        } else {
+        } else if (
+            destinationName == AppDestination.LIBRARY.name &&
+            libraryTabName == LibraryTab.LOCAL_FILES.name ||
+            destinationName == AppDestination.QUEUE.name
+        ) {
             refreshLocalMedia(currentAccess)
         }
     }
 
     LaunchedEffect(destinationName, libraryTabName, localMediaAccess) {
-        if (destinationName == AppDestination.LIBRARY.name &&
-            libraryTabName == LibraryTab.LOCAL_FILES.name
-        ) {
-            if (localMediaAccess == LocalMediaAccess.DENIED) {
-                accessibleMediaStoreUris = emptySet()
-                if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
-                    selectedVideo = null
+        when {
+            destinationName == AppDestination.LIBRARY.name &&
+                libraryTabName == LibraryTab.LOCAL_FILES.name -> {
+                if (localMediaAccess == LocalMediaAccess.DENIED) {
+                    accessibleMediaStoreUris = emptySet()
+                    if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                        selectedVideo = null
+                    }
+                    if (!libraryStore.hasShownLocalMediaAccessIntro()) {
+                        showLocalMediaPermissionDialog = true
+                        libraryStore.markLocalMediaAccessIntroShown()
+                    }
+                } else {
+                    refreshLocalMedia(localMediaAccess)
                 }
-                if (!libraryStore.hasShownLocalMediaAccessIntro()) {
-                    showLocalMediaPermissionDialog = true
-                    libraryStore.markLocalMediaAccessIntroShown()
-                }
-            } else {
+            }
+
+            destinationName == AppDestination.QUEUE.name &&
+                localMediaAccess != LocalMediaAccess.DENIED -> {
                 refreshLocalMedia(localMediaAccess)
             }
         }
