@@ -7,6 +7,7 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- record Kirin Search Library card UI as WIP \[skip ci\] ([3ffe0bb](https://github.com/Lanzkila/KVideo/commit/3ffe0bb))
 - include share actions in Library completion plan ([76b9b42](https://github.com/Lanzkila/KVideo/commit/76b9b42))
 - include share actions in Library completion plan ([e0501a2](https://github.com/Lanzkila/KVideo/commit/e0501a2))
 - include share actions in Library completion plan ([7fbb902](https://github.com/Lanzkila/KVideo/commit/7fbb902))
@@ -103,6 +104,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Add Kirin Search-style Online Library video card with Download action ([06ce165](https://github.com/Lanzkila/KVideo/commit/06ce165))
+- Add Material download icon for Online video cards ([a8dcc00](https://github.com/Lanzkila/KVideo/commit/a8dcc00))
 - Respect hidden thumbnail overlays in card preview ([3767996](https://github.com/Lanzkila/KVideo/commit/3767996))
 - Keep polished video actions responsive in grid cards ([23eb355](https://github.com/Lanzkila/KVideo/commit/23eb355))
 - Fix optional thumbnail overlay visibility ([327e388](https://github.com/Lanzkila/KVideo/commit/327e388))
