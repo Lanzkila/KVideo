@@ -124,6 +124,34 @@ fun buildLocalFolderEntries(
     )
 }
 
+fun findVisibleLocalFolders(
+    entries: List<LocalFolderEntry>,
+    parent: LocalFolderEntry?,
+): List<LocalFolderEntry> {
+    if (parent == null) {
+        return entries
+            .filter(LocalFolderEntry::isRoot)
+            .sortedBy { it.displayName.lowercase() }
+    }
+
+    val childPrefix = "${parent.folderPath}/"
+    return entries
+        .asSequence()
+        .filter { entry ->
+            entry.treeUri == parent.treeUri &&
+                !entry.isRoot &&
+                entry.folderPath.startsWith(childPrefix)
+        }
+        .filter { entry ->
+            entry.folderPath
+                .removePrefix(childPrefix)
+                .isNotBlank() &&
+                '/' !in entry.folderPath.removePrefix(childPrefix)
+        }
+        .sortedBy { it.displayName.substringAfterLast('/').lowercase() }
+        .toList()
+}
+
 fun filterLocalVideos(
     videos: List<LocalVideo>,
     query: String,
