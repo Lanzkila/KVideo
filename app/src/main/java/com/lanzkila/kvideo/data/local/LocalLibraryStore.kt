@@ -6,11 +6,49 @@ import org.json.JSONObject
 import com.lanzkila.kvideo.model.LocalFolder
 import com.lanzkila.kvideo.model.LocalVideo
 
+data class LocalLibraryPreferences(
+    val tabName: String = "LOCAL_FILES",
+    val searchQuery: String = "",
+    val filterName: String = "ALL",
+    val sortName: String = "NAME",
+    val layoutName: String = "LIST",
+    val activeFolderId: String? = null,
+)
+
 class LocalLibraryStore(context: Context) {
     private val preferences = context.getSharedPreferences(
         PREFERENCES_NAME,
         Context.MODE_PRIVATE,
     )
+
+    fun loadPreferences(): LocalLibraryPreferences {
+        val encoded = preferences.getString(KEY_LIBRARY_PREFERENCES, null)
+            ?: return LocalLibraryPreferences()
+        return runCatching {
+            val item = JSONObject(encoded)
+            LocalLibraryPreferences(
+                tabName = item.optString(FIELD_TAB, "LOCAL_FILES"),
+                searchQuery = item.optString(FIELD_SEARCH_QUERY, ""),
+                filterName = item.optString(FIELD_FILTER, "ALL"),
+                sortName = item.optString(FIELD_SORT, "NAME"),
+                layoutName = item.optString(FIELD_LAYOUT, "LIST"),
+                activeFolderId = item.optNullableString(FIELD_ACTIVE_FOLDER_ID),
+            )
+        }.getOrDefault(LocalLibraryPreferences())
+    }
+
+    fun savePreferences(value: LocalLibraryPreferences) {
+        val item = JSONObject()
+            .put(FIELD_TAB, value.tabName)
+            .put(FIELD_SEARCH_QUERY, value.searchQuery)
+            .put(FIELD_FILTER, value.filterName)
+            .put(FIELD_SORT, value.sortName)
+            .put(FIELD_LAYOUT, value.layoutName)
+            .put(FIELD_ACTIVE_FOLDER_ID, value.activeFolderId)
+        preferences.edit()
+            .putString(KEY_LIBRARY_PREFERENCES, item.toString())
+            .apply()
+    }
 
     fun load(): List<LocalVideo> = loadVideos(KEY_LOCAL_VIDEOS)
 
@@ -38,6 +76,10 @@ class LocalLibraryStore(context: Context) {
                 }
             }
         }.getOrDefault(emptySet())
+    }
+
+    fun removeHiddenMediaStoreUrisNotIn(knownUris: Set<String>) {
+        saveHiddenMediaStoreUris(loadHiddenMediaStoreUris().intersect(knownUris))
     }
 
     fun saveHiddenMediaStoreUris(uris: Set<String>) {
@@ -133,6 +175,7 @@ class LocalLibraryStore(context: Context) {
                                 .coerceAtLeast(0L),
                             folderPath = item.optNullableString(FIELD_FOLDER_PATH).orEmpty(),
                             folderTreeUri = item.optNullableString(FIELD_FOLDER_TREE_URI).orEmpty(),
+                            isFavorite = item.optBoolean(FIELD_IS_FAVORITE, false),
                         ),
                     )
                 }
@@ -156,7 +199,8 @@ class LocalLibraryStore(context: Context) {
                     .put(FIELD_LAST_PLAYED_AT_MS, video.lastPlayedAtMs)
                     .put(FIELD_RESUME_POSITION_MS, video.resumePositionMs)
                     .put(FIELD_FOLDER_PATH, video.folderPath)
-                    .put(FIELD_FOLDER_TREE_URI, video.folderTreeUri),
+                    .put(FIELD_FOLDER_TREE_URI, video.folderTreeUri)
+                    .put(FIELD_IS_FAVORITE, video.isFavorite),
             )
         }
 
@@ -176,6 +220,7 @@ class LocalLibraryStore(context: Context) {
         const val KEY_LOCAL_FOLDERS = "local_folders"
         const val KEY_HIDDEN_MEDIA_URIS = "hidden_media_store_uris"
         const val KEY_MEDIA_ACCESS_INTRO_SHOWN = "media_access_intro_shown"
+        const val KEY_LIBRARY_PREFERENCES = "library_preferences"
         const val FIELD_URI = "uri"
         const val FIELD_TREE_URI = "tree_uri"
         const val FIELD_DISPLAY_NAME = "display_name"
@@ -189,5 +234,12 @@ class LocalLibraryStore(context: Context) {
         const val FIELD_RESUME_POSITION_MS = "resume_position_ms"
         const val FIELD_FOLDER_PATH = "folder_path"
         const val FIELD_FOLDER_TREE_URI = "folder_tree_uri"
+        const val FIELD_IS_FAVORITE = "is_favorite"
+        const val FIELD_TAB = "tab"
+        const val FIELD_SEARCH_QUERY = "search_query"
+        const val FIELD_FILTER = "filter"
+        const val FIELD_SORT = "sort"
+        const val FIELD_LAYOUT = "layout"
+        const val FIELD_ACTIVE_FOLDER_ID = "active_folder_id"
     }
 }
