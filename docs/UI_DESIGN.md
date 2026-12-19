@@ -5,10 +5,12 @@ A focused, modern video player. The player surface is the primary experience; li
 
 ## Navigation model
 Bottom navigation on compact screens and a navigation rail on expanded screens:
-1. **Library** — local videos, folders, recent and continue watching.
-2. **Online** — URL input, supported sources and recent online sessions (G4).
+1. **Library** — a destination with two inner collection tabs: **Local Files** and **Online**.
+2. **Network** — future source discovery, URL entry and supported online providers (G4). Items explicitly saved/added from Network will appear in Library > Online.
 3. **Queue** — current playlist and saved playback queue.
 4. **More** — history, optional downloads, settings and about.
+
+Library collection tabs are not primary navigation destinations. Local Files owns device/SAF imports and local folder browsing. Online is a saved-item collection, not a second Network browser; its empty state remains until the Network destination can provide saved items.
 
 The navigation bar may hide while immersive playback is active and return predictably on exit. Do not hide controls during ordinary browsing.
 
