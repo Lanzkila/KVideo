@@ -1,7 +1,7 @@
 # KVideo Library — Dedicated Roadmap
 
 **Scope:** Android local-media Library only  
-**Current phase:** L1–L11 — implementation and acceptance in progress  
+**Current status:** L1–L7 and L9–L11 are [WIP]; L8 and L12 are [TODO]  
 **Rule:** This document owns the Library work breakdown. The master roadmap tracks the overall project; this file tracks Library details.
 
 ---
