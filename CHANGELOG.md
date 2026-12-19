@@ -106,6 +106,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Fix missing Compose verticalScroll import ([9209b56](https://github.com/Lanzkila/KVideo/commit/9209b56))
 - Allow Online cards to display provider thumbnail artwork ([2509bd6](https://github.com/Lanzkila/KVideo/commit/2509bd6))
 - Show Online Library card design preview with Download action ([ff95144](https://github.com/Lanzkila/KVideo/commit/ff95144))
 - Add Kirin Search-style Online Library video card with Download action ([06ce165](https://github.com/Lanzkila/KVideo/commit/06ce165))
