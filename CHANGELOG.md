@@ -103,6 +103,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Use the shared add menu in the empty Library state ([ef6dd31](https://github.com/Lanzkila/KVideo/commit/ef6dd31))
 - Refine Library header actions and compact search ([0c7b89c](https://github.com/Lanzkila/KVideo/commit/0c7b89c))
 - Add Material-style search icon for Library header ([cf026ba](https://github.com/Lanzkila/KVideo/commit/cf026ba))
 - Add Material-style add icon for Library menu ([86874d5](https://github.com/Lanzkila/KVideo/commit/86874d5))
