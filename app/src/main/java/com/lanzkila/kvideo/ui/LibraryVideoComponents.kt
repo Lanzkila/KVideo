@@ -214,6 +214,7 @@ internal fun LocalVideoGridCard(
                 onDetails = onDetails,
                 onRemove = onRemove,
                 onDeletePermanently = onDeletePermanently,
+                compact = true,
             )
         }
     }
@@ -364,41 +365,82 @@ private fun LocalVideoActionRow(
     onDetails: () -> Unit,
     onRemove: () -> Unit,
     onDeletePermanently: () -> Unit,
+    compact: Boolean = false,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Button(
-            modifier = Modifier.weight(1.2f),
-            onClick = onPlay,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    if (compact) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onPlay,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = if (isPlaying) "Main semula" else "Main",
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onQueue,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                ) {
+                    Text("Queue", maxLines = 1, softWrap = false)
+                }
+
+                VideoOverflowMenu(
+                    video = video,
+                    isFavorite = isFavorite,
+                    onToggleFavorite = onToggleFavorite,
+                    onShare = onShare,
+                    onDetails = onDetails,
+                    onRemove = onRemove,
+                    onDeletePermanently = onDeletePermanently,
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = if (isPlaying) "Main semula" else "Main",
-                maxLines = 1,
-                softWrap = false,
+            Button(
+                modifier = Modifier.weight(1.2f),
+                onClick = onPlay,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    text = if (isPlaying) "Main semula" else "Main",
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                onClick = onQueue,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+            ) {
+                Text("Queue", maxLines = 1, softWrap = false)
+            }
+
+            VideoOverflowMenu(
+                video = video,
+                isFavorite = isFavorite,
+                onToggleFavorite = onToggleFavorite,
+                onShare = onShare,
+                onDetails = onDetails,
+                onRemove = onRemove,
+                onDeletePermanently = onDeletePermanently,
             )
         }
-
-        OutlinedButton(
-            modifier = Modifier.weight(1f),
-            onClick = onQueue,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        ) {
-            Text("Queue", maxLines = 1, softWrap = false)
-        }
-
-        VideoOverflowMenu(
-            video = video,
-            isFavorite = isFavorite,
-            onToggleFavorite = onToggleFavorite,
-            onShare = onShare,
-            onDetails = onDetails,
-            onRemove = onRemove,
-            onDeletePermanently = onDeletePermanently,
-        )
     }
 }
 
