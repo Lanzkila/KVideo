@@ -42,7 +42,7 @@ class LocalLibraryStore(context: Context) {
 
     fun saveHiddenMediaStoreUris(uris: Set<String>) {
         val array = JSONArray()
-        uris.forEach(array::put)
+        uris.forEach { uri -> array.put(uri) }
         preferences.edit()
             .putString(KEY_HIDDEN_MEDIA_URIS, array.toString())
             .apply()
