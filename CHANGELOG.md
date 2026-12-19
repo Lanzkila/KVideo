@@ -12,6 +12,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - link Library roadmap and refresh project status ([313551c](https://github.com/Lanzkila/KVideo/commit/313551c))
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
+**Features**
+- split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
+
 ### 2026-12-15
 
 **Build**
