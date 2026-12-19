@@ -52,6 +52,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- interpolate filename in delete confirmation ([cbad4c4](https://github.com/Lanzkila/KVideo/commit/cbad4c4))
 - remove obsolete refresh callback wiring ([68d507d](https://github.com/Lanzkila/KVideo/commit/68d507d))
 - scan immediately after media permission approval ([a14a191](https://github.com/Lanzkila/KVideo/commit/a14a191))
 - hide access controls after permission approval ([058d12c](https://github.com/Lanzkila/KVideo/commit/058d12c))
