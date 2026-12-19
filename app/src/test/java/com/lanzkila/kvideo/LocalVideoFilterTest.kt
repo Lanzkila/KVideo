@@ -328,14 +328,12 @@ class LocalVideoFilterTest {
             listOf(videos[1]),
             filterLocalVideos(videos, "Series"),
         )
+        val videosWithMimeType = videos.mapIndexed { index, video ->
+            if (index == 0) video.copy(mimeType = "video/mp4") else video
+        }
         assertEquals(
-            listOf(videos[0]),
-            filterLocalVideos(
-                videos.mapIndexed { index, video ->
-                    if (index == 0) video.copy(mimeType = "video/mp4") else video
-                },
-                "VIDEO/MP4",
-            ),
+            listOf(videos[0].copy(mimeType = "video/mp4")),
+            filterLocalVideos(videosWithMimeType, "VIDEO/MP4"),
         )
     }
 
