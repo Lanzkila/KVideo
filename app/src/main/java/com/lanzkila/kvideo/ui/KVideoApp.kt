@@ -147,6 +147,9 @@ fun KVideoApp(
     val libraryStore = remember(context.applicationContext) {
         LocalLibraryStore(context.applicationContext)
     }
+    val savedLibraryPreferences = remember(libraryStore) {
+        libraryStore.loadPreferences()
+    }
     val videoInspector = remember(context.applicationContext) {
         LocalVideoInspector(context.applicationContext)
     }
@@ -179,10 +182,10 @@ fun KVideoApp(
         mutableStateOf(AppDestination.LIBRARY.name)
     }
     var libraryTabName by rememberSaveable {
-        mutableStateOf(LibraryTab.LOCAL_FILES.name)
+        mutableStateOf(savedLibraryPreferences.tabName)
     }
     var searchQuery by rememberSaveable {
-        mutableStateOf("")
+        mutableStateOf(savedLibraryPreferences.searchQuery)
     }
     var selectedVideo by remember {
         mutableStateOf<LocalVideo?>(null)
@@ -256,6 +259,9 @@ fun KVideoApp(
                 accessibleMediaStoreUris = incomingUris
 
                 if (effectiveAccess == LocalMediaAccess.FULL && !result.wasTruncated) {
+                    libraryStore.removeHiddenMediaStoreUrisNotIn(
+                        result.videos.mapTo(HashSet(), LocalVideo::uri),
+                    )
                     val staleUris = currentSourceVideos.keys - incomingUris
                     if (staleUris.isNotEmpty()) {
                         library.removeAll { it.uri in staleUris }
@@ -278,6 +284,7 @@ fun KVideoApp(
                             ?: importedVideo.lastPlayedAtMs,
                         resumePositionMs = previous?.resumePositionMs
                             ?: importedVideo.resumePositionMs,
+                        isFavorite = previous?.isFavorite ?: importedVideo.isFavorite,
                     )
 
                     if (existingIndex >= 0) {
@@ -356,6 +363,16 @@ fun KVideoApp(
         }
     }
 
+    LaunchedEffect(libraryTabName, searchQuery) {
+        val preferences = libraryStore.loadPreferences()
+        libraryStore.savePreferences(
+            preferences.copy(
+                tabName = libraryTabName,
+                searchQuery = searchQuery,
+            ),
+        )
+    }
+
     LaunchedEffect(permissionRefreshKey) {
         val currentAccess = getLocalMediaAccess(context)
         localMediaAccess = currentAccess
@@ -408,28 +425,29 @@ fun KVideoApp(
         }
 
         coroutineScope.launch {
-            val inspectedVideos = withContext(Dispatchers.IO) {
+            val inspectionResults = withContext(Dispatchers.IO) {
                 selectedUris.map { uri ->
                     retainReadPermission(context, uri)
-                    runCatching {
-                        videoInspector.inspect(uri)
-                    }.getOrElse {
-                        LocalVideo(
-                            uri = uri.toString(),
-                            displayName = resolveDisplayName(context, uri),
-                            addedAtMs = System.currentTimeMillis(),
-                        )
-                    }
+                    runCatching { videoInspector.inspect(uri) }
                 }
             }
-
-            inspectedVideos.forEach { importedVideo ->
+            var failedCount = 0
+            inspectionResults.forEachIndexed { index, result ->
+                val importedVideo = result.getOrElse {
+                    failedCount++
+                    LocalVideo(
+                        uri = selectedUris[index].toString(),
+                        displayName = resolveDisplayName(context, selectedUris[index]),
+                        addedAtMs = System.currentTimeMillis(),
+                    )
+                }
                 val existingIndex = library.indexOfFirst { it.uri == importedVideo.uri }
                 if (existingIndex >= 0) {
                     val existing = library[existingIndex]
                     library[existingIndex] = importedVideo.copy(
                         lastPlayedAtMs = existing.lastPlayedAtMs,
                         resumePositionMs = existing.resumePositionMs,
+                        isFavorite = existing.isFavorite,
                         folderPath = importedVideo.folderPath.ifBlank { existing.folderPath },
                         folderTreeUri = importedVideo.folderTreeUri.ifBlank {
                             existing.folderTreeUri
@@ -440,6 +458,12 @@ fun KVideoApp(
                 }
             }
             libraryStore.save(library.toList())
+            libraryNotice = buildString {
+                append("${inspectionResults.size} video ditambah ke Library.")
+                if (failedCount > 0) {
+                    append(" Maklumat lengkap gagal dibaca untuk $failedCount fail; item masih disimpan.")
+                }
+            }
         }
     }
 
@@ -517,6 +541,7 @@ fun KVideoApp(
                     val mergedVideo = importedVideo.copy(
                         lastPlayedAtMs = previous?.lastPlayedAtMs ?: importedVideo.lastPlayedAtMs,
                         resumePositionMs = previous?.resumePositionMs ?: importedVideo.resumePositionMs,
+                        isFavorite = previous?.isFavorite ?: importedVideo.isFavorite,
                         folderPath = importedVideo.folderPath.ifBlank {
                             previous?.folderPath.orEmpty()
                         },
@@ -678,6 +703,26 @@ fun KVideoApp(
     }
     val addToQueue: (LocalVideo) -> Unit = { video ->
         addVideosToQueue(listOf(video))
+    }
+    val toggleFavorite: (LocalVideo) -> Unit = { video ->
+        val updatedIndex = library.indexOfFirst { it.uri == video.uri }
+        if (updatedIndex >= 0) {
+            val updated = library[updatedIndex].copy(
+                isFavorite = !library[updatedIndex].isFavorite,
+            )
+            library[updatedIndex] = updated
+            val queueIndex = queue.indexOfFirst { it.uri == video.uri }
+            if (queueIndex >= 0) queue[queueIndex] = updated
+            libraryStore.save(library.toList())
+            libraryStore.saveQueue(queue.toList())
+        }
+    }
+    val restoreHiddenLocalVideos: () -> Unit = {
+        libraryStore.saveHiddenMediaStoreUris(emptySet())
+        libraryNotice = "Video tersembunyi dipulihkan. Mengimbas semula…"
+        if (localMediaAccess != LocalMediaAccess.DENIED) {
+            refreshLocalMedia(localMediaAccess)
+        }
     }
 
     val removeVideosFromLibrary: (List<LocalVideo>) -> Unit = { videos ->
