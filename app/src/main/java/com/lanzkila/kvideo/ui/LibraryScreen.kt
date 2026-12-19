@@ -19,8 +19,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -95,7 +98,9 @@ internal fun LibraryScreen(
     var layoutName by rememberSaveable { mutableStateOf(savedViewPreferences.layoutName) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var addMenuExpanded by remember { mutableStateOf(false) }
-    var searchExpanded by rememberSaveable { mutableStateOf(searchQuery.isNotBlank()) }
+    var searchPopupExpanded by rememberSaveable { mutableStateOf(false) }
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     var activeFolderId by rememberSaveable { mutableStateOf(savedViewPreferences.activeFolderId) }
     var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
     var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
@@ -153,6 +158,14 @@ internal fun LibraryScreen(
     val visibleVideos = sortLocalVideos(filteredVideos, effectiveSort)
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
+
+    LaunchedEffect(searchPopupExpanded) {
+        if (searchPopupExpanded) {
+            withFrameNanos { }
+            searchFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
 
     LaunchedEffect(searchQuery, filterName, activeFolderId) {
         selectedUris = emptySet()
@@ -228,7 +241,7 @@ internal fun LibraryScreen(
                             },
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.ic_add),
+                                painter = painterResource(R.drawable.ic_add_media),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -281,14 +294,7 @@ internal fun LibraryScreen(
                         )
                     }
                     IconButton(
-                        onClick = {
-                            if (searchExpanded) {
-                                onSearchChange("")
-                                searchExpanded = false
-                            } else {
-                                searchExpanded = true
-                            }
-                        },
+                        onClick = { searchPopupExpanded = true },
                         modifier = Modifier.semantics {
                             contentDescription = "Cari video"
                         },
@@ -325,31 +331,76 @@ internal fun LibraryScreen(
             }
         }
 
-        if (libraryTab == LibraryTab.LOCAL_FILES && searchExpanded) {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = searchQuery,
-                onValueChange = onSearchChange,
-                label = null,
-                placeholder = { Text("Cari video") },
-                trailingIcon = {
-                    if (searchQuery.isNotBlank()) {
-                        IconButton(
-                            onClick = { onSearchChange("") },
-                            modifier = Modifier.semantics {
-                                contentDescription = "Kosongkan carian"
-                            },
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = null,
-                            )
-                        }
-                    }
+        if (libraryTab == LibraryTab.LOCAL_FILES && searchPopupExpanded) {
+            Dialog(
+                onDismissRequest = {
+                    searchPopupExpanded = false
+                    keyboardController?.hide()
                 },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-            )
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 6.dp,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Cari dalam Local Files",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            IconButton(
+                                onClick = {
+                                    searchPopupExpanded = false
+                                    keyboardController?.hide()
+                                },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Tutup carian"
+                                },
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = null,
+                                )
+                            }
+                        }
+                        OutlinedTextField(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocusRequester),
+                            value = searchQuery,
+                            onValueChange = onSearchChange,
+                            label = null,
+                            placeholder = { Text("Cari video atau folder") },
+                            trailingIcon = {
+                                if (searchQuery.isNotBlank()) {
+                                    IconButton(
+                                        onClick = { onSearchChange("") },
+                                        modifier = Modifier.semantics {
+                                            contentDescription = "Kosongkan carian"
+                                        },
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_close),
+                                            contentDescription = null,
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                        )
+                    }
+                }
+            }
         }
 
         TabRow(
@@ -365,6 +416,8 @@ internal fun LibraryScreen(
                             selectedUris = emptySet()
                             sortMenuExpanded = false
                             addMenuExpanded = false
+                            searchPopupExpanded = false
+                            keyboardController?.hide()
                         }
                     },
                     text = { Text(tab.label) },
