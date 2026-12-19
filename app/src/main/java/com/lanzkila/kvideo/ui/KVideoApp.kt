@@ -1938,7 +1938,7 @@ private fun EmptyLibraryState(
             )
             Text(
                 text = if (!hasVideos) {
-                    "Import video daripada telefon. KVideo hanya membaca fail yang kau pilih."
+                    "Benarkan akses untuk mengimbas video pada peranti, atau import video dan folder tertentu secara manual."
                 } else {
                     "Cuba tukar kategori atau kata carian."
                 },
