@@ -53,6 +53,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -110,12 +112,17 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
+private enum class LibraryTab(val label: String) {
+    LOCAL_FILES("Local Files"),
+    ONLINE("Online"),
+}
+
 private enum class AppDestination(
     val label: String,
     val iconRes: Int,
 ) {
     LIBRARY("Library", R.drawable.ic_nav_library),
-    ONLINE("Online", R.drawable.ic_nav_online),
+    NETWORK("Network", R.drawable.ic_nav_online),
     QUEUE("Queue", R.drawable.ic_nav_queue),
     MORE("More", R.drawable.ic_nav_more),
 }
@@ -155,6 +162,9 @@ fun KVideoApp(player: ExoPlayer) {
 
     var destinationName by rememberSaveable {
         mutableStateOf(AppDestination.LIBRARY.name)
+    }
+    var libraryTabName by rememberSaveable {
+        mutableStateOf(LibraryTab.LOCAL_FILES.name)
     }
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -585,6 +595,8 @@ fun KVideoApp(player: ExoPlayer) {
                 ) {
                     DestinationContent(
                         destination = destination,
+                        libraryTabName = libraryTabName,
+                        onLibraryTabChange = { libraryTabName = it },
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -643,6 +655,8 @@ fun KVideoApp(player: ExoPlayer) {
                 ) {
                     DestinationContent(
                         destination = destination,
+                        libraryTabName = libraryTabName,
+                        onLibraryTabChange = { libraryTabName = it },
                         library = library,
                         folders = folders,
                         libraryNotice = libraryNotice,
@@ -680,6 +694,8 @@ fun KVideoApp(player: ExoPlayer) {
 @Composable
 private fun DestinationContent(
     destination: AppDestination,
+    libraryTabName: String,
+    onLibraryTabChange: (String) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -707,6 +723,8 @@ private fun DestinationContent(
 ) {
     when (destination) {
         AppDestination.LIBRARY -> LibraryScreen(
+            libraryTabName = libraryTabName,
+            onLibraryTabChange = onLibraryTabChange,
             library = library,
             folders = folders,
             libraryNotice = libraryNotice,
@@ -729,7 +747,7 @@ private fun DestinationContent(
             player = player,
             thumbnailLoader = thumbnailLoader,
         )
-        AppDestination.ONLINE -> OnlineScreen()
+        AppDestination.NETWORK -> NetworkScreen()
         AppDestination.QUEUE -> QueueScreen(
             queue = queue,
             onPlayVideo = onPlayVideo,
@@ -743,6 +761,8 @@ private fun DestinationContent(
 @UnstableApi
 @Composable
 private fun LibraryScreen(
+    libraryTabName: String,
+    onLibraryTabChange: (String) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -777,6 +797,8 @@ private fun LibraryScreen(
     var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
     var detailsVideo by remember { mutableStateOf<LocalVideo?>(null) }
 
+    val libraryTab = LibraryTab.entries.firstOrNull { it.name == libraryTabName }
+        ?: LibraryTab.LOCAL_FILES
     val filter = LibraryFilter.entries.firstOrNull { it.name == filterName }
         ?: LibraryFilter.ALL
     val sort = LibrarySort.entries.firstOrNull { it.name == sortName }
@@ -832,33 +854,63 @@ private fun LibraryScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text("Library", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    text = "${library.size} video tempatan",
+                    text = if (libraryTab == LibraryTab.LOCAL_FILES) {
+                        "${library.size} video tempatan"
+                    } else {
+                        "Koleksi video daripada Network"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onImportVideos) {
-                    Text("Video")
-                }
-                OutlinedButton(
-                    onClick = onImportFolder,
-                    enabled = !isFolderScanning,
-                ) {
-                    Text("Folder")
-                }
-                TextButton(
-                    enabled = !showFolderIndex,
-                    onClick = {
-                        selectionMode = !selectionMode
-                        selectedUris = emptySet()
-                    },
-                ) {
-                    Text(if (selectionMode) "Batal" else "Pilih")
+            if (libraryTab == LibraryTab.LOCAL_FILES) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onImportVideos) {
+                        Text("Video")
+                    }
+                    OutlinedButton(
+                        onClick = onImportFolder,
+                        enabled = !isFolderScanning,
+                    ) {
+                        Text("Folder")
+                    }
+                    TextButton(
+                        enabled = !showFolderIndex,
+                        onClick = {
+                            selectionMode = !selectionMode
+                            selectedUris = emptySet()
+                        },
+                    ) {
+                        Text(if (selectionMode) "Batal" else "Pilih")
+                    }
                 }
             }
         }
 
+        TabRow(
+            selectedTabIndex = LibraryTab.entries.indexOf(libraryTab),
+        ) {
+            LibraryTab.entries.forEach { tab ->
+                Tab(
+                    selected = libraryTab == tab,
+                    onClick = {
+                        onLibraryTabChange(tab.name)
+                        if (tab == LibraryTab.ONLINE) {
+                            selectionMode = false
+                            selectedUris = emptySet()
+                            sortMenuExpanded = false
+                        }
+                    },
+                    text = { Text(tab.label) },
+                )
+            }
+        }
+
+        if (libraryTab == LibraryTab.ONLINE) {
+            OnlineLibraryEmptyState(
+                modifier = Modifier.weight(1f),
+            )
+        } else {
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = searchQuery,
@@ -1117,6 +1169,7 @@ private fun LibraryScreen(
                 }
             }
         }
+        }
     }
 
     detailsVideo?.let { video ->
@@ -1209,6 +1262,35 @@ private fun LibraryScreen(
                     Text("Batal")
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun OnlineLibraryEmptyState(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_nav_online),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(48.dp),
+        )
+        Text(
+            text = "Belum ada video online",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = "Video yang disimpan daripada tab Network akan dikumpulkan di sini.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -1698,7 +1780,7 @@ private fun formatFileSize(sizeBytes: Long): String {
 }
 
 @Composable
-private fun OnlineScreen() {
+private fun NetworkScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1706,7 +1788,7 @@ private fun OnlineScreen() {
             .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Online", style = MaterialTheme.typography.headlineMedium)
+        Text("Network", style = MaterialTheme.typography.headlineMedium)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
@@ -1717,9 +1799,9 @@ private fun OnlineScreen() {
                 modifier = Modifier.padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Sumber online belum diaktifkan", style = MaterialTheme.typography.titleLarge)
+                Text("Network belum diaktifkan", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = "Bahagian ini disediakan untuk URL video langsung, HLS/DASH dan sumber yang disokong. Resolver online akan dibina dalam fasa G4. Buat masa ini, Library menyokong video tempatan secara offline.",
+                    text = "Tempat mencari dan membuka sumber video online akan dibina dalam fasa Network. Video yang disimpan daripada sini akan muncul dalam Library > Online.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
