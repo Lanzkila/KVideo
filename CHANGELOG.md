@@ -7,6 +7,9 @@ This file is generated from Git history. Release notes remain manually curated u
 ### 2026-12-19
 
 **Documentation**
+- update full Local Files feature roadmap ([baa207c](https://github.com/Lanzkila/KVideo/commit/baa207c))
+- update full Local Files feature roadmap ([ddbdb5b](https://github.com/Lanzkila/KVideo/commit/ddbdb5b))
+- update full Local Files feature roadmap ([f14e537](https://github.com/Lanzkila/KVideo/commit/f14e537))
 - clarify local media access empty state ([d34c9bc](https://github.com/Lanzkila/KVideo/commit/d34c9bc))
 - record scoped media permission flow ([7a0f634](https://github.com/Lanzkila/KVideo/commit/7a0f634))
 - define Library Local Files and Online tab ownership ([5947f15](https://github.com/Lanzkila/KVideo/commit/5947f15))
