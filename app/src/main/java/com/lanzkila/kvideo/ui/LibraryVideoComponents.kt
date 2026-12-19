@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -265,6 +266,7 @@ internal fun OnlineLibraryVideoCard(
     sourceLabel: String,
     metadata: String,
     durationLabel: String? = null,
+    thumbnailPainter: Painter? = null,
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onDownload: () -> Unit,
@@ -287,14 +289,23 @@ internal fun OnlineLibraryVideoCard(
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_nav_online),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(34.dp),
-                )
+                if (thumbnailPainter != null) {
+                    Image(
+                        painter = thumbnailPainter,
+                        contentDescription = "Pratonton $title",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_online),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .size(34.dp),
+                    )
+                }
 
                 Surface(
                     modifier = Modifier
