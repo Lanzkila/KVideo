@@ -6,8 +6,10 @@ import android.provider.Settings
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -91,6 +93,8 @@ internal fun LibraryScreen(
     var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
     var detailsVideo by remember { mutableStateOf<LocalVideo?>(null) }
+    val localListState = rememberLazyListState()
+    val localGridState = rememberLazyGridState()
 
     val libraryTab = LibraryTab.entries.firstOrNull { it.name == libraryTabName }
         ?: LibraryTab.LOCAL_FILES
@@ -149,6 +153,11 @@ internal fun LibraryScreen(
         }
     }
 
+    LaunchedEffect(filterName, activeFolderId, layoutName) {
+        localListState.scrollToItem(0)
+        localGridState.scrollToItem(0)
+    }
+
     LaunchedEffect(filterName, sortName, layoutName, activeFolderId) {
         val preferences = libraryStore.loadPreferences()
         libraryStore.savePreferences(
@@ -184,7 +193,7 @@ internal fun LibraryScreen(
                 Text("Library", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     text = if (libraryTab == LibraryTab.LOCAL_FILES) {
-                        "${library.size} video tempatan"
+                        "${if (filter == LibraryFilter.FOLDERS) visibleFolders.sumOf { it.videoCount } else visibleVideos.size} video"
                     } else {
                         "Koleksi video daripada Network"
                     },
@@ -333,7 +342,14 @@ internal fun LibraryScreen(
             modifier = Modifier.fillMaxWidth(),
             value = searchQuery,
             onValueChange = onSearchChange,
-            label = { Text("Cari video") },
+            label = { Text("Cari nama, folder atau format") },
+            trailingIcon = {
+                if (searchQuery.isNotBlank()) {
+                    TextButton(onClick = { onSearchChange("") }) {
+                        Text("Padam")
+                    }
+                }
+            },
             singleLine = true,
         )
 
@@ -542,6 +558,7 @@ internal fun LibraryScreen(
 
                 layout == LibraryLayout.GRID -> {
                     LazyVerticalGrid(
+                        state = localGridState,
                         modifier = Modifier.weight(1f),
                         columns = GridCells.Adaptive(minSize = 164.dp),
                         contentPadding = PaddingValues(bottom = 12.dp),
@@ -609,6 +626,7 @@ internal fun LibraryScreen(
 
                 else -> {
                     LazyColumn(
+                        state = localListState,
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -674,6 +692,7 @@ internal fun LibraryScreen(
             )
         } else if (layout == LibraryLayout.GRID) {
             LazyVerticalGrid(
+                state = localGridState,
                 modifier = Modifier.weight(1f),
                 columns = GridCells.Adaptive(minSize = 164.dp),
                 contentPadding = PaddingValues(bottom = 12.dp),
@@ -702,6 +721,7 @@ internal fun LibraryScreen(
             }
         } else {
             LazyColumn(
+                state = localListState,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
