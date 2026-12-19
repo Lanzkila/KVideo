@@ -21,6 +21,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- expose share action on video cards ([6021408](https://github.com/Lanzkila/KVideo/commit/6021408))
+- add single and bulk video sharing actions ([1c78537](https://github.com/Lanzkila/KVideo/commit/1c78537))
+- add secure Android video sharing ([8a1da2f](https://github.com/Lanzkila/KVideo/commit/8a1da2f))
 - add favorites empty-state copy ([d1cb5ad](https://github.com/Lanzkila/KVideo/commit/d1cb5ad))
 - complete media detail source and added date fields ([0572e23](https://github.com/Lanzkila/KVideo/commit/0572e23))
 - preserve list/grid scroll and improve search controls ([88c18b2](https://github.com/Lanzkila/KVideo/commit/88c18b2))
