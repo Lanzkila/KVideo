@@ -26,7 +26,7 @@ class LocalMediaStoreScannerTest {
     fun windowsSeparatorsAreNormalized() {
         assertEquals(
             "$LOCAL_MEDIA_STORE_ROOT/DCIM/Camera",
-            buildLocalMediaFolderPath("DCIM\\\\Camera\\\\"),
+            buildLocalMediaFolderPath("DCIM\\Camera\\"),
         )
     }
 }
