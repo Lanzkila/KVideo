@@ -139,6 +139,15 @@ internal fun LibraryScreen(
         sort == LibrarySort.NAME
     ) LibrarySort.RECENT else sort
     val visibleVideos = sortLocalVideos(filteredVideos, effectiveSort)
+    val displayedVideoCount = if (filter == LibraryFilter.FOLDERS) {
+        if (activeFolder == null) {
+            visibleFolders.sumOf(LocalFolderEntry::videoCount)
+        } else {
+            visibleVideos.size + visibleFolders.sumOf(LocalFolderEntry::videoCount)
+        }
+    } else {
+        visibleVideos.size
+    }
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
 
@@ -192,7 +201,7 @@ internal fun LibraryScreen(
                 Text("Library", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     text = if (libraryTab == LibraryTab.LOCAL_FILES) {
-                        "${if (filter == LibraryFilter.FOLDERS) visibleFolders.sumOf { it.videoCount } else visibleVideos.size} video dipaparkan"
+                        "${displayedVideoCount} video dipaparkan"
                     } else {
                         "Koleksi video daripada Network"
                     },
