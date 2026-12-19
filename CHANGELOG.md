@@ -30,6 +30,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
 
 **Fixes**
+- keep authorized MediaStore queue entries available on resume ([7256452](https://github.com/Lanzkila/KVideo/commit/7256452))
 - refresh permission scope safely on resume ([ee0abe6](https://github.com/Lanzkila/KVideo/commit/ee0abe6))
 - hide MediaStore items outside current permission scope ([3022a20](https://github.com/Lanzkila/KVideo/commit/3022a20))
 - disable folder actions during device media scan ([1efa545](https://github.com/Lanzkila/KVideo/commit/1efa545))
