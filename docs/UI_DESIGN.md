@@ -18,21 +18,22 @@ The navigation bar may hide while immersive playback is active and return predic
 1. Multi-file video import through Android's Storage Access Framework.
 2. Keep a private app library index with persistent document URI permissions when offered.
 3. Query display name, MIME type and file size; inspect duration/resolution without blocking the UI thread.
-4. Provide All, Recent and Continue Watching filters.
-5. Provide name, last-played, file-size and duration sorting.
-6. Provide list/grid density choices that adapt to screen width.
-7. Persist queue and playback progress.
-8. Add folder tree import/grouping with bounded SAF scanning and persisted relative paths.
-9. Show scan progress and cancellation; manage folder sources by SAF tree URI, reselect revoked grants and keep a changed tree URI as a separate source until the user removes the old one.
-10. Generate thumbnails from local video URIs with bounded decode concurrency and a memory-limited cache.
-11. Multi-select mode supports bulk queue and confirmed Library removal; media details appear in a metadata dialog.
-12. Complete revoked-permission recovery, full accessibility labels/focus order, responsive layout review and phone acceptance.
+4. Provide All, Recent, Continue Watching, Favorites and hierarchical Folder filters.
+5. Provide search across video names, folder paths and MIME/format metadata.
+6. Provide name, last-played, file-size, duration and added-date sorting with stable tie-breaks.
+7. Provide adaptive List/Grid cards with responsive compact-phone actions.
+8. Persist Library tab, search, filters, sort, layout, active folder, favorites and playback progress.
+9. Add folder tree import/grouping with bounded SAF scanning and persisted relative paths.
+10. Show scan progress and cancellation; manage folder sources by SAF tree URI, reselect revoked grants and keep a changed tree URI as a separate source until the user removes the old one.
+11. Generate thumbnails from local video URIs with bounded decode concurrency and a memory-limited cache.
+12. Multi-select mode supports bulk queue and confirmed Library removal; favorites and media details are available per item.
+13. Complete revoked-permission recovery, full accessibility labels/focus order, responsive layout review and phone acceptance.
 
 ## Screen roadmap
 
 ### Library
 - Top app bar: title, search, sort/filter and import action.
-- Filters: All videos, Recent and Continue watching; folder browsing follows in the next G2 slice.
+- Filters: All, Recent, Continue Watching, Favorites and hierarchical Folders.
 - Grid/list toggle with title, duration, resolution (when known), file size and playback status.
 - Empty states distinguish an empty library from an empty filter/search result.
 - Multi-select actions: add to queue, details, share/open with, and remove Library entries only with confirmation; never delete the underlying user file.
