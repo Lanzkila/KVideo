@@ -386,9 +386,9 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Provide separate empty, no-result, empty-folder and Online collection states with useful next actions.
 - [x] Add a clearly labelled Online card design preview in Library > Online with Main, Queue and Download actions; actual online items and download execution remain deferred until Network is implemented.
 - [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
-- [x] Move Add video, Add folder, MediaStore refresh and selection into Material-style vector actions in the Library header; remove the count badge.
+- [x] Combine Add video and Add folder under one Material-style Add media header icon and one popup; keep MediaStore refresh and selection as separate header actions; remove the count badge.
 - [x] Keep the permission panel focused on access status and permission management; refresh is a dedicated header action.
-- [x] Use one search prompt and a lazy horizontal filter strip.
+- [x] Open the Local Files search prompt from a header icon in a focused popup; retain the lazy horizontal filter strip.
 - [x] Keep Main and Queue visible on video cards; move favorite, share, details and remove into a three-dot overflow menu.
 - [x] Add TalkBack descriptions/state to details, selection, favorite, share, remove, search, sort and layout actions.
 - [x] Persist user display preferences.
