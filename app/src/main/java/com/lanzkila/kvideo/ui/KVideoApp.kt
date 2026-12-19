@@ -325,6 +325,10 @@ fun KVideoApp(
     }
 
     fun completePermanentDelete(video: LocalVideo) {
+        if (pendingPermanentDelete?.uri == video.uri) {
+            pendingPermanentDelete = null
+        }
+        retryAfterDeleteConsent = false
         library.removeAll { it.uri == video.uri }
         queue.removeAll { it.uri == video.uri }
         libraryStore.save(library.toList())
@@ -1149,7 +1153,7 @@ fun KVideoApp(
             title = { Text("Akses video pada peranti") },
             text = {
                 Text(
-                    "KVideo memerlukan kebenaran membaca video supaya koleksi Local Files boleh diimbas dan dipaparkan. KVideo hanya meminta akses video, bukan foto atau dokumen lain, dan tidak akan memadam atau mengubah fail asal. Android mungkin menawarkan akses kepada semua video atau video yang kau pilih sahaja.",
+                    "KVideo memerlukan kebenaran membaca video supaya koleksi Local Files boleh diimbas dan dipaparkan. KVideo hanya meminta akses video, bukan foto atau dokumen lain. Imbasan dan tindakan Keluarkan daripada Library tidak mengubah fail asal. Fail hanya dipadam jika kau memilih Padam permanent dari peranti dan mengesahkan tindakan itu.",
                 )
             },
             confirmButton = {
