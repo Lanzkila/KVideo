@@ -58,6 +58,8 @@ internal fun LibraryScreen(
     localMediaAccess: LocalMediaAccess,
     isMediaScanInProgress: Boolean,
     onRequestLocalMediaAccess: () -> Unit,
+    onRefreshLocalMedia: () -> Unit,
+    onDeletePermanently: (LocalVideo) -> Unit,
     libraryStore: LocalLibraryStore,
     hiddenMediaCount: Int,
     onRestoreHiddenVideos: () -> Unit,
@@ -94,6 +96,7 @@ internal fun LibraryScreen(
     var activeFolderId by rememberSaveable { mutableStateOf(savedViewPreferences.activeFolderId) }
     var folderToRemove by remember { mutableStateOf<LocalFolderEntry?>(null) }
     var videoToRemove by remember { mutableStateOf<LocalVideo?>(null) }
+    var videoToDeletePermanently by remember { mutableStateOf<LocalVideo?>(null) }
     var selectionMode by rememberSaveable { mutableStateOf(false) }
     var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
@@ -234,6 +237,20 @@ internal fun LibraryScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_create_new_folder),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    IconButton(
+                        onClick = onRefreshLocalMedia,
+                        enabled = localMediaAccess != LocalMediaAccess.DENIED &&
+                            !isMediaScanInProgress,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Imbas semula video peranti"
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_refresh),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -718,6 +735,7 @@ internal fun LibraryScreen(
                                     onPlay = { onPlayVideo(video) },
                                     onQueue = { onAddToQueue(video) },
                                     onRemove = { videoToRemove = video },
+                                    onDeletePermanently = { videoToDeletePermanently = video },
                                     onDetails = { detailsVideo = video },
                                     isFavorite = video.isFavorite,
                                     onToggleFavorite = { onToggleFavorite(video) },
@@ -778,6 +796,7 @@ internal fun LibraryScreen(
                                     onPlay = { onPlayVideo(video) },
                                     onQueue = { onAddToQueue(video) },
                                     onRemove = { videoToRemove = video },
+                                    onDeletePermanently = { videoToDeletePermanently = video },
                                     onDetails = { detailsVideo = video },
                                     isFavorite = video.isFavorite,
                                     onToggleFavorite = { onToggleFavorite(video) },
@@ -826,6 +845,7 @@ internal fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { videoToRemove = video },
+                        onDeletePermanently = { videoToDeletePermanently = video },
                         onDetails = { detailsVideo = video },
                         isFavorite = video.isFavorite,
                         onToggleFavorite = { onToggleFavorite(video) },
@@ -854,6 +874,7 @@ internal fun LibraryScreen(
                         onPlay = { onPlayVideo(video) },
                         onQueue = { onAddToQueue(video) },
                         onRemove = { videoToRemove = video },
+                        onDeletePermanently = { videoToDeletePermanently = video },
                         onDetails = { detailsVideo = video },
                         isFavorite = video.isFavorite,
                         onToggleFavorite = { onToggleFavorite(video) },
@@ -897,6 +918,33 @@ internal fun LibraryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { videoToRemove = null }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
+    videoToDeletePermanently?.let { video ->
+        AlertDialog(
+            onDismissRequest = { videoToDeletePermanently = null },
+            title = { Text("Padam fail dari peranti?") },
+            text = {
+                Text(
+                    "\"\${video.displayName}\" akan dipadam secara kekal daripada storan peranti. Tindakan ini tidak boleh dibuat asal. Android mungkin meminta pengesahan tambahan.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeletePermanently(video)
+                        videoToDeletePermanently = null
+                    },
+                ) {
+                    Text("Padam permanent", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { videoToDeletePermanently = null }) {
                     Text("Batal")
                 }
             },

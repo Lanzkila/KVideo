@@ -1,12 +1,19 @@
 package com.lanzkila.kvideo.ui
 
+import android.Manifest
+import android.app.Activity
+import android.app.RecoverableSecurityException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -185,6 +192,15 @@ fun KVideoApp(
     var mediaScanJob by remember {
         mutableStateOf<Job?>(null)
     }
+    var pendingPermanentDelete by remember {
+        mutableStateOf<LocalVideo?>(null)
+    }
+    var retryPermanentDelete by remember {
+        mutableStateOf(false)
+    }
+    var retryAfterDeleteConsent by remember {
+        mutableStateOf(false)
+    }
 
     val destination = AppDestination.entries.firstOrNull {
         it.name == destinationName
@@ -280,14 +296,10 @@ fun KVideoApp(
                     selectedVideo = null
                 }
 
-                libraryNotice = buildString {
-                    append("${visibleVideos.size} video boleh diakses.")
-                    if (effectiveAccess == LocalMediaAccess.SELECTED) {
-                        append(" Android hanya memberi akses kepada video yang dipilih.")
-                    }
-                    if (result.wasTruncated) {
-                        append(" Imbasan mencapai had keselamatan; rekod lama dikekalkan.")
-                    }
+                libraryNotice = if (result.wasTruncated) {
+                    "Imbasan mencapai had keselamatan; rekod lama dikekalkan."
+                } else {
+                    null
                 }
             } catch (cancelled: CancellationException) {
                 libraryNotice = "Imbasan video peranti dibatalkan."
@@ -309,6 +321,140 @@ fun KVideoApp(
                 isMediaScanInProgress = false
                 mediaScanJob = null
             }
+        }
+    }
+
+    fun completePermanentDelete(video: LocalVideo) {
+        library.removeAll { it.uri == video.uri }
+        queue.removeAll { it.uri == video.uri }
+        libraryStore.save(library.toList())
+        libraryStore.saveQueue(queue.toList())
+        libraryStore.saveHiddenMediaStoreUris(
+            libraryStore.loadHiddenMediaStoreUris() - video.uri,
+        )
+        if (selectedVideo?.uri == video.uri) {
+            selectedVideo = null
+        }
+        if (video.folderTreeUri.isBlank()) {
+            releasePersistedReadPermission(context, video.uri)
+        }
+        libraryNotice = "${video.displayName} dipadam secara kekal daripada peranti."
+        if (
+            video.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI &&
+            localMediaAccess != LocalMediaAccess.DENIED
+        ) {
+            refreshLocalMedia(localMediaAccess)
+        }
+    }
+
+    val permanentDeleteConsentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        val video = pendingPermanentDelete
+        if (result.resultCode == Activity.RESULT_OK && video != null) {
+            if (retryAfterDeleteConsent) {
+                retryAfterDeleteConsent = false
+                retryPermanentDelete = true
+            } else {
+                completePermanentDelete(video)
+                pendingPermanentDelete = null
+            }
+        } else {
+            pendingPermanentDelete = null
+            retryAfterDeleteConsent = false
+            if (video != null) {
+                libraryNotice = "Pemadaman dibatalkan. Fail asal tidak diubah."
+            }
+        }
+    }
+
+    val legacyWritePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted && pendingPermanentDelete != null) {
+            retryPermanentDelete = true
+        } else {
+            pendingPermanentDelete = null
+            libraryNotice = "Kebenaran memadam fail tidak diberikan."
+        }
+    }
+
+    fun deletePermanently(video: LocalVideo) {
+        val uri = runCatching { Uri.parse(video.uri) }.getOrNull()
+        if (uri == null || uri.scheme != "content") {
+            libraryNotice = "Lokasi fail ini tidak menyokong pemadaman terus."
+            return
+        }
+
+        val isMediaStoreVideo = video.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI ||
+            uri.authority == "media"
+
+        if (
+            isMediaStoreVideo &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingPermanentDelete = video
+            retryAfterDeleteConsent = false
+            legacyWritePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+
+        coroutineScope.launch {
+            try {
+                if (isMediaStoreVideo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val intentSender = withContext(Dispatchers.IO) {
+                        MediaStore.createDeleteRequest(
+                            context.contentResolver,
+                            listOf(uri),
+                        ).intentSender
+                    }
+                    pendingPermanentDelete = video
+                    retryAfterDeleteConsent = false
+                    permanentDeleteConsentLauncher.launch(
+                        IntentSenderRequest.Builder(intentSender).build(),
+                    )
+                    return@launch
+                }
+
+                val deleted = withContext(Dispatchers.IO) {
+                    if (DocumentsContract.isDocumentUri(context, uri)) {
+                        DocumentsContract.deleteDocument(context.contentResolver, uri)
+                    } else {
+                        context.contentResolver.delete(uri, null, null) > 0
+                    }
+                }
+
+                if (deleted) {
+                    completePermanentDelete(video)
+                } else {
+                    libraryNotice = "Penyedia fail tidak berjaya memadam video ini."
+                }
+            } catch (recoverable: RecoverableSecurityException) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    pendingPermanentDelete = video
+                    retryAfterDeleteConsent = true
+                    permanentDeleteConsentLauncher.launch(
+                        IntentSenderRequest.Builder(
+                            recoverable.userAction.actionIntent.intentSender,
+                        ).build(),
+                    )
+                } else {
+                    libraryNotice = "Android tidak memberi kebenaran memadam fail ini."
+                }
+            } catch (_: SecurityException) {
+                libraryNotice = "Akses tulis untuk fail ini tiada atau telah ditarik balik."
+            } catch (_: Exception) {
+                libraryNotice = "Video tidak dapat dipadam. Semak sama ada sumber menyokong pemadaman."
+            }
+        }
+    }
+
+    LaunchedEffect(retryPermanentDelete) {
+        if (retryPermanentDelete) {
+            retryPermanentDelete = false
+            pendingPermanentDelete?.let(::deletePermanently)
         }
     }
 
@@ -886,6 +1032,8 @@ fun KVideoApp(
                         localMediaAccess = localMediaAccess,
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
+                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
+                        onDeletePermanently = deletePermanently,
                         libraryStore = libraryStore,
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
@@ -956,6 +1104,8 @@ fun KVideoApp(
                         localMediaAccess = localMediaAccess,
                         isMediaScanInProgress = isMediaScanInProgress,
                         onRequestLocalMediaAccess = { showLocalMediaPermissionDialog = true },
+                        onRefreshLocalMedia = { refreshLocalMedia(localMediaAccess) },
+                        onDeletePermanently = deletePermanently,
                         libraryStore = libraryStore,
                         hiddenMediaCount = libraryStore.loadHiddenMediaStoreUris().size,
                         onRestoreHiddenVideos = restoreHiddenLocalVideos,
@@ -1031,6 +1181,8 @@ private fun DestinationContent(
     localMediaAccess: LocalMediaAccess,
     isMediaScanInProgress: Boolean,
     onRequestLocalMediaAccess: () -> Unit,
+    onRefreshLocalMedia: () -> Unit,
+    onDeletePermanently: (LocalVideo) -> Unit,
     libraryStore: LocalLibraryStore,
     hiddenMediaCount: Int,
     onRestoreHiddenVideos: () -> Unit,
@@ -1068,6 +1220,8 @@ private fun DestinationContent(
             localMediaAccess = localMediaAccess,
             isMediaScanInProgress = isMediaScanInProgress,
             onRequestLocalMediaAccess = onRequestLocalMediaAccess,
+            onRefreshLocalMedia = onRefreshLocalMedia,
+            onDeletePermanently = onDeletePermanently,
             libraryStore = libraryStore,
             hiddenMediaCount = hiddenMediaCount,
             onRestoreHiddenVideos = onRestoreHiddenVideos,
@@ -1370,10 +1524,20 @@ internal fun hasPersistedReadPermission(
 
 private fun releasePersistedReadPermission(context: Context, uriString: String) {
     runCatching {
-        context.contentResolver.releasePersistableUriPermission(
-            Uri.parse(uriString),
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-        )
+        val uri = Uri.parse(uriString)
+        val permission = context.contentResolver.persistedUriPermissions.firstOrNull {
+            it.uri == uri
+        } ?: return@runCatching
+        var flags = 0
+        if (permission.isReadPermission) {
+            flags = flags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        }
+        if (permission.isWritePermission) {
+            flags = flags or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        }
+        if (flags != 0) {
+            context.contentResolver.releasePersistableUriPermission(uri, flags)
+        }
     }
 }
 
@@ -1381,12 +1545,22 @@ private fun retainReadPermission(context: Context, uri: Uri) {
     try {
         context.contentResolver.takePersistableUriPermission(
             uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
         )
     } catch (_: SecurityException) {
-        // Some document providers grant access only for the current session.
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
     } catch (_: IllegalArgumentException) {
-        // The provider may not expose a persistable document permission.
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+        }
     }
 }
 

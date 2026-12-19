@@ -14,7 +14,8 @@ The Library is the first complete product area to finish. Online sources, site e
 
 ### Non-negotiable behaviour
 
-- Never delete or modify an original phone file when removing an item or folder source from KVideo.
+- The **Keluarkan daripada Library** action must never delete or modify an original phone file. Permanent deletion is a separate, explicitly confirmed action.
+- Permanent deletion must use Android's consent flow for MediaStore items when required, and SAF deletion only when the selected document provider permits it.
 - Ask Android for access through the Storage Access Framework (SAF). Do not request broad storage access for ordinary Library use.
 - For automatic device-video discovery, show an in-app explanation before requesting Android's video-only runtime permission. Never request `MANAGE_EXTERNAL_STORAGE` for the video Library.
 - Use `READ_EXTERNAL_STORAGE` on Android 12L and older, `READ_MEDIA_VIDEO` on Android 13, and `READ_MEDIA_VIDEO` plus `READ_MEDIA_VISUAL_USER_SELECTED` on Android 14 and newer.
@@ -46,7 +47,7 @@ The following capabilities already exist in code and must be preserved while bei
 | Layout | List and adaptive grid | Verify density, small-screen fit and layout-state persistence |
 | Details | Format, size, duration, resolution, folder, last-played and resume position | Improve presentation and missing-field states |
 | Multi-select | Select visible items, queue in bulk, remove records in bulk | Selection edge cases, clearer actions and accessibility |
-| Removal | Confirmation; removes KVideo records, not original files | Audit permission cleanup and folder/source edge cases |
+| Removal | **Keluarkan daripada Library** removes only KVideo records; **Padam permanent dari peranti** is a separate destructive action | Verify Android confirmation/permission flows, SAF provider support, and permission cleanup |
 | Playback handoff | Local selection starts Media3 playback; resume position is saved | Regression-test Library/player lifecycle and state refresh |
 | Persistence | JSON records in app-private SharedPreferences | Define migration path before the Library becomes large |
 
@@ -237,14 +238,14 @@ Keep these as separate actions:
 - Remove its KVideo record and the matching Queue entry.
 - Release a standalone document permission only when it is no longer referenced.
 - Do not release a parent tree permission for one child item.
-- Never delete the original file.
+- Never delete the original file through this Library-only action; use the separate permanent-delete action only after explicit confirmation.
 
 **Remove folder source**
 - Show the source name and the number of affected Library/Queue records.
 - Remove records belonging to that exact tree URI.
 - Release that tree's persisted permission after confirmation.
 - Do not affect another source with the same display name.
-- Never delete files or folders from the phone.
+- Removing a source never deletes files or folders from the phone. Permanent deletion must be a separate item-level action with explicit confirmation.
 
 ## 5. Catalog, metadata and data rules
 
@@ -474,7 +475,7 @@ Library is complete only when:
 1. All L0–L12 acceptance items are either passed or explicitly moved out of scope with a documented reason.
 2. The master roadmap and this document show matching status.
 3. Automated checks and device acceptance evidence are recorded.
-4. No original media file is deleted by a Library-only action.
+4. No original media file is deleted by a Library-only removal action; permanent deletion is available only through its separate explicit action and platform authorization.
 5. No unresolved critical/high-severity Library bug, crash, data-loss path or permission leak is known.
 
 Until then, Library remains [WIP].

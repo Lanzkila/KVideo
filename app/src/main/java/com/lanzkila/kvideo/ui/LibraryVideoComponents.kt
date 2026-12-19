@@ -38,6 +38,7 @@ internal fun LocalVideoRow(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    onDeletePermanently: () -> Unit,
     onDetails: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
@@ -170,6 +171,7 @@ internal fun LocalVideoRow(
                         onShare = onShare,
                         onDetails = onDetails,
                         onRemove = onRemove,
+                        onDeletePermanently = onDeletePermanently,
                     )
                 }
             }
@@ -184,6 +186,7 @@ internal fun LocalVideoGridCard(
     onPlay: () -> Unit,
     onQueue: () -> Unit,
     onRemove: () -> Unit,
+    onDeletePermanently: () -> Unit,
     onDetails: () -> Unit,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
@@ -284,6 +287,7 @@ internal fun LocalVideoGridCard(
                         onShare = onShare,
                         onDetails = onDetails,
                         onRemove = onRemove,
+                        onDeletePermanently = onDeletePermanently,
                     )
                 }
             }
@@ -299,6 +303,7 @@ private fun VideoOverflowMenu(
     onShare: () -> Unit,
     onDetails: () -> Unit,
     onRemove: () -> Unit,
+    onDeletePermanently: () -> Unit,
 ) {
     var expanded by remember(video.uri) { mutableStateOf(false) }
 
@@ -352,6 +357,19 @@ private fun VideoOverflowMenu(
                 onClick = {
                     expanded = false
                     onRemove()
+                },
+            )
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        "Padam permanent dari peranti",
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onDeletePermanently()
                 },
             )
         }
