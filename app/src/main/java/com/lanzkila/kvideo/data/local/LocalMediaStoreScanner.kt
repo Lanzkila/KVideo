@@ -20,7 +20,7 @@ data class LocalMediaScanResult(
 
 internal fun buildLocalMediaFolderPath(relativePath: String): String {
     val normalized = relativePath
-        .replace('\\\\', '/')
+        .replace('\\', '/')
         .trim('/')
         .split('/')
         .filter(String::isNotBlank)
@@ -139,20 +139,6 @@ class LocalMediaStoreScanner(context: Context) {
         }
     }
 
-    private fun buildDeviceFolderPath(relativePath: String): String {
-        val normalized = relativePath
-            .replace('\\', '/')
-            .trim('/')
-            .split('/')
-            .filter(String::isNotBlank)
-            .joinToString("/")
-
-        return if (normalized.isBlank()) {
-            LOCAL_MEDIA_STORE_ROOT
-        } else {
-            "$LOCAL_MEDIA_STORE_ROOT/$normalized"
-        }
-    }
 
     private companion object {
         const val MAX_ITEMS = 25_000
