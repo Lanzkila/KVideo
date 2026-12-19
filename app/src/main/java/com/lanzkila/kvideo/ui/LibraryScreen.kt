@@ -93,7 +93,7 @@ internal fun LibraryScreen(
 ) {
     val context = LocalContext.current
     val savedViewPreferences = remember(libraryStore) { libraryStore.loadPreferences() }
-    var filterName by rememberSaveable { mutableStateOf(savedViewPreferences.filterName) }
+    var filterName by rememberSaveable { mutableStateOf(LibraryFilter.ALL.name) }
     var sortName by rememberSaveable { mutableStateOf(savedViewPreferences.sortName) }
     var layoutName by rememberSaveable { mutableStateOf(savedViewPreferences.layoutName) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
@@ -157,6 +157,10 @@ internal fun LibraryScreen(
     val visibleVideos = sortLocalVideos(filteredVideos, effectiveSort)
     val selectedVideos = visibleVideos.filter { it.uri in selectedUris }
     val showFolderIndex = filter == LibraryFilter.FOLDERS && activeFolder == null
+
+    LaunchedEffect(Unit) {
+        filterName = LibraryFilter.ALL.name
+    }
 
     LaunchedEffect(searchPopupExpanded) {
         if (searchPopupExpanded) {
@@ -572,30 +576,6 @@ internal fun LibraryScreen(
                     text = libraryNotice.orEmpty(),
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                     style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(end = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(
-                items = LibraryFilter.entries,
-                key = { it.name },
-            ) { option ->
-                FilterChip(
-                    selected = filter == option,
-                    onClick = {
-                        filterName = option.name
-                        activeFolderId = null
-                        if (option == LibraryFilter.RECENT || option == LibraryFilter.CONTINUE) {
-                            sortName = LibrarySort.RECENT.name
-                        }
-                    },
-                    label = { Text(option.label) },
                 )
             }
         }
