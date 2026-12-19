@@ -57,7 +57,6 @@ internal enum class LibraryTab(val label: String) {
     ONLINE("Online"),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @UnstableApi
 @Composable
 internal fun LibraryScreen(
@@ -1117,44 +1116,111 @@ private fun LocalFilesViewControls(
     onSortSelected: (LibrarySort) -> Unit,
     onLayoutSelected: (LibraryLayout) -> Unit,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box {
-            IconButton(onClick = onOpenSortMenu, modifier = Modifier.semantics { contentDescription = "Susun video mengikut ${sort.label}" }) {
-                Icon(painter = painterResource(R.drawable.ic_library_sort), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            IconButton(
+                onClick = onOpenSortMenu,
+                modifier = Modifier.semantics {
+                    contentDescription = "Susun video mengikut ${sort.label}"
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library_sort),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
-            DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = onDismissSortMenu) {
+            DropdownMenu(
+                expanded = sortMenuExpanded,
+                onDismissRequest = onDismissSortMenu,
+            ) {
                 LibrarySort.entries.forEach { option ->
-                    DropdownMenuItem(text = { Text(option.label) }, onClick = { onSortSelected(option) })
+                    DropdownMenuItem(
+                        text = { Text(option.label) },
+                        onClick = { onSortSelected(option) },
+                    )
                 }
             }
         }
+
         Spacer(Modifier.weight(1f))
+
         if (layout == LibraryLayout.GRID) {
-            FilledTonalIconButton(onClick = { onLayoutSelected(LibraryLayout.GRID) }, modifier = Modifier.semantics { contentDescription = "Paparan grid dipilih" }) {
-                Icon(painterResource(R.drawable.ic_library_grid), contentDescription = null)
+            FilledTonalIconButton(
+                onClick = { onLayoutSelected(LibraryLayout.GRID) },
+                modifier = Modifier.semantics {
+                    contentDescription = "Paparan grid dipilih"
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library_grid),
+                    contentDescription = null,
+                )
             }
         } else {
-            IconButton(onClick = { onLayoutSelected(LibraryLayout.GRID) }, modifier = Modifier.semantics { contentDescription = "Tukar kepada paparan grid" }) {
-                Icon(painterResource(R.drawable.ic_library_grid), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            IconButton(
+                onClick = { onLayoutSelected(LibraryLayout.GRID) },
+                modifier = Modifier.semantics {
+                    contentDescription = "Tukar kepada paparan grid"
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library_grid),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
+
         if (layout == LibraryLayout.LIST) {
-            FilledTonalIconButton(onClick = { onLayoutSelected(LibraryLayout.LIST) }, modifier = Modifier.semantics { contentDescription = "Paparan senarai dipilih" }) {
-                Icon(painterResource(R.drawable.ic_library_list), contentDescription = null)
+            FilledTonalIconButton(
+                onClick = { onLayoutSelected(LibraryLayout.LIST) },
+                modifier = Modifier.semantics {
+                    contentDescription = "Paparan senarai dipilih"
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library_list),
+                    contentDescription = null,
+                )
             }
         } else {
-            IconButton(onClick = { onLayoutSelected(LibraryLayout.LIST) }, modifier = Modifier.semantics { contentDescription = "Tukar kepada paparan senarai" }) {
-                Icon(painterResource(R.drawable.ic_library_list), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            IconButton(
+                onClick = { onLayoutSelected(LibraryLayout.LIST) },
+                modifier = Modifier.semantics {
+                    contentDescription = "Tukar kepada paparan senarai"
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library_list),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun LocalFilesBackToTopFab(visible: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun LocalFilesBackToTopFab(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     if (visible) {
-        FloatingActionButton(onClick = onClick, modifier = modifier.semantics { contentDescription = "Kembali ke atas" }) {
-            Icon(painter = painterResource(R.drawable.ic_back_to_top), contentDescription = null)
+        FloatingActionButton(
+            onClick = onClick,
+            modifier = modifier.semantics {
+                contentDescription = "Kembali ke atas"
+            },
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_back_to_top),
+                contentDescription = null,
+            )
         }
     }
 }
@@ -1169,13 +1235,39 @@ private fun LocalFilesListViewport(
     onRefresh: () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
-    val showBackToTop by remember(state) { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 240 } }
-    val scope = rememberCoroutineScope()
-    Box(modifier = modifier) {
-        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, enabled = refreshEnabled, modifier = Modifier.fillMaxSize()) {
-            LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    val showBackToTop by remember(state) {
+        derivedStateOf {
+            state.firstVisibleItemIndex > 0 ||
+                state.firstVisibleItemScrollOffset > 240
         }
-        LocalFilesBackToTopFab(visible = showBackToTop, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp), onClick = { scope.launch { state.animateScrollToItem(0) } })
+    }
+    val scope = rememberCoroutineScope()
+
+    Box(modifier = modifier) {
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            enabled = refreshEnabled,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            LazyColumn(
+                state = state,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = content,
+            )
+        }
+
+        LocalFilesBackToTopFab(
+            visible = showBackToTop,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            onClick = {
+                scope.launch { state.animateScrollToItem(0) }
+            },
+        )
     }
 }
 
@@ -1189,13 +1281,41 @@ private fun LocalFilesGridViewport(
     onRefresh: () -> Unit,
     content: LazyGridScope.() -> Unit,
 ) {
-    val showBackToTop by remember(state) { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 240 } }
-    val scope = rememberCoroutineScope()
-    Box(modifier = modifier) {
-        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, enabled = refreshEnabled, modifier = Modifier.fillMaxSize()) {
-            LazyVerticalGrid(state = state, modifier = Modifier.fillMaxSize(), columns = GridCells.Adaptive(minSize = 164.dp), contentPadding = PaddingValues(bottom = 88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    val showBackToTop by remember(state) {
+        derivedStateOf {
+            state.firstVisibleItemIndex > 0 ||
+                state.firstVisibleItemScrollOffset > 240
         }
-        LocalFilesBackToTopFab(visible = showBackToTop, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp), onClick = { scope.launch { state.animateScrollToItem(0) } })
+    }
+    val scope = rememberCoroutineScope()
+
+    Box(modifier = modifier) {
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+            enabled = refreshEnabled,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            LazyVerticalGrid(
+                state = state,
+                modifier = Modifier.fillMaxSize(),
+                columns = GridCells.Adaptive(minSize = 164.dp),
+                contentPadding = PaddingValues(bottom = 88.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = content,
+            )
+        }
+
+        LocalFilesBackToTopFab(
+            visible = showBackToTop,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            onClick = {
+                scope.launch { state.animateScrollToItem(0) }
+            },
+        )
     }
 }
 
