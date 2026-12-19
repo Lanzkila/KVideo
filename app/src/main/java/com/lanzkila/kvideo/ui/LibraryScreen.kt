@@ -103,6 +103,7 @@ internal fun LibraryScreen(
     var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showBulkRemoveConfirmation by remember { mutableStateOf(false) }
     var detailsVideo by remember { mutableStateOf<LocalVideo?>(null) }
+    var onlineCardNotice by remember { mutableStateOf<String?>(null) }
     val localListState = rememberLazyListState()
     val localGridState = rememberLazyGridState()
 
@@ -490,6 +491,8 @@ internal fun LibraryScreen(
         if (libraryTab == LibraryTab.ONLINE) {
             OnlineLibraryEmptyState(
                 modifier = Modifier.weight(1f),
+                actionNotice = onlineCardNotice,
+                onPreviewAction = { onlineCardNotice = it },
             )
         } else {
         if (isFolderScanning) {
@@ -1091,39 +1094,99 @@ private fun EmptyFolderContentsState(
 @Composable
 private fun OnlineLibraryEmptyState(
     modifier: Modifier = Modifier,
+    actionNotice: String?,
+    onPreviewAction: (String) -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 28.dp, vertical = 36.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_nav_online),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(48.dp),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_nav_online),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(42.dp),
+                )
+                Text(
+                    text = "Belum ada video online",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    text = "Video yang disimpan daripada Network akan muncul di sini. Network dan enjin muat turun belum diaktifkan.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                text = "Pratonton kad Online",
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = "Belum ada video online",
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = "Video yang disimpan daripada Network akan muncul di sini. Sumber online akan ditambah dalam fasa Network.",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "Contoh susun atur sahaja. Data ini bukan video sebenar yang disimpan.",
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+
+        OnlineLibraryVideoCard(
+            title = "Contoh tajuk video online",
+            creator = "Nama saluran · YouTube",
+            sourceLabel = "YOUTUBE",
+            metadata = "Pratonton reka bentuk · bukan item sebenar",
+            durationLabel = "12:34",
+            onPlay = {
+                onPreviewAction(
+                    "Pratonton sahaja: tindakan Main akan disambungkan apabila sumber Network tersedia.",
+                )
+            },
+            onQueue = {
+                onPreviewAction(
+                    "Pratonton sahaja: Queue online belum disambungkan kepada sumber Network.",
+                )
+            },
+            onDownload = {
+                onPreviewAction(
+                    "Butang Download sudah disediakan pada kad Online. Muat turun sebenar memerlukan enjin Network.",
+                )
+            },
+        )
+
+        actionNotice?.let { notice ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Text(
+                    text = notice,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
     }
 }
+
 @Composable
 private fun FolderRow(
     folderPath: LocalFolderEntry,
