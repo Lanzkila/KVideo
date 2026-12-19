@@ -106,6 +106,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Keep Local Files pull refresh available in empty folders ([726843b](https://github.com/Lanzkila/KVideo/commit/726843b))
 - Track Local Files pull refresh and view controls ([c5fbf79](https://github.com/Lanzkila/KVideo/commit/c5fbf79))
 - Track Local Files layout refinement ([36ce4bf](https://github.com/Lanzkila/KVideo/commit/36ce4bf))
 - Add Local Files Material vector icons ([b69361a](https://github.com/Lanzkila/KVideo/commit/b69361a))
