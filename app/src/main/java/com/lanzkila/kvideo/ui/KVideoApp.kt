@@ -1156,7 +1156,11 @@ private fun LibraryScreen(
     }
     val activeFolder = folderEntries.firstOrNull { it.id == activeFolderId }
     val visibleFolders = if (filter == LibraryFilter.FOLDERS) {
-        findVisibleLocalFolders(folderEntries, activeFolder)
+        findVisibleLocalFolders(folderEntries, activeFolder).filter { folder ->
+            searchQuery.isBlank() ||
+                folder.displayName.contains(searchQuery.trim(), ignoreCase = true) ||
+                folder.folderPath.contains(searchQuery.trim(), ignoreCase = true)
+        }
     } else {
         emptyList()
     }
@@ -1164,13 +1168,13 @@ private fun LibraryScreen(
         if (activeFolder == null) {
             emptyList()
         } else {
-            library.filter { video ->
-                video.folderTreeUri == activeFolder.treeUri &&
-                    video.folderPath == activeFolder.folderPath
-            }.filter { video ->
-                searchQuery.isBlank() ||
-                    video.displayName.contains(searchQuery.trim(), ignoreCase = true)
-            }
+            filterLocalVideos(
+                library.filter { video ->
+                    video.folderTreeUri == activeFolder.treeUri &&
+                        video.folderPath == activeFolder.folderPath
+                },
+                searchQuery,
+            )
         }
     } else {
         filterLocalVideos(library, searchQuery, filter)
@@ -1186,6 +1190,12 @@ private fun LibraryScreen(
     LaunchedEffect(searchQuery, filterName, activeFolderId) {
         selectedUris = emptySet()
         selectionMode = false
+    }
+
+    LaunchedEffect(activeFolderId, folderEntries) {
+        if (activeFolderId != null && activeFolder == null) {
+            activeFolderId = null
+        }
     }
 
     LaunchedEffect(filterName, sortName, layoutName, activeFolderId) {
@@ -2075,6 +2085,8 @@ private fun LocalVideoRow(
     onQueue: () -> Unit,
     onRemove: () -> Unit,
     onDetails: () -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
     onToggleSelection: (Boolean) -> Unit,
@@ -2149,14 +2161,19 @@ private fun LocalVideoRow(
             }
             if (!selectionMode) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(onClick = onPlay) {
                         Text(if (isPlaying) "Main semula" else "Main")
                     }
                     OutlinedButton(onClick = onQueue) {
                         Text("Queue")
+                    }
+                    TextButton(onClick = onToggleFavorite) {
+                        Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
                     }
                     TextButton(onClick = onRemove) {
                         Text("Buang")
@@ -2175,6 +2192,8 @@ private fun LocalVideoGridCard(
     onQueue: () -> Unit,
     onRemove: () -> Unit,
     onDetails: () -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     selectionMode: Boolean,
     isSelected: Boolean,
     onToggleSelection: (Boolean) -> Unit,
@@ -2235,6 +2254,9 @@ private fun LocalVideoGridCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TextButton(onClick = onQueue) { Text("Queue") }
+                    TextButton(onClick = onToggleFavorite) {
+                        Text(if (isFavorite) "★" else "☆")
+                    }
                     TextButton(onClick = onRemove) { Text("Buang") }
                 }
             }
