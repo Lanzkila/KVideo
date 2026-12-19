@@ -44,7 +44,8 @@ Implementation rule: Continue implementation ahead of the deferred phone accepta
 - Responsive navigation uses a bottom bar on compact screens and a navigation rail on expanded screens.
 - Navigation uses local Material-style vector drawables; no large icon dependency is required.
 - Local media import accepts multiple user-selected video documents and inspects available file metadata off the main thread.
-- Library supports search by name/folder/format, All/Recent/Continue Watching/Favorites/Folder filters, sorting by name/recent/size/duration/added date, adaptive List/Grid and saved view state.
+- Library supports search by name/folder/format, All/Recent/Continue Watching/Favorites/Folder filter logic, sorting by name/recent/size/duration/added date, adaptive List/Grid and saved view state.
+- [WIP] The visible All-to-Folders filter-chip row is temporarily hidden for the next phone APK review; filter logic is retained and will be rearranged after visual feedback.
 - Local library metadata, favorites, queue entries and Library view preferences persist in app-private storage; current JSON catalogs retain a previous valid backup for recovery.
 - Playback resume position is stored on pause, seek, screen disposal and completion; continue-watching is derived from persisted progress.
 - Re-scanning a source reopens the Android folder picker at the saved URI when its persisted grant remains available; revoked grants fall back to folder selection. If Android returns a different tree URI, the previous source is retained and the newly selected source is added separately.
