@@ -297,7 +297,7 @@ fun KVideoApp(
                 libraryStore.save(library.toList())
 
                 if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI &&
-                    selectedVideo?.uri !in incomingUris
+                    selectedVideo?.uri?.let { it !in incomingUris } == true
                 ) {
                     selectedVideo = null
                 }
@@ -342,18 +342,32 @@ fun KVideoApp(
         if (updatedAccess == LocalMediaAccess.DENIED) {
             libraryNotice = "Akses video belum diberi. Import video atau folder secara manual masih boleh digunakan."
         } else {
-            refreshLocalMedia(updatedAccess)
+            libraryNotice = "Akses video diterima. Mengemas kini Local Files…"
         }
     }
 
-    LaunchedEffect(permissionRefreshKey, destinationName, libraryTabName) {
+    LaunchedEffect(permissionRefreshKey) {
         val currentAccess = getLocalMediaAccess(context)
         localMediaAccess = currentAccess
+        accessibleMediaStoreUris = emptySet()
 
+        if (currentAccess == LocalMediaAccess.DENIED) {
+            if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
+                selectedVideo = null
+            }
+        } else if (
+            destinationName == AppDestination.LIBRARY.name &&
+            libraryTabName == LibraryTab.LOCAL_FILES.name
+        ) {
+            refreshLocalMedia(currentAccess)
+        }
+    }
+
+    LaunchedEffect(destinationName, libraryTabName, localMediaAccess) {
         if (destinationName == AppDestination.LIBRARY.name &&
             libraryTabName == LibraryTab.LOCAL_FILES.name
         ) {
-            if (currentAccess == LocalMediaAccess.DENIED) {
+            if (localMediaAccess == LocalMediaAccess.DENIED) {
                 accessibleMediaStoreUris = emptySet()
                 if (selectedVideo?.folderTreeUri == LOCAL_MEDIA_STORE_TREE_URI) {
                     selectedVideo = null
@@ -363,7 +377,7 @@ fun KVideoApp(
                     libraryStore.markLocalMediaAccessIntroShown()
                 }
             } else {
-                refreshLocalMedia(currentAccess)
+                refreshLocalMedia(localMediaAccess)
             }
         }
     }
