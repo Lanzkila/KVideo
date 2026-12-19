@@ -57,6 +57,17 @@ The current scanner is deliberately bounded to depth 16, 500 directories and 2,0
 
 ## 3. Screen blueprint — top to bottom
 
+### 3.0 Library collection tabs
+
+Library has two separate collections:
+
+1. **Local Files** — videos imported from device storage or user-selected SAF documents/folders. This tab owns local import, folder browsing, local metadata, thumbnails, search, filters, sorting, selection and removal.
+2. **Online** — a collection of online videos the user saves or adds from the future **Network** destination. This tab is not the Network browser, site catalogue or resolver.
+
+The future Network destination owns source discovery and online playback handoff. When a supported item is explicitly saved/added there, its Library record will appear in Library > Online. Do not mix online records into Local Files, its folder scanner, or its storage permissions. Until Network is implemented, Online must show a clear empty state explaining where its future items will come from.
+
+The selected Library tab is independent from the app's primary navigation destination and should be restored when the user leaves Library and returns. Local Files state such as its filter, search, folder and scroll position must remain stable when switching between the two Library tabs.
+
 The finished Library screen should follow this visual and interaction order. Controls must remain functional; do not add decorative buttons without behaviour.
 
 ### 3.1 Top app bar and library summary
@@ -313,6 +324,8 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 
 ### L1 — Screen hierarchy and navigation [WIP]
 - [x] Library destination exists with header, import actions, search, filters and sort/layout controls.
+- [x] Library is split into Local Files and Online collection tabs; Online is reserved for items added from the future Network destination.
+- [ ] Verify both tabs keep their independent states and the selected tab survives main-navigation changes.
 - [x] List, Grid and folder-index views exist.
 - [ ] Refine top-to-bottom hierarchy for compact phones.
 - [ ] Add correct parent/child folder breadcrumbs.
