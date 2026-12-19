@@ -1,5 +1,8 @@
 package com.lanzkila.kvideo.model
 
+const val LOCAL_MEDIA_STORE_TREE_URI = "kvideo://local-media-store/external"
+const val LOCAL_MEDIA_STORE_ROOT = "On this device"
+
 data class LocalFolder(
     val treeUri: String,
     val displayName: String,
