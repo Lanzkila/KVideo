@@ -57,6 +57,7 @@ internal fun LibraryScreen(
     hiddenMediaCount: Int,
     onRestoreHiddenVideos: () -> Unit,
     onToggleFavorite: (LocalVideo) -> Unit,
+    onShareVideos: (List<LocalVideo>) -> Unit,
     library: List<LocalVideo>,
     folders: List<LocalFolder>,
     libraryNotice: String?,
@@ -435,6 +436,16 @@ internal fun LibraryScreen(
                 }
                 TextButton(
                     enabled = selectedVideos.isNotEmpty(),
+                    onClick = {
+                        onShareVideos(selectedVideos)
+                        selectedUris = emptySet()
+                        selectionMode = false
+                    },
+                ) {
+                    Text("Kongsi")
+                }
+                TextButton(
+                    enabled = selectedVideos.isNotEmpty(),
                     onClick = { showBulkRemoveConfirmation = true },
                 ) {
                     Text("Buang")
@@ -618,6 +629,7 @@ internal fun LibraryScreen(
                                     onDetails = { detailsVideo = video },
                                     isFavorite = video.isFavorite,
                                     onToggleFavorite = { onToggleFavorite(video) },
+                                    onShare = { onShareVideos(listOf(video)) },
                                     selectionMode = selectionMode,
                                     isSelected = video.uri in selectedUris,
                                     onToggleSelection = { selected ->
@@ -677,6 +689,7 @@ internal fun LibraryScreen(
                                     onDetails = { detailsVideo = video },
                                     isFavorite = video.isFavorite,
                                     onToggleFavorite = { onToggleFavorite(video) },
+                                    onShare = { onShareVideos(listOf(video)) },
                                     selectionMode = selectionMode,
                                     isSelected = video.uri in selectedUris,
                                     onToggleSelection = { selected ->
@@ -718,6 +731,7 @@ internal fun LibraryScreen(
                         onDetails = { detailsVideo = video },
                         isFavorite = video.isFavorite,
                         onToggleFavorite = { onToggleFavorite(video) },
+                        onShare = { onShareVideos(listOf(video)) },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
                         onToggleSelection = { selected -> setSelection(video.uri, selected) },
@@ -745,6 +759,7 @@ internal fun LibraryScreen(
                         onDetails = { detailsVideo = video },
                         isFavorite = video.isFavorite,
                         onToggleFavorite = { onToggleFavorite(video) },
+                        onShare = { onShareVideos(listOf(video)) },
                         selectionMode = selectionMode,
                         isSelected = video.uri in selectedUris,
                         onToggleSelection = { selected -> setSelection(video.uri, selected) },
