@@ -22,6 +22,7 @@ data class LocalVideo(
     val resumePositionMs: Long = 0L,
     val folderPath: String = "",
     val folderTreeUri: String = "",
+    val isFavorite: Boolean = false,
 )
 
 data class LocalFolderEntry(
@@ -39,6 +40,7 @@ enum class LibraryFilter(
     ALL("Semua"),
     RECENT("Terbaru"),
     CONTINUE("Sambung tonton"),
+    FAVORITES("Disimpan"),
     FOLDERS("Folder"),
 }
 
@@ -49,6 +51,7 @@ enum class LibrarySort(
     RECENT("Terakhir dimainkan"),
     SIZE("Saiz terbesar"),
     DURATION("Durasi terpanjang"),
+    ADDED("Tarikh ditambah"),
 }
 
 enum class LibraryLayout {
@@ -163,7 +166,9 @@ fun filterLocalVideos(
     val normalizedQuery = query.trim()
     val matchingVideos = videos.filter { video ->
         normalizedQuery.isEmpty() ||
-            video.displayName.contains(normalizedQuery, ignoreCase = true)
+            video.displayName.contains(normalizedQuery, ignoreCase = true) ||
+            video.folderPath.contains(normalizedQuery, ignoreCase = true) ||
+            video.mimeType.orEmpty().contains(normalizedQuery, ignoreCase = true)
     }
 
     return when (filter) {
@@ -174,6 +179,7 @@ fun filterLocalVideos(
                 (video.durationMs <= 0L ||
                     video.resumePositionMs < video.durationMs - COMPLETION_TOLERANCE_MS)
         }
+        LibraryFilter.FAVORITES -> matchingVideos.filter(LocalVideo::isFavorite)
         LibraryFilter.FOLDERS -> matchingVideos.filter { it.folderPath.isNotBlank() }
     }
 }
@@ -183,10 +189,21 @@ fun sortLocalVideos(
     sort: LibrarySort,
 ): List<LocalVideo> {
     return when (sort) {
-        LibrarySort.NAME -> videos.sortedBy { it.displayName.lowercase() }
-        LibrarySort.RECENT -> videos.sortedByDescending { it.lastPlayedAtMs }
-        LibrarySort.SIZE -> videos.sortedByDescending { it.sizeBytes }
-        LibrarySort.DURATION -> videos.sortedByDescending { it.durationMs }
+        LibrarySort.NAME -> videos.sortedWith(
+            compareBy<LocalVideo> { it.displayName.lowercase() }.thenBy(LocalVideo::uri),
+        )
+        LibrarySort.RECENT -> videos.sortedWith(
+            compareByDescending<LocalVideo> { it.lastPlayedAtMs }.thenBy { it.displayName.lowercase() },
+        )
+        LibrarySort.SIZE -> videos.sortedWith(
+            compareByDescending<LocalVideo> { it.sizeBytes }.thenBy { it.displayName.lowercase() },
+        )
+        LibrarySort.DURATION -> videos.sortedWith(
+            compareByDescending<LocalVideo> { it.durationMs }.thenBy { it.displayName.lowercase() },
+        )
+        LibrarySort.ADDED -> videos.sortedWith(
+            compareByDescending<LocalVideo> { it.addedAtMs }.thenBy { it.displayName.lowercase() },
+        )
     }
 }
 
