@@ -728,7 +728,7 @@ internal fun VideoThumbnail(
             }
         }
 
-        if (video.durationMs > 0L) {
+        if (showDurationBadge && video.durationMs > 0L) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
