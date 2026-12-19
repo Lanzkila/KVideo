@@ -36,7 +36,7 @@ The navigation bar may hide while immersive playback is active and return predic
 - Filters: All, Recent, Continue Watching, Favorites and hierarchical Folders.
 - Grid/list toggle with title, duration, resolution (when known), file size and playback status.
 - Empty states distinguish an empty library from an empty filter/search result.
-- Multi-select actions: add to queue, details, share/open with, and remove Library entries only with confirmation; never delete the underlying user file.
+- Multi-select actions: add to queue, share, and remove Library entries only with confirmation; per-item details and share are available in List/Grid. Never delete the underlying user file.
 - Permission-denied or revoked document URI states must explain the Android system limitation; users can reselect the folder to restore a missing grant. Never silently replace a saved folder source when Android returns a different tree URI.
 
 ### Online
