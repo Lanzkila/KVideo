@@ -106,6 +106,14 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Track Local Files pull refresh and view controls ([c5fbf79](https://github.com/Lanzkila/KVideo/commit/c5fbf79))
+- Track Local Files layout refinement ([36ce4bf](https://github.com/Lanzkila/KVideo/commit/36ce4bf))
+- Add Local Files Material vector icons ([b69361a](https://github.com/Lanzkila/KVideo/commit/b69361a))
+- Add Local Files Material vector icons ([30406d9](https://github.com/Lanzkila/KVideo/commit/30406d9))
+- Add Local Files Material vector icons ([e6c450e](https://github.com/Lanzkila/KVideo/commit/e6c450e))
+- Add Local Files Material vector icons ([67c445f](https://github.com/Lanzkila/KVideo/commit/67c445f))
+- Equalize Local Files list action widths ([c02e23f](https://github.com/Lanzkila/KVideo/commit/c02e23f))
+- Add Local Files pull refresh and icon controls ([867b402](https://github.com/Lanzkila/KVideo/commit/867b402))
 - Remove unused LazyRow import after hiding filters ([e1e4db0](https://github.com/Lanzkila/KVideo/commit/e1e4db0))
 - Record temporary Library filter-chip removal ([310d057](https://github.com/Lanzkila/KVideo/commit/310d057))
 - Record temporary Library filter-chip removal ([7bc2f3f](https://github.com/Lanzkila/KVideo/commit/7bc2f3f))
