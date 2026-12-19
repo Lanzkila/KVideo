@@ -18,6 +18,8 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- persist favorites and library view preferences ([1aa833f](https://github.com/Lanzkila/KVideo/commit/1aa833f))
+- add favorites and complete local search/sorting ([e15aac0](https://github.com/Lanzkila/KVideo/commit/e15aac0))
 - add settings recovery for video access ([d48d914](https://github.com/Lanzkila/KVideo/commit/d48d914))
 - add file-manager style video access prompt ([23bebc9](https://github.com/Lanzkila/KVideo/commit/23bebc9))
 - refresh media access state on app resume ([c651dd6](https://github.com/Lanzkila/KVideo/commit/c651dd6))
@@ -45,6 +47,7 @@ This file is generated from Git history. Release notes remain manually curated u
 - scope MediaStore refresh to Library and Queue ([9082172](https://github.com/Lanzkila/KVideo/commit/9082172))
 
 **Tests**
+- cover favorites, metadata search and added sorting ([533fe3f](https://github.com/Lanzkila/KVideo/commit/533fe3f))
 - verify single Windows path separators ([97a13b6](https://github.com/Lanzkila/KVideo/commit/97a13b6))
 - cover MediaStore folder path normalization ([f124bd8](https://github.com/Lanzkila/KVideo/commit/f124bd8))
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
