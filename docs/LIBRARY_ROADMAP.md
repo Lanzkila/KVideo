@@ -384,6 +384,7 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Distinguish thumbnail loading from unavailable-media fallback; show duration and favorite overlays.
 - [x] Highlight playing/selected cards and unify List/Grid card surfaces, spacing and action styling.
 - [x] Provide separate empty, no-result, empty-folder and Online collection states with useful next actions.
+- [x] Add a clearly labelled Online card design preview in Library > Online with Main, Queue and Download actions; actual online items and download execution remain deferred until Network is implemented.
 - [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
 - [x] Move Add video, Add folder, MediaStore refresh and selection into Material-style vector actions in the Library header; remove the count badge.
 - [x] Keep the permission panel focused on access status and permission management; refresh is a dedicated header action.
