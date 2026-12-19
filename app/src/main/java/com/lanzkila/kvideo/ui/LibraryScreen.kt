@@ -930,7 +930,7 @@ internal fun LibraryScreen(
             title = { Text("Padam fail dari peranti?") },
             text = {
                 Text(
-                    "\"\${video.displayName}\" akan dipadam secara kekal daripada storan peranti. Tindakan ini tidak boleh dibuat asal. Android mungkin meminta pengesahan tambahan.",
+                    "\"${video.displayName}\" akan dipadam secara kekal daripada storan peranti. Tindakan ini tidak boleh dibuat asal. Android mungkin meminta pengesahan tambahan.",
                 )
             },
             confirmButton = {
