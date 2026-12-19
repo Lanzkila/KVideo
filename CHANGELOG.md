@@ -16,6 +16,10 @@ This file is generated from Git history. Release notes remain manually curated u
 - add dedicated Library roadmap ([d54b260](https://github.com/Lanzkila/KVideo/commit/d54b260))
 
 **Features**
+- declare scoped video library permissions ([763b4c3](https://github.com/Lanzkila/KVideo/commit/763b4c3))
+- define local MediaStore source identity ([1994faf](https://github.com/Lanzkila/KVideo/commit/1994faf))
+- scan accessible videos from MediaStore ([f1a5d79](https://github.com/Lanzkila/KVideo/commit/f1a5d79))
+- add scoped local video permission manager ([88fb107](https://github.com/Lanzkila/KVideo/commit/88fb107))
 - add nested folder browsing and breadcrumbs ([6e4a5e5](https://github.com/Lanzkila/KVideo/commit/6e4a5e5))
 - add hierarchical folder navigation model ([65ad887](https://github.com/Lanzkila/KVideo/commit/65ad887))
 - split local files and online tabs ([169359d](https://github.com/Lanzkila/KVideo/commit/169359d))
