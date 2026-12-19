@@ -106,6 +106,9 @@ This file is generated from Git history. Release notes remain manually curated u
 - cover root and immediate folder navigation ([e609fa2](https://github.com/Lanzkila/KVideo/commit/e609fa2))
 
 **Other**
+- Record temporary Library filter-chip removal ([310d057](https://github.com/Lanzkila/KVideo/commit/310d057))
+- Record temporary Library filter-chip removal ([7bc2f3f](https://github.com/Lanzkila/KVideo/commit/7bc2f3f))
+- Temporarily hide Library filters for APK review ([30f2e0e](https://github.com/Lanzkila/KVideo/commit/30f2e0e))
 - Simplify Library search popup focus handling ([a5aba1f](https://github.com/Lanzkila/KVideo/commit/a5aba1f))
 - Import Compose Dialog for Library search popup ([604946b](https://github.com/Lanzkila/KVideo/commit/604946b))
 - Update Library roadmap for combined import and search popup ([6a3cdd2](https://github.com/Lanzkila/KVideo/commit/6a3cdd2))
