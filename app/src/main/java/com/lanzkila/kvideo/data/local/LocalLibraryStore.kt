@@ -101,31 +101,42 @@ class LocalLibraryStore(context: Context) {
     }
 
     fun loadFolders(): List<LocalFolder> {
-        val encodedFolders = preferences.getString(KEY_LOCAL_FOLDERS, null)
+        val array = readArrayWithBackup(KEY_LOCAL_FOLDERS, KEY_LOCAL_FOLDERS_BACKUP)
             ?: return emptyList()
 
-        return runCatching {
-            val array = JSONArray(encodedFolders)
-            buildList {
-                for (index in 0 until array.length()) {
-                    val item = array.optJSONObject(index) ?: continue
-                    val treeUri = item.optString(FIELD_TREE_URI)
-                        .takeIf { it.isNotBlank() && it != "null" }
-                        ?: continue
-                    val displayName = item.optString(FIELD_DISPLAY_NAME)
-                        .takeIf { it.isNotBlank() && it != "null" }
-                        ?: "Folder"
+        return buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val treeUri = item.optString(FIELD_TREE_URI)
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: continue
+                val displayName = item.optString(FIELD_DISPLAY_NAME)
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: "Folder"
 
-                    add(
-                        LocalFolder(
-                            treeUri = treeUri,
-                            displayName = displayName,
-                            addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
-                        ),
-                    )
-                }
-            }.distinctBy(LocalFolder::treeUri)
-        }.getOrDefault(emptyList())
+                add(
+                    LocalFolder(
+                        treeUri = treeUri,
+                        displayName = displayName,
+                        addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
+                    ),
+                )
+            }
+        }.distinctBy(LocalFolder::treeUri)
+    }
+
+    fun saveFolders(folders: List<LocalFolder>) {
+        val array = JSONArray()
+        folders.distinctBy(LocalFolder::treeUri).forEach { folder ->
+            array.put(
+                JSONObject()
+                    .put(FIELD_TREE_URI, folder.treeUri)
+                    .put(FIELD_DISPLAY_NAME, folder.displayName)
+                    .put(FIELD_ADDED_AT_MS, folder.addedAtMs),
+            )
+        }
+
+        saveJsonWithBackup(KEY_LOCAL_FOLDERS, KEY_LOCAL_FOLDERS_BACKUP, array.toString())
     }
 
     fun saveFolders(folders: List<LocalFolder>) {
@@ -145,42 +156,44 @@ class LocalLibraryStore(context: Context) {
     }
 
     private fun loadVideos(key: String): List<LocalVideo> {
-        val encodedVideos = preferences.getString(key, null) ?: return emptyList()
+        val backupKey = if (key == KEY_LOCAL_VIDEOS) {
+            KEY_LOCAL_VIDEOS_BACKUP
+        } else {
+            KEY_QUEUE_VIDEOS_BACKUP
+        }
+        val array = readArrayWithBackup(key, backupKey) ?: return emptyList()
 
-        return runCatching {
-            val array = JSONArray(encodedVideos)
-            buildList {
-                for (index in 0 until array.length()) {
-                    val item = array.optJSONObject(index) ?: continue
-                    val uri = item.optString(FIELD_URI)
-                        .takeIf { it.isNotBlank() && it != "null" }
-                        ?: continue
-                    val displayName = item.optString(FIELD_DISPLAY_NAME)
-                        .takeIf { it.isNotBlank() && it != "null" }
-                        ?: "Video tempatan"
+        return buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val uri = item.optString(FIELD_URI)
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: continue
+                val displayName = item.optString(FIELD_DISPLAY_NAME)
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: "Video tempatan"
 
-                    add(
-                        LocalVideo(
-                            uri = uri,
-                            displayName = displayName,
-                            mimeType = item.optNullableString(FIELD_MIME_TYPE),
-                            sizeBytes = item.optLong(FIELD_SIZE_BYTES, 0L).coerceAtLeast(0L),
-                            durationMs = item.optLong(FIELD_DURATION_MS, 0L).coerceAtLeast(0L),
-                            widthPx = item.optInt(FIELD_WIDTH_PX, 0).coerceAtLeast(0),
-                            heightPx = item.optInt(FIELD_HEIGHT_PX, 0).coerceAtLeast(0),
-                            addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
-                            lastPlayedAtMs = item.optLong(FIELD_LAST_PLAYED_AT_MS, 0L)
-                                .coerceAtLeast(0L),
-                            resumePositionMs = item.optLong(FIELD_RESUME_POSITION_MS, 0L)
-                                .coerceAtLeast(0L),
-                            folderPath = item.optNullableString(FIELD_FOLDER_PATH).orEmpty(),
-                            folderTreeUri = item.optNullableString(FIELD_FOLDER_TREE_URI).orEmpty(),
-                            isFavorite = item.optBoolean(FIELD_IS_FAVORITE, false),
-                        ),
-                    )
-                }
-            }.distinctBy(LocalVideo::uri)
-        }.getOrDefault(emptyList())
+                add(
+                    LocalVideo(
+                        uri = uri,
+                        displayName = displayName,
+                        mimeType = item.optNullableString(FIELD_MIME_TYPE),
+                        sizeBytes = item.optLong(FIELD_SIZE_BYTES, 0L).coerceAtLeast(0L),
+                        durationMs = item.optLong(FIELD_DURATION_MS, 0L).coerceAtLeast(0L),
+                        widthPx = item.optInt(FIELD_WIDTH_PX, 0).coerceAtLeast(0),
+                        heightPx = item.optInt(FIELD_HEIGHT_PX, 0).coerceAtLeast(0),
+                        addedAtMs = item.optLong(FIELD_ADDED_AT_MS, 0L).coerceAtLeast(0L),
+                        lastPlayedAtMs = item.optLong(FIELD_LAST_PLAYED_AT_MS, 0L)
+                            .coerceAtLeast(0L),
+                        resumePositionMs = item.optLong(FIELD_RESUME_POSITION_MS, 0L)
+                            .coerceAtLeast(0L),
+                        folderPath = item.optNullableString(FIELD_FOLDER_PATH).orEmpty(),
+                        folderTreeUri = item.optNullableString(FIELD_FOLDER_TREE_URI).orEmpty(),
+                        isFavorite = item.optBoolean(FIELD_IS_FAVORITE, false),
+                    ),
+                )
+            }
+        }.distinctBy(LocalVideo::uri)
     }
 
     private fun saveVideos(key: String, videos: List<LocalVideo>) {
@@ -203,10 +216,39 @@ class LocalLibraryStore(context: Context) {
                     .put(FIELD_IS_FAVORITE, video.isFavorite),
             )
         }
+        val backupKey = if (key == KEY_LOCAL_VIDEOS) {
+            KEY_LOCAL_VIDEOS_BACKUP
+        } else {
+            KEY_QUEUE_VIDEOS_BACKUP
+        }
+        saveJsonWithBackup(key, backupKey, array.toString())
+    }
 
-        preferences.edit()
-            .putString(key, array.toString())
-            .apply()
+    private fun readArrayWithBackup(
+        key: String,
+        backupKey: String,
+    ): JSONArray? {
+        val current = preferences.getString(key, null) ?: return null
+        val primary = runCatching { JSONArray(current) }.getOrNull()
+        if (primary != null) return primary
+
+        val backup = preferences.getString(backupKey, null) ?: return null
+        val recovered = runCatching { JSONArray(backup) }.getOrNull() ?: return null
+        preferences.edit().putString(key, backup).apply()
+        return recovered
+    }
+
+    private fun saveJsonWithBackup(
+        key: String,
+        backupKey: String,
+        value: String,
+    ) {
+        val editor = preferences.edit()
+        val current = preferences.getString(key, null)
+        if (current != null && runCatching { JSONArray(current) }.isSuccess) {
+            editor.putString(backupKey, current)
+        }
+        editor.putString(key, value).apply()
     }
 
     private fun JSONObject.optNullableString(key: String): String? {
@@ -218,6 +260,9 @@ class LocalLibraryStore(context: Context) {
         const val KEY_LOCAL_VIDEOS = "local_videos"
         const val KEY_QUEUE_VIDEOS = "queue_videos"
         const val KEY_LOCAL_FOLDERS = "local_folders"
+        const val KEY_LOCAL_VIDEOS_BACKUP = "local_videos_backup"
+        const val KEY_QUEUE_VIDEOS_BACKUP = "queue_videos_backup"
+        const val KEY_LOCAL_FOLDERS_BACKUP = "local_folders_backup"
         const val KEY_HIDDEN_MEDIA_URIS = "hidden_media_store_uris"
         const val KEY_MEDIA_ACCESS_INTRO_SHOWN = "media_access_intro_shown"
         const val KEY_LIBRARY_PREFERENCES = "library_preferences"
