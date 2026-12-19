@@ -36,6 +36,7 @@ The navigation bar may hide while immersive playback is active and return predic
 - Filters: All, Recent, Continue Watching, Favorites and hierarchical Folders.
 - Grid/list toggle with a consistent selected/playing state, title, duration badge, resolution (when known), file size and playback status.
 - Thumbnail loading, ready and unavailable states are visually distinct; favorite and duration overlays remain legible on both themes.
+- The Library header contains Material-style vector actions for video import, folder import, MediaStore refresh and selection; cards show Main and Queue with secondary actions in a three-dot menu.
 - Empty states distinguish an empty library from an empty filter/search result and provide a clear next action.
 - Multi-select actions: add to queue, share, and remove Library entries only with confirmation; per-item details and share are available in List/Grid. Never delete the underlying user file.
 - Permission-denied or revoked document URI states must explain the Android system limitation; users can reselect the folder to restore a missing grant. Never silently replace a saved folder source when Android returns a different tree URI.

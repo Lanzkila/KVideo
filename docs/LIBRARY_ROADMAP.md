@@ -384,6 +384,10 @@ The phases below are ordered. Work on a later phase must not hide a regression i
 - [x] Highlight playing/selected cards and unify List/Grid card surfaces, spacing and action styling.
 - [x] Provide separate empty, no-result, empty-folder and Online collection states with useful next actions.
 - [x] Apply a consistent Light/Dark color system and rounded Material 3 shape scale.
+- [x] Move Add video, Add folder, MediaStore refresh and selection into Material-style vector actions in the Library header; remove the count badge.
+- [x] Keep the permission panel focused on access status and permission management; refresh is a dedicated header action.
+- [x] Use one search prompt and a lazy horizontal filter strip.
+- [x] Keep Main and Queue visible on video cards; move favorite, share, details and remove into a three-dot overflow menu.
 - [x] Add TalkBack descriptions/state to details, selection, favorite, share, remove, search, sort and layout actions.
 - [x] Persist user display preferences.
 - [ ] Verify compact-screen card density and tablet columns on physical devices.

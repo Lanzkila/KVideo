@@ -3,7 +3,6 @@ package com.lanzkila.kvideo.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -148,47 +147,30 @@ internal fun LocalVideoRow(
             }
             if (!selectionMode) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Button(onClick = onPlay) {
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        onClick = onPlay,
+                    ) {
                         Text(if (isPlaying) "Main semula" else "Main")
                     }
-                    OutlinedButton(onClick = onQueue) {
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = onQueue,
+                    ) {
                         Text("Queue")
                     }
-                    TextButton(
-                        onClick = onToggleFavorite,
-                        modifier = Modifier.semantics {
-                            contentDescription = if (isFavorite) {
-                                "Buang ${video.displayName} daripada kegemaran"
-                            } else {
-                                "Simpan ${video.displayName} dalam kegemaran"
-                            }
-                            stateDescription = if (isFavorite) "Disimpan" else "Belum disimpan"
-                        },
-                    ) {
-                        Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
-                    }
-                    TextButton(
-                        onClick = onShare,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Kongsi ${video.displayName}"
-                        },
-                    ) {
-                        Text("Kongsi")
-                    }
-                    TextButton(
-                        onClick = onRemove,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Keluarkan ${video.displayName} daripada Library"
-                        },
-                    ) {
-                        Text("Buang")
-                    }
+                    VideoOverflowMenu(
+                        video = video,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = onToggleFavorite,
+                        onShare = onShare,
+                        onDetails = onDetails,
+                        onRemove = onRemove,
+                    )
                 }
             }
         }
@@ -284,40 +266,94 @@ internal fun LocalVideoGridCard(
                     Text(if (isPlaying) "Main semula" else "Main")
                 }
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = onQueue) { Text("Queue") }
-                    TextButton(
-                        onClick = onToggleFavorite,
-                        modifier = Modifier.semantics {
-                            contentDescription = if (isFavorite) {
-                                "Buang ${video.displayName} daripada kegemaran"
-                            } else {
-                                "Simpan ${video.displayName} dalam kegemaran"
-                            }
-                            stateDescription = if (isFavorite) "Disimpan" else "Belum disimpan"
-                        },
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f),
+                        onClick = onQueue,
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                     ) {
-                        Text(if (isFavorite) "★ Disimpan" else "☆ Simpan")
+                        Text("Queue")
                     }
-                    TextButton(
-                        onClick = onShare,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Kongsi ${video.displayName}"
-                        },
-                    ) { Text("Kongsi") }
-                    TextButton(
-                        onClick = onRemove,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Keluarkan ${video.displayName} daripada Library"
-                        },
-                    ) { Text("Buang") }
+                    VideoOverflowMenu(
+                        video = video,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = onToggleFavorite,
+                        onShare = onShare,
+                        onDetails = onDetails,
+                        onRemove = onRemove,
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VideoOverflowMenu(
+    video: LocalVideo,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
+    onDetails: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    var expanded by remember(video.uri) { mutableStateOf(false) }
+
+    Box {
+        IconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.semantics {
+                contentDescription = "Lagi banyak tindakan untuk ${video.displayName}"
+            },
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_more_vert),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        if (isFavorite) "Buang daripada kegemaran"
+                        else "Simpan sebagai kegemaran",
+                    )
+                },
+                onClick = {
+                    expanded = false
+                    onToggleFavorite()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Kongsi") },
+                onClick = {
+                    expanded = false
+                    onShare()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Maklumat video") },
+                onClick = {
+                    expanded = false
+                    onDetails()
+                },
+            )
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text("Keluarkan daripada Library") },
+                onClick = {
+                    expanded = false
+                    onRemove()
+                },
+            )
         }
     }
 }
